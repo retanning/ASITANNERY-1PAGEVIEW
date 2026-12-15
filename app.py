@@ -207,7 +207,7 @@ st.markdown(
         color: #2B1111;
         white-space: nowrap;
     }
-    .cell-artikel {
+    .cell-wrap {
         text-align: center !important;
         color: #2B1111;
         white-space: normal;
@@ -225,8 +225,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+HEADER_KEYWORDS = {
+    "partai", "no. partai", "no partai", "lot", "container", "no container",
+    "no. container", "kontainer", "no kontainer", "no. kontainer", "bl",
+    "artikel", "origin", "jenis", "grade", "grade finish", "sqft", "sf",
+    "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal", "supplier",
+    "tgl", "tanggal", "eta", "status", "arahan", "keterangan", "ket",
+}
 
-def parse_sqft(val) -> float:
+SQFT_COLS = {"sqft", "sf", "total sqft"}
+COUNT_COLS = {"lbr", "lembar", "pcs", "qty"}
+
+
+def parse_num(val) -> float:
     """Konversi format angka Indonesia (12.004,00) atau US (12,004.00) ke float."""
     if pd.isna(val):
         return 0.0
@@ -251,18 +262,38 @@ def parse_sqft(val) -> float:
 
 
 def format_sqft(val: float) -> str:
-    """Format angka kembali ke gaya 1 Page View: 12.004,00."""
+    """Format angka desimal ke gaya 1 Page View: 12.004,00."""
     formatted = f"{val:,.2f}"
     return formatted.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def get_unique_opts(df: pd.DataFrame, col_name: str) -> list:
-    """Ambil daftar opsi unik bersih dari NaN/angka agar aman saat di-sort."""
-    if df.empty or col_name not in df.columns:
+def format_int(val: float) -> str:
+    """Format angka bulat dengan pemisah ribuan titik."""
+    return f"{int(round(val)):,}".replace(",", ".")
+
+
+def find_col_ci(df: pd.DataFrame, candidates: set) -> str | None:
+    """Cari nama kolom di DataFrame tanpa membedakan huruf besar/kecil."""
+    if df.empty:
+        return None
+    for col in df.columns:
+        if str(col).strip().lower() in candidates:
+            return col
+    return None
+
+
+def get_unique_opts_ci(df: pd.DataFrame, candidates: set) -> list:
+    """Ambil daftar opsi unik bersih dari semua kolom yang cocok secara case-insensitive."""
+    if df.empty:
         return ["Semua"]
-    clean_series = df[col_name].fillna("").astype(str).str.strip()
-    unique_vals = sorted([v for v in clean_series.unique() if v and v.lower() != "nan"])
-    return ["Semua"] + unique_vals
+    vals = set()
+    for col in df.columns:
+        if str(col).strip().lower() in candidates:
+            clean_series = df[col].fillna("").astype(str).str.strip()
+            for v in clean_series.unique():
+                if v and v.lower() != "nan":
+                    vals.add(v)
+    return ["Semua"] + sorted(vals)
 
 
 def fetch_raw_sheet() -> pd.DataFrame:
@@ -278,86 +309,151 @@ def fetch_raw_sheet() -> pd.DataFrame:
     return pd.read_csv(EXPORT_CSV_URL, header=None, dtype=str).fillna("")
 
 
+def is_table_header_row(raw: pd.DataFrame, r: int, c: int) -> tuple[bool, list, list]:
+    """Deteksi apakah sel (r, c) adalah kolom pertama dari header tabel."""
+    n_rows, n_cols = raw.shape
+    first_val = str(raw.iat[r, c]).strip()
+    if not first_val or first_val.lower() in {"tls", "light", "w. kirim", "wk"}:
+        return False, [], []
+
+    # Pastikan sel di sebelah kirinya bukan bagian dari header tabel yang sama
+    if c > 0:
+        left_val = str(raw.iat[r, c - 1]).strip().lower()
+        if left_val in HEADER_KEYWORDS:
+            return False, [], []
+
+    headers = []
+    col_indices = []
+    for offset in range(0, 12):
+        if c + offset >= n_cols:
+            break
+        h_val = str(raw.iat[r, c + offset]).strip()
+        if h_val:
+            # Berhenti jika ketemu blok TLS atau blok baru di sebelah kanan
+            if offset > 0 and h_val.lower() in {"tls", "light"}:
+                break
+            headers.append(h_val)
+            col_indices.append(c + offset)
+        else:
+            # Berhenti jika ketemu sel kosong pemisah antar tabel
+            break
+
+    if len(headers) < 3:
+        return False, [], []
+
+    # Minimal 2 header cocok dengan kamus kolom tabel produksi/stok
+    matched_kw = sum(1 for h in headers if h.lower() in HEADER_KEYWORDS)
+    if matched_kw < 2:
+        return False, [], []
+
+    return True, headers, col_indices
+
+
 @st.cache_data(ttl=60)
 def load_and_parse_blocks():
     raw = fetch_raw_sheet()
     n_rows, n_cols = raw.shape
 
-    # Langkah 1: Temukan semua titik header tabel (Partai + Artikel) lebih dulu
+    # Langkah 1: Temukan seluruh jangkar header tabel (Container, Stock Pickle, Pickle Siap Turun, T-1..T-n, TC-*, R-*)
     header_anchors = []
-    stage_title_cells = set()
+    title_cells = set()
+
     for r in range(n_rows):
         for c in range(n_cols):
-            cell = str(raw.iat[r, c]).strip()
-            if cell.lower() == "partai":
-                if c + 1 < n_cols and str(raw.iat[r, c + 1]).strip().lower() == "artikel":
-                    header_anchors.append((r, c))
-                    if r > 0:
-                        # Tandai baris judul tahap (r - 1) agar tidak pernah terbaca sebagai data blok atasnya
-                        stage_title_cells.add((r - 1, c))
+            ok, headers, col_indices = is_table_header_row(raw, r, c)
+            if ok:
+                header_anchors.append((r, c, headers, col_indices))
+                if r > 0:
+                    for offset in range(0, len(headers)):
+                        title_cells.add((r - 1, c + offset))
 
-    # Langkah 2: Ekstrak masing-masing blok proses dengan batas berhenti yang akurat
+    anchor_coords = {(r, c) for r, c, _, _ in header_anchors}
+
+    # Langkah 2: Ekstrak masing-masing blok tabel
     blocks = []
-    for r, c in header_anchors:
-        stage_code = str(raw.iat[r - 1, c]).strip() if r > 0 else f"Blok {len(blocks)+1}"
-        stage_name = ""
-        for offset in range(1, 8):
-            if r > 0 and c + offset < n_cols:
-                val = str(raw.iat[r - 1, c + offset]).strip()
-                if val:
-                    stage_name = val
+    for r, c, headers, col_indices in header_anchors:
+        # Ambil kode & nama blok dari baris di atas header (r - 1)
+        title_parts = []
+        if r > 0:
+            for offset in range(0, len(headers)):
+                if c + offset < n_cols:
+                    val = str(raw.iat[r - 1, c + offset]).strip()
+                    if val and val not in title_parts:
+                        title_parts.append(val)
+
+        if len(title_parts) >= 2:
+            stage_code = title_parts[0]
+            stage_name = " — ".join(title_parts[1:])
+        elif len(title_parts) == 1:
+            stage_code = title_parts[0]
+            stage_name = ""
+        else:
+            stage_code = f"Blok {len(blocks) + 1}"
+            stage_name = ""
+
+        # Cek apakah ada kolom TLS / Light di sebelah kiri kolom pertama tabel
+        has_tls = False
+        tls_col_idx = None
+        for back in (2, 1):
+            if c - back >= 0:
+                above_tls = str(raw.iat[r, c - back]).strip().lower()
+                sub_tls = str(raw.iat[r + 1, c - back]).strip().lower() if r + 1 < n_rows else ""
+                if "tls" in above_tls or "light" in above_tls or "light" in sub_tls:
+                    has_tls = True
+                    tls_col_idx = c - back
                     break
 
-        headers = []
-        col_indices = []
-        for offset in range(0, 10):
-            if c + offset < n_cols:
-                h_val = str(raw.iat[r, c + offset]).strip()
-                if h_val:
-                    headers.append(h_val)
-                    col_indices.append(c + offset)
-                elif len(headers) >= 5:
-                    break
+        # Cek apakah baris r + 1 adalah baris subtotal (kolom pertama kosong, kolom angka terisi)
+        data_start = r + 1
+        if r + 1 < n_rows:
+            first_next = str(raw.iat[r + 1, c]).strip()
+            other_next = [str(raw.iat[r + 1, idx]).strip() for idx in col_indices[1:]]
+            if not first_next and any(other_next):
+                data_start = r + 2
 
-        has_tls = c >= 2 and (
-            "tls" in str(raw.iat[r, c - 2]).lower()
-            or "tls" in str(raw.iat[r, c - 1]).lower()
-            or (r + 1 < n_rows and "light" in str(raw.iat[r + 1, c - 2]).lower())
-        )
-
-        data_start = r + 2
         records = []
         for dr in range(data_start, n_rows):
-            # Berhenti jika menyentuh baris judul atau header blok berikutnya di kolom yang sama
-            if (dr, c) in stage_title_cells or (dr, c) in header_anchors:
+            # Berhenti jika menyentuh baris judul atau header blok lain di bawahnya
+            if (dr, c) in title_cells or (dr, c) in anchor_coords:
                 break
 
-            partai_val = str(raw.iat[dr, c]).strip()
-            artikel_val = str(raw.iat[dr, c + 1]).strip() if c + 1 < n_cols else ""
+            row_vals = [str(raw.iat[dr, idx]).strip() for idx in col_indices]
+            first_cell = row_vals[0]
 
-            # Cadangan pengecekan jika baris berikutnya adalah header/kode blok (T-*, TC-*, R-*, F-*, dll.)
-            if partai_val.lower() == "partai" or re.match(r"^[A-Z]{1,4}-\d+$", partai_val, re.I):
+            # Cadangan berhenti jika ketemu judul blok baru (T-*, TC-*, R-*, Container, Stock Pickle, dll.)
+            if first_cell.lower() in {"partai", "container", "stock pickle", "pickle siap turun"}:
+                break
+            if re.match(r"^[A-Z]{1,4}-\d+$", first_cell, re.I):
                 break
 
-            if not partai_val and not artikel_val:
+            # Lewati baris kosong total atau baris error #REF!
+            if not any(row_vals):
                 continue
-            if partai_val.startswith("#") or artikel_val.startswith("#"):
+            if any(v.startswith("#") for v in row_vals):
                 continue
 
             row_dict = {
-                "Light": str(raw.iat[dr, c - 2]).strip() if has_tls else "",
+                "Light": str(raw.iat[dr, tls_col_idx]).strip() if (has_tls and tls_col_idx is not None) else "",
             }
-            for h_name, c_idx in zip(headers, col_indices):
-                row_dict[h_name] = str(raw.iat[dr, c_idx]).strip()
+            sqft_val = 0.0
+            qty_val = 0.0
+            for h_name, cell_val in zip(headers, row_vals):
+                row_dict[h_name] = cell_val
+                h_low = h_name.lower()
+                if h_low in SQFT_COLS:
+                    sqft_val = parse_num(cell_val)
+                elif h_low in COUNT_COLS:
+                    qty_val = parse_num(cell_val)
 
-            row_dict["_sqft_num"] = parse_sqft(row_dict.get("Sqft", 0))
+            row_dict["_sqft_num"] = sqft_val
+            row_dict["_qty_num"] = qty_val
             records.append(row_dict)
 
         df_block = pd.DataFrame(records).fillna("")
         blocks.append(
             {
-                "code": stage_code or f"T-{len(blocks)+1}",
-                "name": stage_name or "Proses",
+                "code": stage_code,
+                "name": stage_name,
                 "has_tls": has_tls,
                 "headers": headers,
                 "df": df_block,
@@ -366,8 +462,21 @@ def load_and_parse_blocks():
             }
         )
 
-    blocks.sort(key=lambda b: (b["row_pos"] // 10, b["col_pos"]))
-    return blocks
+    # Kelompokkan blok yang berada pada pita baris berdekatan (selisih <= 6 baris) lalu urutkan kiri -> kanan
+    blocks.sort(key=lambda b: (b["row_pos"], b["col_pos"]))
+    grouped_rows = []
+    for b in blocks:
+        if not grouped_rows or abs(b["row_pos"] - grouped_rows[-1][0]["row_pos"]) > 6:
+            grouped_rows.append([b])
+        else:
+            grouped_rows[-1].append(b)
+
+    ordered_blocks = []
+    for grp in grouped_rows:
+        grp.sort(key=lambda b: b["col_pos"])
+        ordered_blocks.extend(grp)
+
+    return ordered_blocks
 
 
 # --- LOAD DATA ---
@@ -378,7 +487,7 @@ except Exception as e:
     st.stop()
 
 if not blocks:
-    st.warning("Struktur tabel (Partai / Artikel) belum terbaca dari sheet `1 Page View`.")
+    st.warning("Struktur tabel belum terbaca dari sheet `1 Page View`.")
     st.stop()
 
 all_dfs = [b["df"] for b in blocks if not b["df"].empty]
@@ -390,7 +499,7 @@ st.markdown(
     <div class="dash-banner">
         <div>
             <div class="dash-banner-title">📊 1 PAGE VIEW — WIP & STOCK MONITORING</div>
-            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Compact Auto-Fit View</div>
+            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Container, Stock Pickle & Produksi</div>
         </div>
     </div>
     """,
@@ -400,11 +509,11 @@ st.markdown(
 # --- FILTER BAR ---
 f1, f2, f3, f4, f5, f6, f7 = st.columns([2.2, 1.1, 1.0, 1.0, 1.3, 0.9, 0.9])
 
-artikel_opts = get_unique_opts(combined_df, "Artikel")
-origin_opts = get_unique_opts(combined_df, "Origin")
-jenis_opts = get_unique_opts(combined_df, "Jenis")
-grade_opts = get_unique_opts(combined_df, "Grade")
-spo_opts = get_unique_opts(combined_df, "SPO")
+artikel_opts = get_unique_opts_ci(combined_df, {"artikel"})
+origin_opts = get_unique_opts_ci(combined_df, {"origin"})
+jenis_opts = get_unique_opts_ci(combined_df, {"jenis"})
+grade_opts = get_unique_opts_ci(combined_df, {"grade", "grade finish"})
+spo_opts = get_unique_opts_ci(combined_df, {"spo"})
 
 with f1:
     sel_artikel = st.selectbox("Artikel (C6)", artikel_opts, index=0)
@@ -430,16 +539,27 @@ def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return df
     out = df.copy()
-    if sel_artikel != "Semua" and "Artikel" in out.columns:
-        out = out[out["Artikel"].astype(str).str.strip() == sel_artikel]
-    if sel_origin != "Semua" and "Origin" in out.columns:
-        out = out[out["Origin"].astype(str).str.strip() == sel_origin]
-    if sel_jenis != "Semua" and "Jenis" in out.columns:
-        out = out[out["Jenis"].astype(str).str.strip() == sel_jenis]
-    if sel_grade != "Semua" and "Grade" in out.columns:
-        out = out[out["Grade"].astype(str).str.strip() == sel_grade]
-    if sel_spo != "Semua" and "SPO" in out.columns:
-        out = out[out["SPO"].astype(str).str.strip() == sel_spo]
+
+    col_art = find_col_ci(out, {"artikel"})
+    if sel_artikel != "Semua" and col_art:
+        out = out[out[col_art].astype(str).str.strip() == sel_artikel]
+
+    col_ori = find_col_ci(out, {"origin"})
+    if sel_origin != "Semua" and col_ori:
+        out = out[out[col_ori].astype(str).str.strip() == sel_origin]
+
+    col_jns = find_col_ci(out, {"jenis"})
+    if sel_jenis != "Semua" and col_jns:
+        out = out[out[col_jns].astype(str).str.strip() == sel_jenis]
+
+    col_grd = find_col_ci(out, {"grade", "grade finish"})
+    if sel_grade != "Semua" and col_grd:
+        out = out[out[col_grd].astype(str).str.strip() == sel_grade]
+
+    col_spo = find_col_ci(out, {"spo"})
+    if sel_spo != "Semua" and col_spo:
+        out = out[out[col_spo].astype(str).str.strip() == sel_spo]
+
     return out
 
 
@@ -451,18 +571,27 @@ for b in blocks:
     fdf = apply_filters(b["df"])
     partai_cnt = len(fdf)
     sqft_sum = float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0
+    qty_sum = float(fdf["_qty_num"].sum()) if not fdf.empty else 0.0
     total_partai_all += partai_cnt
     total_sqft_all += sqft_sum
-    filtered_blocks.append({**b, "fdf": fdf, "partai_cnt": partai_cnt, "sqft_sum": sqft_sum})
+    filtered_blocks.append(
+        {
+            **b,
+            "fdf": fdf,
+            "partai_cnt": partai_cnt,
+            "sqft_sum": sqft_sum,
+            "qty_sum": qty_sum,
+        }
+    )
 
 # --- KPI SUMMARY CARDS ---
 sum_cols = st.columns([1.2, 1.4] + [1.0] * min(len(filtered_blocks), 6))
 with sum_cols[0]:
     st.markdown(
         f"""<div class="summary-box" style="border-left-color:#4A1414;">
-            <div class="summary-title">Total Partai</div>
+            <div class="summary-title">Total Baris / Lot</div>
             <div class="summary-val">{total_partai_all:,} Lot</div>
-            <div class="summary-sub">Semua Proses</div>
+            <div class="summary-sub">Semua Blok Aktif</div>
         </div>""",
         unsafe_allow_html=True,
     )
@@ -477,12 +606,14 @@ with sum_cols[1]:
     )
 
 for idx, fb in enumerate(filtered_blocks[:6]):
+    card_title = fb["code"] if not fb["name"] else f"{fb['code']}"
+    card_sub = fb["name"][:22] if fb["name"] else f"{fb['partai_cnt']} Baris"
     with sum_cols[idx + 2]:
         st.markdown(
             f"""<div class="summary-box" style="border-left-color:#B7DABB;">
-                <div class="summary-title">{fb['code']} ({fb['partai_cnt']} Lot)</div>
+                <div class="summary-title">{card_title} ({fb['partai_cnt']})</div>
                 <div class="summary-val" style="font-size:14px;">{format_sqft(fb['sqft_sum'])}</div>
-                <div class="summary-sub">{fb['name'][:20]}</div>
+                <div class="summary-sub">{card_sub}</div>
             </div>""",
             unsafe_allow_html=True,
         )
@@ -492,22 +623,64 @@ st.markdown("<hr>", unsafe_allow_html=True)
 # Mapping label header singkat & proporsi lebar kolom (%) tanpa kolom WK
 COMPACT_LABELS = {
     "partai": "Partai",
+    "no. partai": "Partai",
+    "no partai": "Partai",
+    "container": "Container",
+    "no container": "Container",
+    "no. container": "Container",
+    "kontainer": "Kontainer",
     "artikel": "Artikel",
     "origin": "Orig",
     "jenis": "Jns",
     "grade": "Grd",
+    "grade finish": "Grd",
     "sqft": "Sqft",
+    "sf": "Sqft",
     "spo": "SPO",
+    "lbr": "Lbr",
+    "lembar": "Lbr",
+    "pcs": "Pcs",
+    "qty": "Qty",
+    "size": "Size",
+    "tebal": "Tbl",
+    "supplier": "Supp",
+    "tgl": "Tgl",
+    "tanggal": "Tgl",
+    "eta": "ETA",
+    "status": "Status",
+    "arahan": "Arahan",
+    "keterangan": "Ket",
 }
 
 COL_WEIGHTS = {
     "partai": 14.5,
-    "artikel": 26.5,
-    "origin": 9.5,
+    "no. partai": 14.5,
+    "no partai": 14.5,
+    "container": 16.0,
+    "no container": 16.0,
+    "no. container": 16.0,
+    "kontainer": 16.0,
+    "artikel": 26.0,
+    "origin": 10.0,
     "jenis": 9.5,
-    "grade": 7.5,
+    "grade": 8.0,
+    "grade finish": 8.5,
     "sqft": 13.5,
-    "spo": 15.0,
+    "sf": 13.5,
+    "spo": 14.5,
+    "lbr": 9.5,
+    "lembar": 9.5,
+    "pcs": 9.5,
+    "qty": 9.5,
+    "size": 10.5,
+    "tebal": 9.5,
+    "supplier": 14.0,
+    "tgl": 11.5,
+    "tanggal": 11.5,
+    "eta": 11.5,
+    "status": 12.0,
+    "arahan": 16.0,
+    "keterangan": 15.0,
 }
 
 
@@ -517,23 +690,23 @@ def get_col_widths(headers: list, has_tls: bool) -> list:
     if has_tls:
         raw_weights.append(4.2)
     for h in headers:
-        raw_weights.append(COL_WEIGHTS.get(h.lower(), 11.0))
+        raw_weights.append(COL_WEIGHTS.get(h.lower(), 11.5))
     total_w = sum(raw_weights)
     return [round((w / total_w) * 100, 2) for w in raw_weights]
 
 
-def get_tls_cell_html(light_val: str, partai_val: str) -> str:
+def get_tls_cell_html(light_val: str, first_col_val: str) -> str:
     """Aturan warna TLS (kolom L):
     - 'PROBLEM'   -> cell merah (#C94E4E) & tulisan merah (#C94E4E) agar tersamarkan
     - 'POTENTIAL' -> cell orange (#F39C12) & tulisan orange (#F39C12) agar tersamarkan
-    - Kosong tapi nomor Partai ada -> cell hijau (#B7DABB)
+    - Kosong tapi nomor Partai/item ada -> cell hijau (#B7DABB)
     """
     status_up = light_val.strip().upper()
     if "PROBLEM" in status_up:
         return f'<td class="tls-problem" title="{light_val}">{light_val}</td>'
     if "POTENTIAL" in status_up:
         return f'<td class="tls-potential" title="{light_val}">{light_val}</td>'
-    if not status_up and partai_val.strip():
+    if not status_up and first_col_val.strip():
         return '<td class="tls-ok" title="Normal / Ready"></td>'
     return f'<td class="tls-blank">{light_val}</td>'
 
@@ -552,12 +725,15 @@ def render_stage_table(block: dict) -> str:
         html += f'<col style="width:{w}%;">'
     html += "</colgroup><thead>"
 
-    # Baris 1: TLS (1 kolom) + Kode & Nama Tahap
+    # Baris 1: TLS (jika ada) + Kode & Nama Blok
     html += "<tr>"
     if has_tls:
         html += '<th class="hdr-tls">TLS</th>'
-    html += f'<th class="hdr-stage">{block["code"]}</th>'
-    html += f'<th class="hdr-stage" colspan="{max(n_data_cols - 1, 1)}">{block["name"]}</th>'
+    if block["name"]:
+        html += f'<th class="hdr-stage">{block["code"]}</th>'
+        html += f'<th class="hdr-stage" colspan="{max(n_data_cols - 1, 1)}">{block["name"]}</th>'
+    else:
+        html += f'<th class="hdr-stage" colspan="{n_data_cols}">{block["code"]}</th>'
     html += "</tr>"
 
     # Baris 2: Nama Kolom Ringkas (hanya L, tanpa WK)
@@ -569,14 +745,22 @@ def render_stage_table(block: dict) -> str:
         html += f'<th class="hdr-col" title="{h}">{short_h}</th>'
     html += "</tr>"
 
-    # Baris 3: Subtotal Partai & Sqft
+    # Baris 3: Subtotal Partai/Baris, Qty/Lbr, dan Sqft
     html += '<tr class="sub-row">'
     if has_tls:
         html += "<td></td>"
-    for h in headers:
-        if h.lower() == "artikel":
+    count_placed = False
+    for idx_h, h in enumerate(headers):
+        h_low = h.lower()
+        if h_low in {"artikel", "origin"} and not count_placed:
             html += f"<td>{block['partai_cnt']}</td>"
-        elif h.lower() == "sqft":
+            count_placed = True
+        elif idx_h == 1 and not count_placed and h_low not in SQFT_COLS and h_low not in COUNT_COLS:
+            html += f"<td>{block['partai_cnt']}</td>"
+            count_placed = True
+        elif h_low in COUNT_COLS:
+            html += f'<td class="cell-num">{format_int(block["qty_sum"])}</td>'
+        elif h_low in SQFT_COLS:
             html += f'<td class="cell-num">{format_sqft(block["sqft_sum"])}</td>'
         else:
             html += "<td></td>"
@@ -587,20 +771,23 @@ def render_stage_table(block: dict) -> str:
         total_cols = n_data_cols + (1 if has_tls else 0)
         html += f'<tr><td colspan="{total_cols}" class="cell-center" style="color:#C94E4E;font-weight:600;padding:6px;">Kosong / Tidak ada data</td></tr>'
     else:
+        first_col_name = headers[0]
         for _, row in fdf.iterrows():
             html += "<tr>"
             if has_tls:
                 light_val = str(row.get("Light", "")).strip()
-                partai_val = str(row.get("Partai", "")).strip()
-                html += get_tls_cell_html(light_val, partai_val)
+                first_val = str(row.get(first_col_name, "")).strip()
+                html += get_tls_cell_html(light_val, first_val)
 
             for h in headers:
                 val = str(row.get(h, "")).strip()
                 h_low = h.lower()
-                if h_low == "sqft":
-                    html += f'<td class="cell-num">{format_sqft(row["_sqft_num"])}</td>'
-                elif h_low == "artikel":
-                    html += f'<td class="cell-artikel" title="{val}">{val}</td>'
+                if h_low in SQFT_COLS:
+                    html += f'<td class="cell-num">{format_sqft(parse_num(val))}</td>'
+                elif h_low in COUNT_COLS:
+                    html += f'<td class="cell-num">{format_int(parse_num(val))}</td>'
+                elif h_low in {"artikel", "supplier", "arahan", "keterangan"}:
+                    html += f'<td class="cell-wrap" title="{val}">{val}</td>'
                 else:
                     html += f'<td class="cell-center" title="{val}">{val}</td>'
             html += "</tr>"
