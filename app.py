@@ -20,7 +20,7 @@ GVIZ_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=o
 
 # --- PALET WARNA CUSTOM ---
 # #4A1414 : Deep Maroon (Primary Dark / Header / Border / Text)
-# #C94E4E : Coral Crimson (Secondary Accent / Alert)
+# #C94E4E : Coral Crimson (Secondary Accent / Alert PROBLEM)
 # #F8FCAC : Soft Cream Yellow (Table Sub-Header / Highlight)
 # #B7DABB : Sage Mint Green (Subtotal / Active Status)
 
@@ -35,7 +35,6 @@ st.markdown(
         max-width: 100%;
     }
 
-    /* Kurangi jarak antar kolom Streamlit agar ruang tabel lebih lega */
     [data-testid="stHorizontalBlock"] {
         gap: 0.6rem !important;
     }
@@ -123,6 +122,7 @@ st.markdown(
         overflow: hidden;
         text-overflow: ellipsis;
         vertical-align: middle;
+        text-align: center !important;
     }
     table.wip-table tr:first-child th { border-top: none; }
     table.wip-table tr:last-child td { border-bottom: none; }
@@ -135,7 +135,7 @@ st.markdown(
         background-color: #C94E4E;
         color: #FFFFFF;
         font-weight: 800;
-        text-align: center;
+        text-align: center !important;
         font-size: 9px;
         padding: 3px 1px !important;
     }
@@ -143,7 +143,7 @@ st.markdown(
         background-color: #4A1414;
         color: #F8FCAC;
         font-weight: 800;
-        text-align: center;
+        text-align: center !important;
         font-size: 10.5px;
         letter-spacing: 0.2px;
         padding: 4px 4px !important;
@@ -152,7 +152,7 @@ st.markdown(
         background-color: #F8FCAC;
         color: #4A1414;
         font-weight: 800;
-        text-align: center;
+        text-align: center !important;
         font-size: 9.2px;
         padding: 3px 2px !important;
     }
@@ -160,7 +160,7 @@ st.markdown(
         background-color: #B7DABB;
         font-weight: 800;
         color: #4A1414;
-        text-align: center;
+        text-align: center !important;
         font-size: 9.8px;
     }
     table.wip-table tbody tr:nth-child(even) {
@@ -169,43 +169,51 @@ st.markdown(
     table.wip-table tbody tr:hover {
         background-color: #F8FCAC;
     }
-    .cell-green {
+
+    /* Indikator Status TLS (Kolom L) */
+    .tls-problem {
+        background-color: #C94E4E !important;
+        color: #C94E4E !important;
+        user-select: none;
+        padding: 2px 1px !important;
+    }
+    .tls-potential {
+        background-color: #F39C12 !important;
+        color: #F39C12 !important;
+        user-select: none;
+        padding: 2px 1px !important;
+    }
+    .tls-ok {
         background-color: #B7DABB !important;
-        color: #4A1414;
-        text-align: center;
-        font-weight: 800;
+        color: #B7DABB !important;
+        user-select: none;
         padding: 2px 1px !important;
     }
-    .cell-blank {
-        background-color: #FFFFFF;
-        text-align: center;
+    .tls-blank {
+        background-color: #FFFFFF !important;
+        color: #FFFFFF !important;
         padding: 2px 1px !important;
     }
-    .num-right {
-        text-align: right;
+
+    .cell-num {
+        text-align: center !important;
         font-variant-numeric: tabular-nums;
         font-weight: 600;
         color: #4A1414;
         white-space: nowrap;
     }
-    .txt-center {
-        text-align: center;
+    .cell-center {
+        text-align: center !important;
         color: #2B1111;
         white-space: nowrap;
     }
-    .txt-artikel {
-        text-align: left;
+    .cell-artikel {
+        text-align: center !important;
         color: #2B1111;
         white-space: normal;
         word-break: break-word;
-        font-size: 9.3px;
+        font-size: 9.2px;
         line-height: 1.15;
-    }
-    .txt-left {
-        text-align: left;
-        color: #2B1111;
-        white-space: normal;
-        word-break: break-word;
     }
     hr {
         border: none;
@@ -323,7 +331,6 @@ def load_and_parse_blocks():
 
                         row_dict = {
                             "Light": str(raw.iat[dr, c - 2]).strip() if has_tls else "",
-                            "W. Kirim": str(raw.iat[dr, c - 1]).strip() if has_tls else "",
                         }
                         for h_name, c_idx in zip(headers, col_indices):
                             row_dict[h_name] = str(raw.iat[dr, c_idx]).strip()
@@ -467,7 +474,7 @@ for idx, fb in enumerate(filtered_blocks[:6]):
 
 st.markdown("<hr>", unsafe_allow_html=True)
 
-# Mapping label header singkat & proporsi lebar kolom (%) agar muat tanpa scroll horizontal
+# Mapping label header singkat & proporsi lebar kolom (%) tanpa kolom WK
 COMPACT_LABELS = {
     "partai": "Partai",
     "artikel": "Artikel",
@@ -479,13 +486,13 @@ COMPACT_LABELS = {
 }
 
 COL_WEIGHTS = {
-    "partai": 14.0,
-    "artikel": 25.0,
+    "partai": 14.5,
+    "artikel": 26.5,
     "origin": 9.5,
     "jenis": 9.5,
     "grade": 7.5,
-    "sqft": 13.0,
-    "spo": 14.5,
+    "sqft": 13.5,
+    "spo": 15.0,
 }
 
 
@@ -493,15 +500,31 @@ def get_col_widths(headers: list, has_tls: bool) -> list:
     """Hitung persentase lebar tiap kolom sehingga total tepat 100%."""
     raw_weights = []
     if has_tls:
-        raw_weights.extend([3.8, 3.8])  # L & WK
+        raw_weights.append(4.2)  # Hanya 1 kolom TLS (L)
     for h in headers:
         raw_weights.append(COL_WEIGHTS.get(h.lower(), 11.0))
     total_w = sum(raw_weights)
     return [round((w / total_w) * 100, 2) for w in raw_weights]
 
 
+def get_tls_cell_html(light_val: str, partai_val: str) -> str:
+    """Aturan warna TLS (kolom L):
+    - 'PROBLEM'   -> cell merah (#C94E4E) & tulisan merah (#C94E4E) agar tersamarkan
+    - 'POTENTIAL' -> cell orange (#F39C12) & tulisan orange (#F39C12) agar tersamarkan
+    - Kosong tapi nomor Partai ada -> cell hijau (#B7DABB)
+    """
+    status_up = light_val.strip().upper()
+    if "PROBLEM" in status_up:
+        return f'<td class="tls-problem" title="{light_val}">{light_val}</td>'
+    if "POTENTIAL" in status_up:
+        return f'<td class="tls-potential" title="{light_val}">{light_val}</td>'
+    if not status_up and partai_val.strip():
+        return '<td class="tls-ok" title="Normal / Ready"></td>'
+    return f'<td class="tls-blank">{light_val}</td>'
+
+
 def render_stage_table(block: dict) -> str:
-    """Render 1 blok tabel HTML ramping tanpa scroll ke kanan."""
+    """Render 1 blok tabel HTML ramping tanpa WK & seluruh tulisan rata tengah."""
     fdf = block["fdf"]
     headers = block["headers"]
     has_tls = block["has_tls"]
@@ -514,18 +537,18 @@ def render_stage_table(block: dict) -> str:
         html += f'<col style="width:{w}%;">'
     html += "</colgroup><thead>"
 
-    # Baris 1: TLS + Kode & Nama Tahap
+    # Baris 1: TLS (1 kolom) + Kode & Nama Tahap
     html += "<tr>"
     if has_tls:
-        html += '<th class="hdr-tls" colspan="2">TLS</th>'
+        html += '<th class="hdr-tls">TLS</th>'
     html += f'<th class="hdr-stage">{block["code"]}</th>'
     html += f'<th class="hdr-stage" colspan="{max(n_data_cols - 1, 1)}">{block["name"]}</th>'
     html += "</tr>"
 
-    # Baris 2: Nama Kolom Ringkas
+    # Baris 2: Nama Kolom Ringkas (hanya L, tanpa WK)
     html += "<tr>"
     if has_tls:
-        html += '<th class="hdr-col" title="Light">L</th><th class="hdr-col" title="W. Kirim">WK</th>'
+        html += '<th class="hdr-col" title="Light">L</th>'
     for h in headers:
         short_h = COMPACT_LABELS.get(h.lower(), h)
         html += f'<th class="hdr-col" title="{h}">{short_h}</th>'
@@ -534,41 +557,37 @@ def render_stage_table(block: dict) -> str:
     # Baris 3: Subtotal Partai & Sqft
     html += '<tr class="sub-row">'
     if has_tls:
-        html += "<td></td><td></td>"
+        html += "<td></td>"
     for h in headers:
         if h.lower() == "artikel":
             html += f"<td>{block['partai_cnt']}</td>"
         elif h.lower() == "sqft":
-            html += f'<td class="num-right">{format_sqft(block["sqft_sum"])}</td>'
+            html += f'<td class="cell-num">{format_sqft(block["sqft_sum"])}</td>'
         else:
             html += "<td></td>"
     html += "</tr></thead><tbody>"
 
     # Baris Data
     if fdf.empty:
-        total_cols = n_data_cols + (2 if has_tls else 0)
-        html += f'<tr><td colspan="{total_cols}" class="txt-center" style="color:#C94E4E;font-weight:600;padding:6px;">Kosong / Tidak ada data</td></tr>'
+        total_cols = n_data_cols + (1 if has_tls else 0)
+        html += f'<tr><td colspan="{total_cols}" class="cell-center" style="color:#C94E4E;font-weight:600;padding:6px;">Kosong / Tidak ada data</td></tr>'
     else:
         for _, row in fdf.iterrows():
             html += "<tr>"
             if has_tls:
                 light_val = str(row.get("Light", "")).strip()
-                kirim_val = str(row.get("W. Kirim", "")).strip()
-                cls_l = "cell-green" if light_val else "cell-blank"
-                cls_k = "cell-green" if kirim_val else "cell-blank"
-                html += f'<td class="{cls_l}">{light_val}</td><td class="{cls_k}">{kirim_val}</td>'
+                partai_val = str(row.get("Partai", "")).strip()
+                html += get_tls_cell_html(light_val, partai_val)
 
             for h in headers:
                 val = str(row.get(h, "")).strip()
                 h_low = h.lower()
                 if h_low == "sqft":
-                    html += f'<td class="num-right">{format_sqft(row["_sqft_num"])}</td>'
+                    html += f'<td class="cell-num">{format_sqft(row["_sqft_num"])}</td>'
                 elif h_low == "artikel":
-                    html += f'<td class="txt-artikel" title="{val}">{val}</td>'
-                elif h_low in ("partai", "origin", "jenis", "grade", "spo"):
-                    html += f'<td class="txt-center" title="{val}">{val}</td>'
+                    html += f'<td class="cell-artikel" title="{val}">{val}</td>'
                 else:
-                    html += f'<td class="txt-left" title="{val}">{val}</td>'
+                    html += f'<td class="cell-center" title="{val}">{val}</td>'
             html += "</tr>"
 
     html += "</tbody></table></div>"
