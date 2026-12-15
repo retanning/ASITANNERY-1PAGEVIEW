@@ -18,80 +18,175 @@ ENCODED_SHEET = urllib.parse.quote(SHEET_NAME)
 EXPORT_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID_1_PAGE_VIEW}"
 GVIZ_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={ENCODED_SHEET}"
 
-# --- STYLING CUSTOM (MIRIP 1 PAGE VIEW) ---
+# --- PALET WARNA CUSTOM ---
+# #4A1414 : Deep Maroon (Primary Dark / Header / Border / Text)
+# #C94E4E : Coral Crimson (Secondary Accent / Alert)
+# #F8FCAC : Soft Cream Yellow (Table Sub-Header / Highlight)
+# #B7DABB : Sage Mint Green (Subtotal / Active Status)
+
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1rem; padding-bottom: 2rem; max-width: 100%; }
+    .block-container {
+        padding-top: 1.1rem;
+        padding-bottom: 2rem;
+        max-width: 100%;
+    }
+
+    /* Header Banner */
+    .dash-banner {
+        background: linear-gradient(90deg, #4A1414 0%, #6E2121 65%, #C94E4E 100%);
+        color: #F8FCAC;
+        padding: 12px 18px;
+        border-radius: 8px;
+        border-bottom: 4px solid #B7DABB;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .dash-banner-title {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        margin: 0;
+    }
+    .dash-banner-sub {
+        font-size: 11.5px;
+        color: #FFFFFF;
+        opacity: 0.9;
+    }
+
+    /* KPI Summary Cards */
     .summary-box {
         background-color: #FFFFFF;
-        border: 1px solid #123458;
-        border-left: 5px solid #123458;
-        border-radius: 6px;
-        padding: 8px 12px;
+        border: 1.5px solid #4A1414;
+        border-left: 6px solid #4A1414;
+        border-radius: 8px;
+        padding: 9px 13px;
         margin-bottom: 8px;
+        box-shadow: 0 2px 5px rgba(74, 20, 20, 0.08);
     }
-    .summary-title { font-size: 11px; color: #4E8D9C; font-weight: 700; text-transform: uppercase; }
-    .summary-val { font-size: 18px; color: #123458; font-weight: 800; }
-    .summary-sub { font-size: 11px; color: #555555; }
+    .summary-title {
+        font-size: 11px;
+        color: #C94E4E;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .summary-val {
+        font-size: 18px;
+        color: #4A1414;
+        font-weight: 900;
+        margin-top: 2px;
+    }
+    .summary-sub {
+        font-size: 11px;
+        color: #5C3A3A;
+        font-weight: 500;
+    }
 
-    /* Tabel Blok Proses (T-1, T-2, T-3, dst.) */
+    /* Card Wrapper & Tabel Blok Proses (T-1, T-2, T-3, dst.) */
     .stage-wrapper {
         width: 100%;
         overflow-x: auto;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        border: 1.5px solid #4A1414;
+        box-shadow: 0 3px 8px rgba(74, 20, 20, 0.10);
+        background-color: #FFFFFF;
     }
     table.wip-table {
         width: 100%;
         border-collapse: collapse;
-        font-family: Arial, sans-serif;
+        font-family: 'Segoe UI', Arial, sans-serif;
         font-size: 11.5px;
         background-color: #FFFFFF;
     }
     table.wip-table th, table.wip-table td {
-        border: 1px solid #333333;
-        padding: 3px 6px;
+        border: 1px solid #4A1414;
+        padding: 4px 7px;
         white-space: nowrap;
     }
+    /* Hilangkan border ganda di tepi luar tabel */
+    table.wip-table tr:first-child th { border-top: none; }
+    table.wip-table tr:last-child td { border-bottom: none; }
+    table.wip-table tr th:first-child,
+    table.wip-table tr td:first-child { border-left: none; }
+    table.wip-table tr th:last-child,
+    table.wip-table tr td:last-child { border-right: none; }
+
     .hdr-tls {
-        background-color: #F4F6F8;
-        color: #123458;
-        font-weight: 700;
+        background-color: #C94E4E;
+        color: #FFFFFF;
+        font-weight: 800;
         text-align: center;
+        letter-spacing: 0.4px;
     }
     .hdr-stage {
-        background-color: #FFD966;
-        color: #000000;
+        background-color: #4A1414;
+        color: #F8FCAC;
         font-weight: 800;
         text-align: center;
         font-size: 12px;
+        letter-spacing: 0.3px;
     }
     .hdr-col {
-        background-color: #FFF2CC;
-        color: #000000;
-        font-weight: 700;
+        background-color: #F8FCAC;
+        color: #4A1414;
+        font-weight: 800;
         text-align: center;
     }
     .sub-row {
-        background-color: #EDF7BD;
+        background-color: #B7DABB;
         font-weight: 800;
-        color: #123458;
+        color: #4A1414;
         text-align: center;
     }
+    table.wip-table tbody tr:nth-child(even) {
+        background-color: #FDFDF6;
+    }
+    table.wip-table tbody tr:hover {
+        background-color: #F8FCAC;
+    }
     .cell-green {
-        background-color: #00E640;
+        background-color: #B7DABB !important;
+        color: #4A1414;
         text-align: center;
-        font-weight: 700;
-        min-width: 34px;
+        font-weight: 800;
+        min-width: 36px;
+    }
+    .cell-alert {
+        background-color: #C94E4E !important;
+        color: #FFFFFF;
+        text-align: center;
+        font-weight: 800;
+        min-width: 36px;
     }
     .cell-blank {
         background-color: #FFFFFF;
         text-align: center;
-        min-width: 34px;
+        min-width: 36px;
     }
-    .num-right { text-align: right; font-variant-numeric: tabular-nums; }
-    .txt-center { text-align: center; }
-    .txt-left { text-align: left; }
+    .num-right {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        color: #4A1414;
+    }
+    .txt-center {
+        text-align: center;
+        color: #2B1111;
+    }
+    .txt-left {
+        text-align: left;
+        color: #2B1111;
+    }
+    hr {
+        border: none;
+        border-top: 2px solid #B7DABB;
+        margin: 0.6rem 0 1rem 0;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -193,11 +288,9 @@ def load_and_parse_blocks():
                         partai_val = str(raw.iat[dr, c]).strip()
                         artikel_val = str(raw.iat[dr, c + 1]).strip() if c + 1 < n_cols else ""
 
-                        # Berhenti jika bertemu blok baru di bawahnya
                         if partai_val.lower() == "partai" or re.match(r"^T-\d+$", partai_val, re.I):
                             break
 
-                        # Lewati baris kosong atau error #REF!
                         if not partai_val and not artikel_val:
                             continue
                         if partai_val.startswith("#") or artikel_val.startswith("#"):
@@ -244,9 +337,20 @@ if not blocks:
 all_dfs = [b["df"] for b in blocks if not b["df"].empty]
 combined_df = pd.concat(all_dfs, ignore_index=True).fillna("") if all_dfs else pd.DataFrame()
 
-# --- HEADER & FILTER BAR ---
-st.markdown("### 📊 1 PAGE VIEW — WIP & STOCK MONITORING")
+# --- HEADER BANNER ---
+st.markdown(
+    """
+    <div class="dash-banner">
+        <div>
+            <div class="dash-banner-title">📊 1 PAGE VIEW — WIP & STOCK MONITORING</div>
+            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Dynamic Row Auto-Fit</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
+# --- FILTER BAR ---
 f1, f2, f3, f4, f5, f6, f7 = st.columns([2.2, 1.1, 1.0, 1.0, 1.3, 0.9, 0.9])
 
 artikel_opts = get_unique_opts(combined_df, "Artikel")
@@ -304,11 +408,11 @@ for b in blocks:
     total_sqft_all += sqft_sum
     filtered_blocks.append({**b, "fdf": fdf, "partai_cnt": partai_cnt, "sqft_sum": sqft_sum})
 
-# --- RINGKASAN ATAS (MIRIP SUMMARY TABLE DI 1 PAGE VIEW) ---
+# --- KPI SUMMARY CARDS ---
 sum_cols = st.columns([1.2, 1.4] + [1.0] * min(len(filtered_blocks), 6))
 with sum_cols[0]:
     st.markdown(
-        f"""<div class="summary-box">
+        f"""<div class="summary-box" style="border-left-color:#4A1414;">
             <div class="summary-title">Total Partai</div>
             <div class="summary-val">{total_partai_all:,} Lot</div>
             <div class="summary-sub">Semua Proses</div>
@@ -317,7 +421,7 @@ with sum_cols[0]:
     )
 with sum_cols[1]:
     st.markdown(
-        f"""<div class="summary-box" style="border-left-color:#4E8D9C;">
+        f"""<div class="summary-box" style="border-left-color:#C94E4E;">
             <div class="summary-title">Total Sqft</div>
             <div class="summary-val">{format_sqft(total_sqft_all)}</div>
             <div class="summary-sub">Akumulasi Terfilter</div>
@@ -328,7 +432,7 @@ with sum_cols[1]:
 for idx, fb in enumerate(filtered_blocks[:6]):
     with sum_cols[idx + 2]:
         st.markdown(
-            f"""<div class="summary-box" style="border-left-color:#85C79A;">
+            f"""<div class="summary-box" style="border-left-color:#B7DABB;">
                 <div class="summary-title">{fb['code']} ({fb['partai_cnt']} Lot)</div>
                 <div class="summary-val" style="font-size:15px;">{format_sqft(fb['sqft_sum'])}</div>
                 <div class="summary-sub">{fb['name'][:22]}</div>
@@ -336,11 +440,11 @@ for idx, fb in enumerate(filtered_blocks[:6]):
             unsafe_allow_html=True,
         )
 
-st.markdown("---")
+st.markdown("<hr>", unsafe_allow_html=True)
 
 
 def render_stage_table(block: dict) -> str:
-    """Render 1 blok tabel HTML dinamis (tinggi mengikuti jumlah baris tanpa row kosong)."""
+    """Render 1 blok tabel HTML dinamis dengan palet warna custom."""
     fdf = block["fdf"]
     headers = block["headers"]
     has_tls = block["has_tls"]
@@ -375,7 +479,7 @@ def render_stage_table(block: dict) -> str:
 
     if fdf.empty:
         total_cols = n_data_cols + (2 if has_tls else 0)
-        html += f'<tr><td colspan="{total_cols}" class="txt-center" style="color:#888;padding:6px;">Kosong / Tidak ada data sesuai filter</td></tr>'
+        html += f'<tr><td colspan="{total_cols}" class="txt-center" style="color:#C94E4E;font-weight:600;padding:8px;">Kosong / Tidak ada data sesuai filter</td></tr>'
     else:
         for _, row in fdf.iterrows():
             html += "<tr>"
