@@ -272,14 +272,16 @@ st.markdown(
 )
 
 HEADER_KEYWORDS = {
-    "partai", "no. partai", "no partai", "lot", "container", "no container",
-    "no. container", "kontainer", "no kontainer", "no. kontainer", "bl",
-    "artikel", "origin", "jenis", "grade", "grade finish", "sqft", "sf",
-    "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal", "supplier",
-    "tgl", "tanggal", "eta", "status", "arahan", "keterangan", "ket",
+    "partai", "no. partai", "no partai", "lot", "total lot", "container",
+    "no container", "no. container", "kontainer", "no kontainer",
+    "no. kontainer", "bl", "artikel", "origin", "jenis", "grade",
+    "grade finish", "sqft", "sf", "total sqft", "spo", "lbr", "lembar",
+    "pcs", "qty", "size", "tebal", "supplier", "tgl", "tanggal", "eta",
+    "status", "arahan", "keterangan", "ket", "kode",
 }
 
 SQFT_COLS = {"sqft", "sf", "total sqft"}
+LOT_COLS = {"total lot", "lot"}
 COUNT_COLS = {"lbr", "lembar", "pcs", "qty"}
 
 
@@ -359,7 +361,7 @@ def is_table_header_row(raw: pd.DataFrame, r: int, c: int) -> tuple[bool, list, 
     """Deteksi apakah sel (r, c) adalah kolom pertama dari header tabel."""
     n_rows, n_cols = raw.shape
     first_val = str(raw.iat[r, c]).strip()
-    if not first_val or first_val.lower() in {"tls", "light", "w. kirim", "wk"}:
+    if not first_val or first_val.lower() in {"tls", "light", "w. kirim", "wk", "week kirim"}:
         return False, [], []
 
     if c > 0:
@@ -376,8 +378,10 @@ def is_table_header_row(raw: pd.DataFrame, r: int, c: int) -> tuple[bool, list, 
         if h_val:
             if offset > 0 and h_val.lower() in {"tls", "light"}:
                 break
-            headers.append(h_val)
-            col_indices.append(c + offset)
+            # Hapus kolom Week Kirim / WK dari tampilan tabel
+            if h_val.lower() not in {"w. kirim", "wk", "week kirim"}:
+                headers.append(h_val)
+                col_indices.append(c + offset)
         else:
             break
 
@@ -389,6 +393,30 @@ def is_table_header_row(raw: pd.DataFrame, r: int, c: int) -> tuple[bool, list, 
         return False, [], []
 
     return True, headers, col_indices
+
+
+def is_sheet_subtotal_row(raw: pd.DataFrame, sub_r: int, headers: list, col_indices: list) -> bool:
+    """Cek apakah baris tepat di bawah header (r + 1) adalah baris subtotal bawaan sheet."""
+    if sub_r >= raw.shape[0]:
+        return False
+
+    row_vals = [str(raw.iat[sub_r, idx]).strip() for idx in col_indices]
+    if not any(row_vals):
+        return False
+
+    # Kolom teks seperti Artikel, Jenis, Grade, SPO kosong pada baris subtotal sheet
+    text_col_vals = []
+    has_numeric_sub = False
+    for h_name, val in zip(headers, row_vals):
+        h_low = h_name.lower()
+        if h_low in {"artikel", "jenis", "grade", "grade finish", "spo"}:
+            text_col_vals.append(val)
+        elif val:
+            cleaned = val.replace(".", "").replace(",", "").replace("-", "").strip()
+            if cleaned.isdigit():
+                has_numeric_sub = True
+
+    return has_numeric_sub and all(v == "" for v in text_col_vals)
 
 
 @st.cache_data(ttl=60)
@@ -406,17 +434,18 @@ def load_and_parse_sheet():
             if ok:
                 header_anchors.append((r, c, headers, col_indices))
                 if r > 0:
-                    for offset in range(0, len(headers)):
-                        title_cells.add((r - 1, c + offset))
+                    for offset in range(0, len(headers) + 1):
+                        if c + offset < n_cols:
+                            title_cells.add((r - 1, c + offset))
 
     anchor_coords = {(r, c) for r, c, _, _ in header_anchors}
 
-    # Langkah 2: Ekstrak masing-masing blok tabel beserta nilai rumus subtotal (Lot & Sqft)
+    # Langkah 2: Ekstrak masing-masing blok tabel & lewati baris subtotal sheet agar tidak double
     blocks = []
     for r, c, headers, col_indices in header_anchors:
         title_parts = []
         if r > 0:
-            for offset in range(0, len(headers)):
+            for offset in range(0, len(headers) + 1):
                 if c + offset < n_cols:
                     val = str(raw.iat[r - 1, c + offset]).strip()
                     if val and val not in title_parts:
@@ -443,43 +472,34 @@ def load_and_parse_sheet():
                     tls_col_idx = c - back
                     break
 
-        # Cek baris r + 1: ambil rumus subtotal Lot (sel samping Sqft) dan Sqft jika tersedia
         data_start = r + 1
         sheet_sub_lot = None
         sheet_sub_sqft = None
 
-        if r + 1 < n_rows:
-            first_next = str(raw.iat[r + 1, c]).strip()
-            other_next = [str(raw.iat[r + 1, idx]).strip() for idx in col_indices[1:]]
-            if not first_next and any(other_next):
-                data_start = r + 2
-                sqft_pos = None
-                for i_h, h_name in enumerate(headers):
-                    if h_name.lower() in SQFT_COLS:
-                        sqft_pos = i_h
-                        val_sq = str(raw.iat[r + 1, col_indices[i_h]]).strip()
-                        if val_sq:
-                            sheet_sub_sqft = parse_num(val_sq)
+        if is_sheet_subtotal_row(raw, r + 1, headers, col_indices):
+            data_start = r + 2
+            # Ambil nilai subtotal Sqft dari baris r + 1
+            for i_h, h_name in enumerate(headers):
+                if h_name.lower() in SQFT_COLS:
+                    val_sq = str(raw.iat[r + 1, col_indices[i_h]]).strip()
+                    if val_sq and not val_sq.startswith("#"):
+                        sheet_sub_sqft = parse_num(val_sq)
+                    break
+
+            # Ambil nilai subtotal Lot: prioritaskan kolom Total Lot, lalu kolom pertama (Orig/Partai)
+            lot_idx_candidates = []
+            for i_h, h_name in enumerate(headers):
+                if h_name.lower() in LOT_COLS:
+                    lot_idx_candidates.append(col_indices[i_h])
+            lot_idx_candidates.append(col_indices[0])
+
+            for cand_c in lot_idx_candidates:
+                cand_val = str(raw.iat[r + 1, cand_c]).strip()
+                if cand_val and not cand_val.startswith("#"):
+                    cleaned = cand_val.replace(".", "").replace(",", "").strip()
+                    if cleaned.isdigit():
+                        sheet_sub_lot = int(round(parse_num(cand_val)))
                         break
-
-                # Ambil rumus Lot yang ada di samping Sqft (atau sel subtotal kolom teks seperti Artikel)
-                lot_candidates_idx = []
-                if sqft_pos is not None:
-                    if sqft_pos - 1 >= 1:
-                        lot_candidates_idx.append(col_indices[sqft_pos - 1])
-                    if sqft_pos + 1 < len(col_indices):
-                        lot_candidates_idx.append(col_indices[sqft_pos + 1])
-                for i_h, h_name in enumerate(headers):
-                    if h_name.lower() in {"artikel", "origin", "partai"} and i_h > 0:
-                        lot_candidates_idx.append(col_indices[i_h])
-
-                for cand_c in lot_candidates_idx:
-                    cand_val = str(raw.iat[r + 1, cand_c]).strip()
-                    if cand_val and not cand_val.startswith("#"):
-                        cleaned = cand_val.replace(".", "").replace(",", "").strip()
-                        if cleaned.isdigit():
-                            sheet_sub_lot = int(round(parse_num(cand_val)))
-                            break
 
         records = []
         for dr in range(data_start, n_rows):
@@ -503,16 +523,21 @@ def load_and_parse_sheet():
                 "Light": str(raw.iat[dr, tls_col_idx]).strip() if (has_tls and tls_col_idx is not None) else "",
             }
             sqft_val = 0.0
+            lot_val = 1.0
             qty_val = 0.0
+
             for h_name, cell_val in zip(headers, row_vals):
                 row_dict[h_name] = cell_val
                 h_low = h_name.lower()
                 if h_low in SQFT_COLS:
                     sqft_val = parse_num(cell_val)
+                elif h_low in LOT_COLS:
+                    lot_val = parse_num(cell_val)
                 elif h_low in COUNT_COLS:
                     qty_val = parse_num(cell_val)
 
             row_dict["_sqft_num"] = sqft_val
+            row_dict["_lot_num"] = lot_val
             row_dict["_qty_num"] = qty_val
             records.append(row_dict)
 
@@ -531,7 +556,6 @@ def load_and_parse_sheet():
             }
         )
 
-    # Kelompokkan blok yang berada pada pita baris berdekatan (selisih <= 6 baris) lalu urutkan kiri -> kanan
     blocks.sort(key=lambda b: (b["row_pos"], b["col_pos"]))
     grouped_rows = []
     for b in blocks:
@@ -643,8 +667,12 @@ def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
 filtered_blocks = []
 for b in blocks:
     fdf = apply_filters(b["df"])
+    has_lot_col = any(h.lower() in LOT_COLS for h in b["headers"])
+
     if is_unfiltered and b["sheet_sub_lot"] is not None:
         partai_cnt = b["sheet_sub_lot"]
+    elif has_lot_col and not fdf.empty:
+        partai_cnt = int(round(float(fdf["_lot_num"].sum())))
     else:
         partai_cnt = len(fdf)
 
@@ -687,7 +715,6 @@ def collect_blocks_by_range(
     end_keywords: list[str],
     fallback_keywords: list[str],
 ) -> list[dict]:
-    """Ambil seluruh blok dari start_keywords sampai end_keywords sesuai urutan sheet."""
     start_idx = None
     end_idx = None
     for idx, b in enumerate(blks):
@@ -714,7 +741,6 @@ def collect_blocks_by_range(
 
 
 # --- HITUNG 10 SCORECARD SESUAI SPESIFIKASI ---
-# Scorecard 3: Kontainer - Lot (C15) - Sqft (D15)
 kontainer_lot_c15 = int(round(parse_num(raw_sheet.iat[14, 2]))) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
 kontainer_sqft_d15 = float(parse_num(raw_sheet.iat[14, 3])) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 3 else 0.0
 
@@ -763,7 +789,6 @@ sc8_blks = collect_blocks_by_range(
     end_keywords=["toggle"],
     fallback_keywords=["milling", "staking", "buffing", "dedusting", "toggle"],
 )
-# Pastikan "Milling Retanning" tidak dobel masuk ke Dry Mechanic jika sudah di Retanning
 sc7_codes = {b["code"] for b in sc7_blks}
 sc8_blks = [b for b in sc8_blks if b["code"] not in sc7_codes]
 sc8_lot = sum(b["partai_cnt"] for b in sc8_blks)
@@ -790,7 +815,6 @@ stage_scorecards = [
     {"title": "Gudang", "lot": sc10_lot, "sqft": sc10_sqft, "sub": "Gudang"},
 ]
 
-# Scorecard 1 & Scorecard 2: Total Lot & Total Sqft
 grand_total_lot = sum(item["lot"] for item in stage_scorecards)
 grand_total_sqft = sum(item["sqft"] for item in stage_scorecards)
 
@@ -815,7 +839,6 @@ with top_c2:
         unsafe_allow_html=True,
     )
 
-# --- PEMISAH ---
 st.markdown("<hr>", unsafe_allow_html=True)
 
 # --- TAMPILKAN SCORECARD 3 S/D 10 (4 KOLOM x 2 BARIS) ---
@@ -853,6 +876,9 @@ COMPACT_LABELS = {
     "sqft": "Sqft",
     "sf": "Sqft",
     "spo": "SPO",
+    "total lot": "Lot",
+    "lot": "Lot",
+    "kode": "Kode",
     "lbr": "Lbr",
     "lembar": "Lbr",
     "pcs": "Pcs",
@@ -881,9 +907,12 @@ COL_WEIGHTS = {
     "jenis": 9.5,
     "grade": 8.0,
     "grade finish": 8.5,
-    "sqft": 13.5,
-    "sf": 13.5,
+    "sqft": 14.0,
+    "sf": 14.0,
     "spo": 14.5,
+    "total lot": 8.5,
+    "lot": 8.5,
+    "kode": 9.0,
     "lbr": 9.5,
     "lembar": 9.5,
     "pcs": 9.5,
@@ -928,12 +957,13 @@ def get_tls_cell_html(light_val: str, first_col_val: str) -> str:
 
 
 def render_stage_table(block: dict) -> str:
-    """Render 1 blok tabel HTML ramping tanpa WK & seluruh tulisan rata tengah."""
+    """Render 1 blok tabel HTML ramping dengan hanya 1 baris total (subtotal) & rata tengah."""
     fdf = block["fdf"]
     headers = block["headers"]
     has_tls = block["has_tls"]
     n_data_cols = len(headers)
     widths = get_col_widths(headers, has_tls)
+    has_lot_col = any(h.lower() in LOT_COLS for h in headers)
 
     html = '<div class="stage-wrapper"><table class="wip-table">'
     html += "<colgroup>"
@@ -952,7 +982,7 @@ def render_stage_table(block: dict) -> str:
         html += f'<th class="hdr-stage" colspan="{n_data_cols}">{block["code"]}</th>'
     html += "</tr>"
 
-    # Baris 2: Nama Kolom Ringkas (hanya L, tanpa WK)
+    # Baris 2: Nama Kolom Ringkas
     html += "<tr>"
     if has_tls:
         html += '<th class="hdr-col" title="Light">L</th>'
@@ -961,18 +991,18 @@ def render_stage_table(block: dict) -> str:
         html += f'<th class="hdr-col" title="{h}">{short_h}</th>'
     html += "</tr>"
 
-    # Baris 3: Subtotal Partai/Baris, Qty/Lbr, dan Sqft
+    # Baris 3: Satu-satunya Baris Total (Count/Lot & Sqft)
     html += '<tr class="sub-row">'
     if has_tls:
         html += "<td></td>"
     count_placed = False
     for idx_h, h in enumerate(headers):
         h_low = h.lower()
-        if h_low in {"artikel", "origin"} and not count_placed:
-            html += f"<td>{block['partai_cnt']}</td>"
+        if h_low in LOT_COLS:
+            html += f'<td class="cell-num">{format_int(block["partai_cnt"])}</td>'
             count_placed = True
-        elif idx_h == 1 and not count_placed and h_low not in SQFT_COLS and h_low not in COUNT_COLS:
-            html += f"<td>{block['partai_cnt']}</td>"
+        elif not has_lot_col and idx_h == 0 and not count_placed:
+            html += f'<td class="cell-num">{format_int(block["partai_cnt"])}</td>'
             count_placed = True
         elif h_low in COUNT_COLS:
             html += f'<td class="cell-num">{format_int(block["qty_sum"])}</td>'
@@ -982,7 +1012,7 @@ def render_stage_table(block: dict) -> str:
             html += "<td></td>"
     html += "</tr></thead><tbody>"
 
-    # Baris Data
+    # Baris Data (tanpa baris subtotal duplikat)
     if fdf.empty:
         total_cols = n_data_cols + (1 if has_tls else 0)
         html += f'<tr><td colspan="{total_cols}" class="cell-center" style="color:#C94E4E;font-weight:600;padding:6px;">Kosong / Tidak ada data</td></tr>'
@@ -1000,8 +1030,8 @@ def render_stage_table(block: dict) -> str:
                 h_low = h.lower()
                 if h_low in SQFT_COLS:
                     html += f'<td class="cell-num">{format_sqft(parse_num(val))}</td>'
-                elif h_low in COUNT_COLS:
-                    html += f'<td class="cell-num">{format_int(parse_num(val))}</td>'
+                elif h_low in LOT_COLS or h_low in COUNT_COLS:
+                    html += f'<td class="cell-num">{format_int(parse_num(val)) if val else ""}</td>'
                 elif h_low in {"artikel", "supplier", "arahan", "keterangan"}:
                     html += f'<td class="cell-wrap" title="{val}">{val}</td>'
                 else:
