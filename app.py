@@ -63,46 +63,81 @@ st.markdown(
         opacity: 0.9;
     }
 
-    /* KPI Summary Cards (A14:D25) */
-    .summary-box {
+    /* Scorecard Utama (Scorecard 1 & 2) */
+    .sc-main-box {
+        background: linear-gradient(135deg, #4A1414 0%, #631C1C 100%);
+        border: 1.5px solid #4A1414;
+        border-left: 6px solid #C94E4E;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 4px;
+        box-shadow: 0 3px 6px rgba(74, 20, 20, 0.14);
+        text-align: center;
+    }
+    .sc-main-title {
+        font-size: 11px;
+        color: #F8FCAC;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+    .sc-main-val {
+        font-size: 22px;
+        color: #FFFFFF;
+        font-weight: 900;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+    }
+    .sc-main-sub {
+        font-size: 10.5px;
+        color: #B7DABB;
+        font-weight: 600;
+        margin-top: 1px;
+    }
+
+    /* Scorecard Tahapan (Scorecard 3 - 10) */
+    .sc-stage-box {
         background-color: #FFFFFF;
         border: 1.5px solid #4A1414;
-        border-left: 5px solid #4A1414;
+        border-top: 4px solid #4A1414;
         border-radius: 7px;
         padding: 7px 10px;
         margin-bottom: 6px;
         box-shadow: 0 2px 4px rgba(74, 20, 20, 0.08);
+        text-align: center;
     }
-    .summary-box-total {
-        background-color: #F8FCAC;
-        border: 1.5px solid #4A1414;
-        border-left: 5px solid #C94E4E;
-        border-radius: 7px;
-        padding: 7px 10px;
-        margin-bottom: 6px;
-        box-shadow: 0 2px 4px rgba(74, 20, 20, 0.12);
-    }
-    .summary-title {
-        font-size: 10px;
+    .sc-stage-title {
+        font-size: 10.5px;
         color: #C94E4E;
-        font-weight: 800;
+        font-weight: 900;
         text-transform: uppercase;
-        letter-spacing: 0.2px;
+        letter-spacing: 0.3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
-    .summary-val {
-        font-size: 15px;
+    .sc-stage-sqft {
+        font-size: 16px;
         color: #4A1414;
         font-weight: 900;
-        margin-top: 1px;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
-    .summary-sub {
-        font-size: 10px;
+    .sc-stage-lot {
+        display: inline-block;
+        background-color: #B7DABB;
+        color: #4A1414;
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 1px 8px;
+        border-radius: 10px;
+        margin-top: 3px;
+    }
+    .sc-stage-sub {
+        font-size: 9.5px;
         color: #5C3A3A;
-        font-weight: 600;
+        margin-top: 3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -229,7 +264,7 @@ st.markdown(
     hr {
         border: none;
         border-top: 2px solid #B7DABB;
-        margin: 0.4rem 0 0.8rem 0;
+        margin: 0.45rem 0 0.75rem 0;
     }
     </style>
     """,
@@ -376,7 +411,7 @@ def load_and_parse_sheet():
 
     anchor_coords = {(r, c) for r, c, _, _ in header_anchors}
 
-    # Langkah 2: Ekstrak masing-masing blok tabel
+    # Langkah 2: Ekstrak masing-masing blok tabel beserta nilai rumus subtotal (Lot & Sqft)
     blocks = []
     for r, c, headers, col_indices in header_anchors:
         title_parts = []
@@ -408,12 +443,43 @@ def load_and_parse_sheet():
                     tls_col_idx = c - back
                     break
 
+        # Cek baris r + 1: ambil rumus subtotal Lot (sel samping Sqft) dan Sqft jika tersedia
         data_start = r + 1
+        sheet_sub_lot = None
+        sheet_sub_sqft = None
+
         if r + 1 < n_rows:
             first_next = str(raw.iat[r + 1, c]).strip()
             other_next = [str(raw.iat[r + 1, idx]).strip() for idx in col_indices[1:]]
             if not first_next and any(other_next):
                 data_start = r + 2
+                sqft_pos = None
+                for i_h, h_name in enumerate(headers):
+                    if h_name.lower() in SQFT_COLS:
+                        sqft_pos = i_h
+                        val_sq = str(raw.iat[r + 1, col_indices[i_h]]).strip()
+                        if val_sq:
+                            sheet_sub_sqft = parse_num(val_sq)
+                        break
+
+                # Ambil rumus Lot yang ada di samping Sqft (atau sel subtotal kolom teks seperti Artikel)
+                lot_candidates_idx = []
+                if sqft_pos is not None:
+                    if sqft_pos - 1 >= 1:
+                        lot_candidates_idx.append(col_indices[sqft_pos - 1])
+                    if sqft_pos + 1 < len(col_indices):
+                        lot_candidates_idx.append(col_indices[sqft_pos + 1])
+                for i_h, h_name in enumerate(headers):
+                    if h_name.lower() in {"artikel", "origin", "partai"} and i_h > 0:
+                        lot_candidates_idx.append(col_indices[i_h])
+
+                for cand_c in lot_candidates_idx:
+                    cand_val = str(raw.iat[r + 1, cand_c]).strip()
+                    if cand_val and not cand_val.startswith("#"):
+                        cleaned = cand_val.replace(".", "").replace(",", "").strip()
+                        if cleaned.isdigit():
+                            sheet_sub_lot = int(round(parse_num(cand_val)))
+                            break
 
         records = []
         for dr in range(data_start, n_rows):
@@ -460,9 +526,12 @@ def load_and_parse_sheet():
                 "df": df_block,
                 "row_pos": r,
                 "col_pos": c,
+                "sheet_sub_lot": sheet_sub_lot,
+                "sheet_sub_sqft": sheet_sub_sqft,
             }
         )
 
+    # Kelompokkan blok yang berada pada pita baris berdekatan (selisih <= 6 baris) lalu urutkan kiri -> kanan
     blocks.sort(key=lambda b: (b["row_pos"], b["col_pos"]))
     grouped_rows = []
     for b in blocks:
@@ -477,154 +546,6 @@ def load_and_parse_sheet():
         ordered_blocks.extend(grp)
 
     return ordered_blocks, raw
-
-
-def build_scorecards_from_a14_d25(raw: pd.DataFrame, filtered_blocks: list) -> list[dict]:
-    """Baca struktur A14:D25 (index baris 13..24, kolom 0..3) dan sinkronkan dengan blok terfilter."""
-    n_rows, n_cols = raw.shape
-    end_r = min(25, n_rows)
-    end_c = min(4, n_cols)
-
-    skip_headers = {
-        "keterangan", "proses", "stage", "kategori", "item", "tahap",
-        "partai", "lot", "jumlah", "qty", "lbr", "sqft", "sf", "total sqft", "%",
-    }
-
-    parsed_rows = []
-    for r in range(13, end_r):
-        cells = [str(raw.iat[r, c]).strip() for c in range(end_c)]
-        if not any(cells):
-            continue
-
-        # Ambil label teks (biasanya di kolom A atau gabungan A-B)
-        text_parts = []
-        num_vals = []
-        for val in cells:
-            if not val or val.startswith("#"):
-                continue
-            # Cek apakah sel murni angka / persentase
-            cleaned_num = val.replace(".", "").replace(",", "").replace("-", "").replace("%", "").strip()
-            if cleaned_num.isdigit():
-                num_vals.append(parse_num(val))
-            else:
-                text_parts.append(val)
-
-        if not text_parts:
-            continue
-
-        label = " ".join(text_parts).strip()
-        if label.lower() in skip_headers:
-            continue
-
-        sheet_lot = int(round(num_vals[0])) if len(num_vals) >= 1 else 0
-        sheet_sqft = float(num_vals[1]) if len(num_vals) >= 2 else 0.0
-        parsed_rows.append(
-            {
-                "label": label,
-                "sheet_lot": sheet_lot,
-                "sheet_sqft": sheet_sqft,
-            }
-        )
-
-    all_labels_lower = {item["label"].lower() for item in parsed_rows}
-    has_separate_depickle = any("depickle" in lbl for lbl in all_labels_lower)
-
-    def match_blocks_for_label(lbl: str) -> list:
-        low = lbl.lower().strip()
-        matched = []
-        for blk in filtered_blocks:
-            code_low = blk["code"].lower().strip()
-            name_low = blk["name"].lower().strip()
-            full_low = f"{code_low} {name_low}".strip()
-
-            # 1. Container
-            if "container" in low or "kontainer" in low:
-                if "container" in full_low or "kontainer" in full_low:
-                    matched.append(blk)
-
-            # 2. Pickle = Stock Pickle + Pickle Siap Turun (kecuali Depickle)
-            elif "pickle" in low and "depickle" not in low:
-                if "pickle" in full_low and "depickle" not in full_low:
-                    matched.append(blk)
-
-            # 3. Depickle (T-1, T-2, T-3)
-            elif "depickle" in low:
-                if "depickle" in full_low or code_low in {"t-1", "t-2", "t-3"}:
-                    matched.append(blk)
-
-            # 4. Tanning
-            elif "tanning" in low and "retanning" not in low:
-                if has_separate_depickle:
-                    if ("tanning" in full_low and "retanning" not in full_low) or code_low in {"t-4", "t-5"}:
-                        matched.append(blk)
-                else:
-                    if ("tanning" in full_low and "retanning" not in full_low) or "depickle" in full_low or code_low in {"t-1", "t-2", "t-3", "t-4", "t-5"}:
-                        matched.append(blk)
-
-            # 5. TC / Wet Blue
-            elif low in {"tc", "wip tc", "wet blue", "wb"} or "tc" in low.split():
-                if code_low.startswith("tc-") or "tc" in full_low.split():
-                    matched.append(blk)
-
-            # 6. Retanning
-            elif "retanning" in low or "crust" in low:
-                if "retanning" in full_low or code_low.startswith("r-"):
-                    matched.append(blk)
-
-            # 7. Kecocokan langsung kode/nama blok (misal T-1, T-2, R-2, dll.)
-            elif low == code_low or low == name_low or (len(low) >= 3 and low in full_low):
-                matched.append(blk)
-
-        return matched
-
-    cards = []
-    non_total_cards = []
-
-    for item in parsed_rows:
-        lbl = item["label"]
-        low = lbl.lower()
-        is_total = "total" in low
-
-        if is_total:
-            cards.append(
-                {
-                    "label": lbl,
-                    "lot": 0,
-                    "sqft": 0.0,
-                    "sub": "Akumulasi A14:D25",
-                    "is_total": True,
-                }
-            )
-            continue
-
-        matched_blks = match_blocks_for_label(lbl)
-        if matched_blks:
-            lot_val = sum(b["partai_cnt"] for b in matched_blks)
-            sqft_val = sum(b["sqft_sum"] for b in matched_blks)
-            sub_txt = " + ".join(b["code"] for b in matched_blks)
-        else:
-            # Cadangan nilai langsung dari sel A14:D25 jika tidak memetakan ke blok bawah
-            lot_val = item["sheet_lot"]
-            sqft_val = item["sheet_sqft"]
-            sub_txt = "Ringkasan Sheet"
-
-        card_obj = {
-            "label": lbl,
-            "lot": lot_val,
-            "sqft": sqft_val,
-            "sub": sub_txt,
-            "is_total": False,
-        }
-        cards.append(card_obj)
-        non_total_cards.append(card_obj)
-
-    # Hitung baris Total / Grand Total di A14:D25 dari jumlah item non-total di atasnya
-    for c in cards:
-        if c["is_total"]:
-            c["lot"] = sum(x["lot"] for x in non_total_cards)
-            c["sqft"] = sum(x["sqft"] for x in non_total_cards)
-
-    return cards
 
 
 # --- LOAD DATA ---
@@ -647,7 +568,7 @@ st.markdown(
     <div class="dash-banner">
         <div>
             <div class="dash-banner-title">📊 1 PAGE VIEW — WIP & STOCK MONITORING</div>
-            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Scorecard A14:D25 & Auto-Fit Tables</div>
+            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Scorecard & Compact Auto-Fit Tables</div>
         </div>
     </div>
     """,
@@ -682,6 +603,14 @@ with f7:
         st.cache_data.clear()
         st.rerun()
 
+is_unfiltered = (
+    sel_artikel == "Semua"
+    and sel_origin == "Semua"
+    and sel_jenis == "Semua"
+    and sel_grade == "Semua"
+    and sel_spo == "Semua"
+)
+
 
 def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
@@ -714,8 +643,16 @@ def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
 filtered_blocks = []
 for b in blocks:
     fdf = apply_filters(b["df"])
-    partai_cnt = len(fdf)
-    sqft_sum = float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0
+    if is_unfiltered and b["sheet_sub_lot"] is not None:
+        partai_cnt = b["sheet_sub_lot"]
+    else:
+        partai_cnt = len(fdf)
+
+    if is_unfiltered and b["sheet_sub_sqft"] is not None:
+        sqft_sum = b["sheet_sub_sqft"]
+    else:
+        sqft_sum = float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0
+
     qty_sum = float(fdf["_qty_num"].sum()) if not fdf.empty else 0.0
     filtered_blocks.append(
         {
@@ -727,26 +664,175 @@ for b in blocks:
         }
     )
 
-# --- KPI SCORECARD CARDS (SESUAI DATA & KELOMPOK A14:D25) ---
-scorecards = build_scorecards_from_a14_d25(raw_sheet, filtered_blocks)
 
-if scorecards:
-    cards_per_row = min(len(scorecards), 6)
-    for idx_start in range(0, len(scorecards), cards_per_row):
-        row_cards = scorecards[idx_start : idx_start + cards_per_row]
-        sc_cols = st.columns(len(row_cards))
-        for col, card in zip(sc_cols, row_cards):
-            box_cls = "summary-box-total" if card["is_total"] else "summary-box"
-            border_color = "#C94E4E" if card["is_total"] else "#4A1414"
-            with col:
-                st.markdown(
-                    f"""<div class="{box_cls}" style="border-left-color:{border_color};">
-                        <div class="summary-title">{card['label']} • {card['lot']:,} Lot</div>
-                        <div class="summary-val">{format_sqft(card['sqft'])}</div>
-                        <div class="summary-sub" title="{card['sub']}">{card['sub']}</div>
-                    </div>""",
-                    unsafe_allow_html=True,
-                )
+def get_block_label(blk: dict) -> str:
+    return f"{blk['code']} {blk['name']}".strip().lower()
+
+
+def collect_blocks_by_keywords(blks: list, keywords: list[str]) -> list[dict]:
+    selected = []
+    seen = set()
+    for idx, b in enumerate(blks):
+        lbl = get_block_label(b)
+        if any(kw in lbl for kw in keywords):
+            if idx not in seen:
+                seen.add(idx)
+                selected.append(b)
+    return selected
+
+
+def collect_blocks_by_range(
+    blks: list,
+    start_keywords: list[str],
+    end_keywords: list[str],
+    fallback_keywords: list[str],
+) -> list[dict]:
+    """Ambil seluruh blok dari start_keywords sampai end_keywords sesuai urutan sheet."""
+    start_idx = None
+    end_idx = None
+    for idx, b in enumerate(blks):
+        lbl = get_block_label(b)
+        if start_idx is None and any(kw in lbl for kw in start_keywords):
+            start_idx = idx
+        if any(kw in lbl for kw in end_keywords):
+            end_idx = idx
+
+    selected = []
+    seen = set()
+    if start_idx is not None and end_idx is not None and start_idx <= end_idx:
+        for idx in range(start_idx, end_idx + 1):
+            seen.add(idx)
+            selected.append(blks[idx])
+
+    for idx, b in enumerate(blks):
+        lbl = get_block_label(b)
+        if any(kw in lbl for kw in fallback_keywords):
+            if idx not in seen:
+                seen.add(idx)
+                selected.append(b)
+    return selected
+
+
+# --- HITUNG 10 SCORECARD SESUAI SPESIFIKASI ---
+# Scorecard 3: Kontainer - Lot (C15) - Sqft (D15)
+kontainer_lot_c15 = int(round(parse_num(raw_sheet.iat[14, 2]))) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
+kontainer_sqft_d15 = float(parse_num(raw_sheet.iat[14, 3])) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 3 else 0.0
+
+kontainer_blks = collect_blocks_by_keywords(filtered_blocks, ["kontainer", "container"])
+if not is_unfiltered and kontainer_blks:
+    sc3_lot = sum(b["partai_cnt"] for b in kontainer_blks)
+    sc3_sqft = sum(b["sqft_sum"] for b in kontainer_blks)
+else:
+    sc3_lot = kontainer_lot_c15
+    sc3_sqft = kontainer_sqft_d15
+
+# Scorecard 4: Pickle (Stock Pickle & Pickle Siap Turun)
+sc4_blks = collect_blocks_by_keywords(filtered_blocks, ["stock pickle", "pickle siap turun"])
+sc4_lot = sum(b["partai_cnt"] for b in sc4_blks)
+sc4_sqft = sum(b["sqft_sum"] for b in sc4_blks)
+
+# Scorecard 5: Tanning (Stock Depickle sampai Pilling Tanning)
+sc5_blks = collect_blocks_by_range(
+    filtered_blocks,
+    start_keywords=["stock depickle", "depickle"],
+    end_keywords=["pilling tanning"],
+    fallback_keywords=["depickle", "tanning proses", "pilling tanning", "t-1", "t-2", "t-3", "t-4", "t-5"],
+)
+sc5_lot = sum(b["partai_cnt"] for b in sc5_blks)
+sc5_sqft = sum(b["sqft_sum"] for b in sc5_blks)
+
+# Scorecard 6: TC (WIP TC dan Siap Turun PO Retanning)
+sc6_blks = collect_blocks_by_keywords(filtered_blocks, ["wip tc", "siap turun po retanning"])
+sc6_lot = sum(b["partai_cnt"] for b in sc6_blks)
+sc6_sqft = sum(b["sqft_sum"] for b in sc6_blks)
+
+# Scorecard 7: Retanning (Stock Retanning sampai Hanging)
+sc7_blks = collect_blocks_by_range(
+    filtered_blocks,
+    start_keywords=["stock retanning"],
+    end_keywords=["hanging"],
+    fallback_keywords=["stock retanning", "milling retanning", "retanning", "sammying", "setting", "vacuum", "hanging"],
+)
+sc7_lot = sum(b["partai_cnt"] for b in sc7_blks)
+sc7_sqft = sum(b["sqft_sum"] for b in sc7_blks)
+
+# Scorecard 8: Dry Mechanic (Milling sampai Toggle)
+sc8_blks = collect_blocks_by_range(
+    filtered_blocks,
+    start_keywords=["milling"],
+    end_keywords=["toggle"],
+    fallback_keywords=["milling", "staking", "buffing", "dedusting", "toggle"],
+)
+# Pastikan "Milling Retanning" tidak dobel masuk ke Dry Mechanic jika sudah di Retanning
+sc7_codes = {b["code"] for b in sc7_blks}
+sc8_blks = [b for b in sc8_blks if b["code"] not in sc7_codes]
+sc8_lot = sum(b["partai_cnt"] for b in sc8_blks)
+sc8_sqft = sum(b["sqft_sum"] for b in sc8_blks)
+
+# Scorecard 9: Finishing (General Check dan Measuring)
+sc9_blks = collect_blocks_by_keywords(filtered_blocks, ["general check", "measuring"])
+sc9_lot = sum(b["partai_cnt"] for b in sc9_blks)
+sc9_sqft = sum(b["sqft_sum"] for b in sc9_blks)
+
+# Scorecard 10: Gudang
+sc10_blks = collect_blocks_by_keywords(filtered_blocks, ["gudang"])
+sc10_lot = sum(b["partai_cnt"] for b in sc10_blks)
+sc10_sqft = sum(b["sqft_sum"] for b in sc10_blks)
+
+stage_scorecards = [
+    {"title": "Kontainer", "lot": sc3_lot, "sqft": sc3_sqft, "sub": "Sel C15 & D15"},
+    {"title": "Pickle", "lot": sc4_lot, "sqft": sc4_sqft, "sub": "Stock Pickle + Siap Turun"},
+    {"title": "Tanning", "lot": sc5_lot, "sqft": sc5_sqft, "sub": "Stock Depickle s/d Pilling Tanning"},
+    {"title": "TC", "lot": sc6_lot, "sqft": sc6_sqft, "sub": "WIP TC + Siap Turun PO Retanning"},
+    {"title": "Retanning", "lot": sc7_lot, "sqft": sc7_sqft, "sub": "Stock Retanning s/d Hanging"},
+    {"title": "Dry Mechanic", "lot": sc8_lot, "sqft": sc8_sqft, "sub": "Milling s/d Toggle"},
+    {"title": "Finishing", "lot": sc9_lot, "sqft": sc9_sqft, "sub": "General Check + Measuring"},
+    {"title": "Gudang", "lot": sc10_lot, "sqft": sc10_sqft, "sub": "Gudang"},
+]
+
+# Scorecard 1 & Scorecard 2: Total Lot & Total Sqft
+grand_total_lot = sum(item["lot"] for item in stage_scorecards)
+grand_total_sqft = sum(item["sqft"] for item in stage_scorecards)
+
+# --- TAMPILKAN SCORECARD 1 & 2 ---
+top_c1, top_c2 = st.columns(2)
+with top_c1:
+    st.markdown(
+        f"""<div class="sc-main-box">
+            <div class="sc-main-title">Total Lot</div>
+            <div class="sc-main-val">{format_int(grand_total_lot)} Lot</div>
+            <div class="sc-main-sub">Akumulasi Kontainer s/d Gudang</div>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+with top_c2:
+    st.markdown(
+        f"""<div class="sc-main-box" style="border-left-color:#B7DABB;">
+            <div class="sc-main-title">Total Sqft</div>
+            <div class="sc-main-val">{format_sqft(grand_total_sqft)}</div>
+            <div class="sc-main-sub">Akumulasi Kontainer s/d Gudang</div>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+
+# --- PEMISAH ---
+st.markdown("<hr>", unsafe_allow_html=True)
+
+# --- TAMPILKAN SCORECARD 3 S/D 10 (4 KOLOM x 2 BARIS) ---
+for r_start in range(0, len(stage_scorecards), 4):
+    row_items = stage_scorecards[r_start : r_start + 4]
+    sc_cols = st.columns(4)
+    for col, sc in zip(sc_cols, row_items):
+        with col:
+            st.markdown(
+                f"""<div class="sc-stage-box">
+                    <div class="sc-stage-title">{sc['title']}</div>
+                    <div class="sc-stage-sqft">{format_sqft(sc['sqft'])}</div>
+                    <div class="sc-stage-lot">{format_int(sc['lot'])} Lot</div>
+                    <div class="sc-stage-sub" title="{sc['sub']}">{sc['sub']}</div>
+                </div>""",
+                unsafe_allow_html=True,
+            )
 
 st.markdown("<hr>", unsafe_allow_html=True)
 
