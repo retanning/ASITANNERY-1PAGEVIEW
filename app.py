@@ -28,31 +28,38 @@ st.markdown(
     """
     <style>
     .block-container {
-        padding-top: 1.1rem;
-        padding-bottom: 2rem;
+        padding-top: 0.9rem;
+        padding-bottom: 1.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
         max-width: 100%;
+    }
+
+    /* Kurangi jarak antar kolom Streamlit agar ruang tabel lebih lega */
+    [data-testid="stHorizontalBlock"] {
+        gap: 0.6rem !important;
     }
 
     /* Header Banner */
     .dash-banner {
         background: linear-gradient(90deg, #4A1414 0%, #6E2121 65%, #C94E4E 100%);
         color: #F8FCAC;
-        padding: 12px 18px;
+        padding: 10px 16px;
         border-radius: 8px;
         border-bottom: 4px solid #B7DABB;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
     .dash-banner-title {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 800;
         letter-spacing: 0.4px;
         margin: 0;
     }
     .dash-banner-sub {
-        font-size: 11.5px;
+        font-size: 11px;
         color: #FFFFFF;
         opacity: 0.9;
     }
@@ -61,54 +68,62 @@ st.markdown(
     .summary-box {
         background-color: #FFFFFF;
         border: 1.5px solid #4A1414;
-        border-left: 6px solid #4A1414;
-        border-radius: 8px;
-        padding: 9px 13px;
-        margin-bottom: 8px;
-        box-shadow: 0 2px 5px rgba(74, 20, 20, 0.08);
+        border-left: 5px solid #4A1414;
+        border-radius: 7px;
+        padding: 7px 10px;
+        margin-bottom: 6px;
+        box-shadow: 0 2px 4px rgba(74, 20, 20, 0.08);
     }
     .summary-title {
-        font-size: 11px;
+        font-size: 10px;
         color: #C94E4E;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .summary-val {
-        font-size: 18px;
+        font-size: 16px;
         color: #4A1414;
         font-weight: 900;
-        margin-top: 2px;
+        margin-top: 1px;
     }
     .summary-sub {
-        font-size: 11px;
+        font-size: 10px;
         color: #5C3A3A;
-        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    /* Card Wrapper & Tabel Blok Proses (T-1, T-2, T-3, dst.) */
+    /* Card Wrapper & Tabel Ramping Tanpa Horizontal Scroll */
     .stage-wrapper {
         width: 100%;
-        overflow-x: auto;
-        margin-bottom: 18px;
-        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 14px;
+        border-radius: 7px;
         border: 1.5px solid #4A1414;
-        box-shadow: 0 3px 8px rgba(74, 20, 20, 0.10);
+        box-shadow: 0 2px 6px rgba(74, 20, 20, 0.10);
         background-color: #FFFFFF;
     }
     table.wip-table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 11.5px;
+        font-size: 9.8px;
+        line-height: 1.2;
         background-color: #FFFFFF;
     }
     table.wip-table th, table.wip-table td {
         border: 1px solid #4A1414;
-        padding: 4px 7px;
-        white-space: nowrap;
+        padding: 2.5px 3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
     }
-    /* Hilangkan border ganda di tepi luar tabel */
     table.wip-table tr:first-child th { border-top: none; }
     table.wip-table tr:last-child td { border-bottom: none; }
     table.wip-table tr th:first-child,
@@ -121,27 +136,32 @@ st.markdown(
         color: #FFFFFF;
         font-weight: 800;
         text-align: center;
-        letter-spacing: 0.4px;
+        font-size: 9px;
+        padding: 3px 1px !important;
     }
     .hdr-stage {
         background-color: #4A1414;
         color: #F8FCAC;
         font-weight: 800;
         text-align: center;
-        font-size: 12px;
-        letter-spacing: 0.3px;
+        font-size: 10.5px;
+        letter-spacing: 0.2px;
+        padding: 4px 4px !important;
     }
     .hdr-col {
         background-color: #F8FCAC;
         color: #4A1414;
         font-weight: 800;
         text-align: center;
+        font-size: 9.2px;
+        padding: 3px 2px !important;
     }
     .sub-row {
         background-color: #B7DABB;
         font-weight: 800;
         color: #4A1414;
         text-align: center;
+        font-size: 9.8px;
     }
     table.wip-table tbody tr:nth-child(even) {
         background-color: #FDFDF6;
@@ -154,38 +174,43 @@ st.markdown(
         color: #4A1414;
         text-align: center;
         font-weight: 800;
-        min-width: 36px;
-    }
-    .cell-alert {
-        background-color: #C94E4E !important;
-        color: #FFFFFF;
-        text-align: center;
-        font-weight: 800;
-        min-width: 36px;
+        padding: 2px 1px !important;
     }
     .cell-blank {
         background-color: #FFFFFF;
         text-align: center;
-        min-width: 36px;
+        padding: 2px 1px !important;
     }
     .num-right {
         text-align: right;
         font-variant-numeric: tabular-nums;
         font-weight: 600;
         color: #4A1414;
+        white-space: nowrap;
     }
     .txt-center {
         text-align: center;
         color: #2B1111;
+        white-space: nowrap;
+    }
+    .txt-artikel {
+        text-align: left;
+        color: #2B1111;
+        white-space: normal;
+        word-break: break-word;
+        font-size: 9.3px;
+        line-height: 1.15;
     }
     .txt-left {
         text-align: left;
         color: #2B1111;
+        white-space: normal;
+        word-break: break-word;
     }
     hr {
         border: none;
         border-top: 2px solid #B7DABB;
-        margin: 0.6rem 0 1rem 0;
+        margin: 0.4rem 0 0.8rem 0;
     }
     </style>
     """,
@@ -343,7 +368,7 @@ st.markdown(
     <div class="dash-banner">
         <div>
             <div class="dash-banner-title">📊 1 PAGE VIEW — WIP & STOCK MONITORING</div>
-            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Dynamic Row Auto-Fit</div>
+            <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Compact Auto-Fit View</div>
         </div>
     </div>
     """,
@@ -370,7 +395,7 @@ with f4:
 with f5:
     sel_spo = st.selectbox("SPO", spo_opts, index=0)
 with f6:
-    cols_per_row = st.selectbox("Kolom", [3, 4], index=0)
+    cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
 with f7:
     st.write("")
     st.write("")
@@ -434,23 +459,62 @@ for idx, fb in enumerate(filtered_blocks[:6]):
         st.markdown(
             f"""<div class="summary-box" style="border-left-color:#B7DABB;">
                 <div class="summary-title">{fb['code']} ({fb['partai_cnt']} Lot)</div>
-                <div class="summary-val" style="font-size:15px;">{format_sqft(fb['sqft_sum'])}</div>
-                <div class="summary-sub">{fb['name'][:22]}</div>
+                <div class="summary-val" style="font-size:14px;">{format_sqft(fb['sqft_sum'])}</div>
+                <div class="summary-sub">{fb['name'][:20]}</div>
             </div>""",
             unsafe_allow_html=True,
         )
 
 st.markdown("<hr>", unsafe_allow_html=True)
 
+# Mapping label header singkat & proporsi lebar kolom (%) agar muat tanpa scroll horizontal
+COMPACT_LABELS = {
+    "partai": "Partai",
+    "artikel": "Artikel",
+    "origin": "Orig",
+    "jenis": "Jns",
+    "grade": "Grd",
+    "sqft": "Sqft",
+    "spo": "SPO",
+}
+
+COL_WEIGHTS = {
+    "partai": 14.0,
+    "artikel": 25.0,
+    "origin": 9.5,
+    "jenis": 9.5,
+    "grade": 7.5,
+    "sqft": 13.0,
+    "spo": 14.5,
+}
+
+
+def get_col_widths(headers: list, has_tls: bool) -> list:
+    """Hitung persentase lebar tiap kolom sehingga total tepat 100%."""
+    raw_weights = []
+    if has_tls:
+        raw_weights.extend([3.8, 3.8])  # L & WK
+    for h in headers:
+        raw_weights.append(COL_WEIGHTS.get(h.lower(), 11.0))
+    total_w = sum(raw_weights)
+    return [round((w / total_w) * 100, 2) for w in raw_weights]
+
 
 def render_stage_table(block: dict) -> str:
-    """Render 1 blok tabel HTML dinamis dengan palet warna custom."""
+    """Render 1 blok tabel HTML ramping tanpa scroll ke kanan."""
     fdf = block["fdf"]
     headers = block["headers"]
     has_tls = block["has_tls"]
     n_data_cols = len(headers)
+    widths = get_col_widths(headers, has_tls)
 
-    html = '<div class="stage-wrapper"><table class="wip-table"><thead>'
+    html = '<div class="stage-wrapper"><table class="wip-table">'
+    html += "<colgroup>"
+    for w in widths:
+        html += f'<col style="width:{w}%;">'
+    html += "</colgroup><thead>"
+
+    # Baris 1: TLS + Kode & Nama Tahap
     html += "<tr>"
     if has_tls:
         html += '<th class="hdr-tls" colspan="2">TLS</th>'
@@ -458,13 +522,16 @@ def render_stage_table(block: dict) -> str:
     html += f'<th class="hdr-stage" colspan="{max(n_data_cols - 1, 1)}">{block["name"]}</th>'
     html += "</tr>"
 
+    # Baris 2: Nama Kolom Ringkas
     html += "<tr>"
     if has_tls:
-        html += '<th class="hdr-col">Light</th><th class="hdr-col">W. Kirim</th>'
+        html += '<th class="hdr-col" title="Light">L</th><th class="hdr-col" title="W. Kirim">WK</th>'
     for h in headers:
-        html += f'<th class="hdr-col">{h}</th>'
+        short_h = COMPACT_LABELS.get(h.lower(), h)
+        html += f'<th class="hdr-col" title="{h}">{short_h}</th>'
     html += "</tr>"
 
+    # Baris 3: Subtotal Partai & Sqft
     html += '<tr class="sub-row">'
     if has_tls:
         html += "<td></td><td></td>"
@@ -477,9 +544,10 @@ def render_stage_table(block: dict) -> str:
             html += "<td></td>"
     html += "</tr></thead><tbody>"
 
+    # Baris Data
     if fdf.empty:
         total_cols = n_data_cols + (2 if has_tls else 0)
-        html += f'<tr><td colspan="{total_cols}" class="txt-center" style="color:#C94E4E;font-weight:600;padding:8px;">Kosong / Tidak ada data sesuai filter</td></tr>'
+        html += f'<tr><td colspan="{total_cols}" class="txt-center" style="color:#C94E4E;font-weight:600;padding:6px;">Kosong / Tidak ada data</td></tr>'
     else:
         for _, row in fdf.iterrows():
             html += "<tr>"
@@ -495,10 +563,12 @@ def render_stage_table(block: dict) -> str:
                 h_low = h.lower()
                 if h_low == "sqft":
                     html += f'<td class="num-right">{format_sqft(row["_sqft_num"])}</td>'
+                elif h_low == "artikel":
+                    html += f'<td class="txt-artikel" title="{val}">{val}</td>'
                 elif h_low in ("partai", "origin", "jenis", "grade", "spo"):
-                    html += f'<td class="txt-center">{val}</td>'
+                    html += f'<td class="txt-center" title="{val}">{val}</td>'
                 else:
-                    html += f'<td class="txt-left">{val}</td>'
+                    html += f'<td class="txt-left" title="{val}">{val}</td>'
             html += "</tr>"
 
     html += "</tbody></table></div>"
