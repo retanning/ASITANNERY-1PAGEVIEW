@@ -1,4 +1,5 @@
 import re
+import urllib.parse
 import pandas as pd
 import streamlit as st
 
@@ -10,8 +11,12 @@ st.set_page_config(
 )
 
 SHEET_ID = "1SWR-BNKIWcPttwikJFJBcNmZAHJez_CuFXIMwz_W4_g"
-GID = "1729057408"
-CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID}"
+SHEET_NAME = "1 Page View"
+GID_1_PAGE_VIEW = "1131837077"
+
+ENCODED_SHEET = urllib.parse.quote(SHEET_NAME)
+GVIZ_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={ENCODED_SHEET}"
+EXPORT_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID_1_PAGE_VIEW}"
 
 # --- STYLING CUSTOM (MIRIP 1 PAGE VIEW + PALET WARNA DASHBOARD) ---
 st.markdown(
@@ -123,9 +128,22 @@ def format_sqft(val: float) -> str:
     return formatted.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def fetch_raw_sheet() -> pd.DataFrame:
+    """Ambil data mentah sheet '1 Page View' via export GID atau gviz sheet name."""
+    for url in (EXPORT_CSV_URL, GVIZ_CSV_URL):
+        try:
+            df = pd.read_csv(url, header=None, dtype=str).fillna("")
+            flat_vals = df.astype(str).apply(lambda col: col.str.strip().str.lower())
+            if (flat_vals == "partai").any().any():
+                return df
+        except Exception:
+            continue
+    return pd.read_csv(EXPORT_CSV_URL, header=None, dtype=str).fillna("")
+
+
 @st.cache_data(ttl=60)
-def load_and_parse_blocks(url: str):
-    raw = pd.read_csv(url, header=None, dtype=str).fillna("")
+def load_and_parse_blocks():
+    raw = fetch_raw_sheet()
     n_rows, n_cols = raw.shape
     blocks = []
 
@@ -198,18 +216,20 @@ def load_and_parse_blocks(url: str):
                     )
 
     blocks.sort(key=lambda b: (b["row_pos"] // 15, b["col_pos"]))
-    return blocks
+    return blocks, raw
 
 
 # --- LOAD DATA ---
 try:
-    blocks = load_and_parse_blocks(CSV_URL)
+    blocks, raw_preview = load_and_parse_blocks()
 except Exception as e:
     st.error(f"Gagal membaca Google Sheets (pastikan akses link 'Anyone with the link can view'): {e}")
     st.stop()
 
 if not blocks:
     st.warning("Struktur tabel (Partai / Artikel) belum terbaca dari sheet `1 Page View`.")
+    with st.expander("🔍 Lihat 20 baris pertama data mentah yang terbaca (untuk pengecekan)"):
+        st.dataframe(raw_preview.head(20))
     st.stop()
 
 all_dfs = [b["df"] for b in blocks if not b["df"].empty]
