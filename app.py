@@ -282,76 +282,91 @@ def fetch_raw_sheet() -> pd.DataFrame:
 def load_and_parse_blocks():
     raw = fetch_raw_sheet()
     n_rows, n_cols = raw.shape
-    blocks = []
 
+    # Langkah 1: Temukan semua titik header tabel (Partai + Artikel) lebih dulu
+    header_anchors = []
+    stage_title_cells = set()
     for r in range(n_rows):
         for c in range(n_cols):
             cell = str(raw.iat[r, c]).strip()
             if cell.lower() == "partai":
                 if c + 1 < n_cols and str(raw.iat[r, c + 1]).strip().lower() == "artikel":
-                    stage_code = str(raw.iat[r - 1, c]).strip() if r > 0 else f"Blok {len(blocks)+1}"
-                    stage_name = ""
-                    for offset in range(1, 8):
-                        if r > 0 and c + offset < n_cols:
-                            val = str(raw.iat[r - 1, c + offset]).strip()
-                            if val:
-                                stage_name = val
-                                break
+                    header_anchors.append((r, c))
+                    if r > 0:
+                        # Tandai baris judul tahap (r - 1) agar tidak pernah terbaca sebagai data blok atasnya
+                        stage_title_cells.add((r - 1, c))
 
-                    headers = []
-                    col_indices = []
-                    for offset in range(0, 10):
-                        if c + offset < n_cols:
-                            h_val = str(raw.iat[r, c + offset]).strip()
-                            if h_val:
-                                headers.append(h_val)
-                                col_indices.append(c + offset)
-                            elif len(headers) >= 5:
-                                break
+    # Langkah 2: Ekstrak masing-masing blok proses dengan batas berhenti yang akurat
+    blocks = []
+    for r, c in header_anchors:
+        stage_code = str(raw.iat[r - 1, c]).strip() if r > 0 else f"Blok {len(blocks)+1}"
+        stage_name = ""
+        for offset in range(1, 8):
+            if r > 0 and c + offset < n_cols:
+                val = str(raw.iat[r - 1, c + offset]).strip()
+                if val:
+                    stage_name = val
+                    break
 
-                    has_tls = c >= 2 and (
-                        "tls" in str(raw.iat[r, c - 2]).lower()
-                        or "tls" in str(raw.iat[r, c - 1]).lower()
-                        or (r + 1 < n_rows and "light" in str(raw.iat[r + 1, c - 2]).lower())
-                    )
+        headers = []
+        col_indices = []
+        for offset in range(0, 10):
+            if c + offset < n_cols:
+                h_val = str(raw.iat[r, c + offset]).strip()
+                if h_val:
+                    headers.append(h_val)
+                    col_indices.append(c + offset)
+                elif len(headers) >= 5:
+                    break
 
-                    data_start = r + 2
-                    records = []
-                    for dr in range(data_start, n_rows):
-                        partai_val = str(raw.iat[dr, c]).strip()
-                        artikel_val = str(raw.iat[dr, c + 1]).strip() if c + 1 < n_cols else ""
+        has_tls = c >= 2 and (
+            "tls" in str(raw.iat[r, c - 2]).lower()
+            or "tls" in str(raw.iat[r, c - 1]).lower()
+            or (r + 1 < n_rows and "light" in str(raw.iat[r + 1, c - 2]).lower())
+        )
 
-                        if partai_val.lower() == "partai" or re.match(r"^T-\d+$", partai_val, re.I):
-                            break
+        data_start = r + 2
+        records = []
+        for dr in range(data_start, n_rows):
+            # Berhenti jika menyentuh baris judul atau header blok berikutnya di kolom yang sama
+            if (dr, c) in stage_title_cells or (dr, c) in header_anchors:
+                break
 
-                        if not partai_val and not artikel_val:
-                            continue
-                        if partai_val.startswith("#") or artikel_val.startswith("#"):
-                            continue
+            partai_val = str(raw.iat[dr, c]).strip()
+            artikel_val = str(raw.iat[dr, c + 1]).strip() if c + 1 < n_cols else ""
 
-                        row_dict = {
-                            "Light": str(raw.iat[dr, c - 2]).strip() if has_tls else "",
-                        }
-                        for h_name, c_idx in zip(headers, col_indices):
-                            row_dict[h_name] = str(raw.iat[dr, c_idx]).strip()
+            # Cadangan pengecekan jika baris berikutnya adalah header/kode blok (T-*, TC-*, R-*, F-*, dll.)
+            if partai_val.lower() == "partai" or re.match(r"^[A-Z]{1,4}-\d+$", partai_val, re.I):
+                break
 
-                        row_dict["_sqft_num"] = parse_sqft(row_dict.get("Sqft", 0))
-                        records.append(row_dict)
+            if not partai_val and not artikel_val:
+                continue
+            if partai_val.startswith("#") or artikel_val.startswith("#"):
+                continue
 
-                    df_block = pd.DataFrame(records).fillna("")
-                    blocks.append(
-                        {
-                            "code": stage_code or f"T-{len(blocks)+1}",
-                            "name": stage_name or "Proses",
-                            "has_tls": has_tls,
-                            "headers": headers,
-                            "df": df_block,
-                            "row_pos": r,
-                            "col_pos": c,
-                        }
-                    )
+            row_dict = {
+                "Light": str(raw.iat[dr, c - 2]).strip() if has_tls else "",
+            }
+            for h_name, c_idx in zip(headers, col_indices):
+                row_dict[h_name] = str(raw.iat[dr, c_idx]).strip()
 
-    blocks.sort(key=lambda b: (b["row_pos"] // 15, b["col_pos"]))
+            row_dict["_sqft_num"] = parse_sqft(row_dict.get("Sqft", 0))
+            records.append(row_dict)
+
+        df_block = pd.DataFrame(records).fillna("")
+        blocks.append(
+            {
+                "code": stage_code or f"T-{len(blocks)+1}",
+                "name": stage_name or "Proses",
+                "has_tls": has_tls,
+                "headers": headers,
+                "df": df_block,
+                "row_pos": r,
+                "col_pos": c,
+            }
+        )
+
+    blocks.sort(key=lambda b: (b["row_pos"] // 10, b["col_pos"]))
     return blocks
 
 
@@ -500,7 +515,7 @@ def get_col_widths(headers: list, has_tls: bool) -> list:
     """Hitung persentase lebar tiap kolom sehingga total tepat 100%."""
     raw_weights = []
     if has_tls:
-        raw_weights.append(4.2)  # Hanya 1 kolom TLS (L)
+        raw_weights.append(4.2)
     for h in headers:
         raw_weights.append(COL_WEIGHTS.get(h.lower(), 11.0))
     total_w = sum(raw_weights)
