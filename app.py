@@ -73,20 +73,30 @@ st.markdown(
         letter-spacing: 0.5px;
         margin: 14px 0 6px 2px;
     }
+    /* Tombol Ikon Refresh di Bawah Panel */
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
         background-color: #4A1414 !important;
         color: #F8FCAC !important;
         border: none !important;
-        border-radius: 8px !important;
-        font-weight: 800 !important;
-        font-size: 13px !important;
-        padding: 0.55rem 0.8rem !important;
+        border-radius: 50% !important;
+        width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        font-size: 16px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         box-shadow: 0 2px 5px rgba(74, 20, 20, 0.18) !important;
         transition: all 0.15s ease !important;
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
         background-color: #C94E4E !important;
         color: #FFFFFF !important;
+        transform: rotate(90deg);
+    }
+    .sb-bottom-spacer {
+        height: 46vh;
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
         background-color: #FFFFFF !important;
@@ -139,7 +149,7 @@ st.markdown(
         padding: 8px 10px;
         font-size: 11px;
         color: #5C3A3A;
-        margin-top: 12px;
+        margin-top: 0;
     }
 
     /* Header Banner */
@@ -501,10 +511,6 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    if st.button("🔄 Refresh Semua Data", type="primary", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
-
     st.markdown('<div class="sb-group-label">Halaman Dashboard</div>', unsafe_allow_html=True)
 
     for page_key, page_label in PAGES:
@@ -528,17 +534,26 @@ with st.sidebar:
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-    st.markdown(
-        """
-        <div class="sb-footer-box">
-            <b>Sumber Data:</b><br>
-            02. ASI Tannery Data Center<br>
-            • Sheet: <i>1 Page View</i><br>
-            • Sheet: <i>PO RETANNING (ET–FE)</i>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    # Dorong area Sumber Data & Tombol Refresh ke bagian bawah panel kiri
+    st.markdown('<div class="sb-bottom-spacer"></div>', unsafe_allow_html=True)
+
+    sb_col_info, sb_col_btn = st.columns([4.2, 1.0])
+    with sb_col_info:
+        st.markdown(
+            """
+            <div class="sb-footer-box">
+                <b>Sumber Data:</b><br>
+                02. ASI Tannery Data Center<br>
+                • <i>1 Page View</i><br>
+                • <i>PO RETANNING (ET–FE)</i>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with sb_col_btn:
+        if st.button("🔄", key="btn_refresh_icon", help="Refresh Semua Data", type="primary"):
+            st.cache_data.clear()
+            st.rerun()
 
 selected_page = st.session_state["active_page"]
 
