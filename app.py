@@ -43,6 +43,105 @@ st.markdown(
         gap: 0.6rem !important;
     }
 
+    /* --- SIDEBAR ALA "MENUS & PAGES" --- */
+    section[data-testid="stSidebar"] {
+        background-color: #F4F6F8 !important;
+        border-right: 1px solid #DCE2E6;
+    }
+    section[data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.2rem;
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+    }
+    .sb-header-title {
+        font-size: 19px;
+        font-weight: 800;
+        color: #4A1414;
+        margin: 0 0 2px 0;
+        letter-spacing: -0.2px;
+    }
+    .sb-header-sub {
+        font-size: 11px;
+        color: #6B5252;
+        margin-bottom: 14px;
+    }
+    .sb-group-label {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #4A1414;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 14px 0 6px 2px;
+    }
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
+        background-color: #4A1414 !important;
+        color: #F8FCAC !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 800 !important;
+        font-size: 13px !important;
+        padding: 0.55rem 0.8rem !important;
+        box-shadow: 0 2px 5px rgba(74, 20, 20, 0.18) !important;
+        transition: all 0.15s ease !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
+        background-color: #C94E4E !important;
+        color: #FFFFFF !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
+        background-color: #FFFFFF !important;
+        color: #3A2525 !important;
+        border: 1.5px solid #E2E6EA !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        padding: 0.62rem 0.85rem !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+        transition: all 0.15s ease !important;
+        margin-bottom: 2px !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {
+        border-color: #C94E4E !important;
+        color: #4A1414 !important;
+        background-color: #FFFDF5 !important;
+    }
+    .sb-active-card {
+        background-color: #FFFFFF;
+        border: 2px solid #C94E4E;
+        border-radius: 8px;
+        padding: 0.62rem 0.85rem;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 6px rgba(201, 78, 78, 0.15);
+    }
+    .sb-active-text {
+        font-size: 13px;
+        font-weight: 800;
+        color: #4A1414;
+    }
+    .sb-active-badge {
+        background-color: #C94E4E;
+        color: #FFFFFF;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 6px;
+    }
+    .sb-footer-box {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E6EA;
+        border-left: 4px solid #B7DABB;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 11px;
+        color: #5C3A3A;
+        margin-top: 12px;
+    }
+
     /* Header Banner */
     .dash-banner {
         background: linear-gradient(90deg, #4A1414 0%, #6E2121 65%, #C94E4E 100%);
@@ -383,21 +482,65 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- NAVIGASI SIDEBAR ---
+# --- INISIALISASI STATE HALAMAN ---
+if "active_page" not in st.session_state:
+    st.session_state["active_page"] = "📊 1 Page View (WIP & Stock)"
+
+PAGES = [
+    ("📊 1 Page View (WIP & Stock)", "1 Page View"),
+    ("📜 Historis PO Retanning (ET – FE)", "Historis PO Retanning"),
+]
+
+# --- NAVIGASI SIDEBAR ALA "MENUS & PAGES" ---
 with st.sidebar:
-    st.markdown("### 🏭 ASI TANNERY MENU")
-    selected_page = st.radio(
-        "Pilih Halaman:",
-        [
-            "📊 1 Page View (WIP & Stock)",
-            "📜 Historis PO Retanning (ET – FE)",
-        ],
-        index=0,
+    st.markdown(
+        """
+        <div class="sb-header-title">Menus & Pages</div>
+        <div class="sb-header-sub">ASI Tannery • Retanning Control</div>
+        """,
+        unsafe_allow_html=True,
     )
-    st.markdown("---")
-    if st.button("🔄 Refresh Semua Data", use_container_width=True):
+
+    if st.button("🔄 Refresh Semua Data", type="primary", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
+
+    st.markdown('<div class="sb-group-label">Halaman Dashboard</div>', unsafe_allow_html=True)
+
+    for page_key, page_label in PAGES:
+        if st.session_state["active_page"] == page_key:
+            st.markdown(
+                f"""
+                <div class="sb-active-card">
+                    <span class="sb-active-text">{page_key.split(' ')[0]} {page_label}</span>
+                    <span class="sb-active-badge">AKTIF</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            if st.button(
+                f"{page_key.split(' ')[0]} {page_label}",
+                key=f"nav_{page_key}",
+                type="secondary",
+                use_container_width=True,
+            ):
+                st.session_state["active_page"] = page_key
+                st.rerun()
+
+    st.markdown(
+        """
+        <div class="sb-footer-box">
+            <b>Sumber Data:</b><br>
+            02. ASI Tannery Data Center<br>
+            • Sheet: <i>1 Page View</i><br>
+            • Sheet: <i>PO RETANNING (ET–FE)</i>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+selected_page = st.session_state["active_page"]
 
 
 # ==============================================================================
