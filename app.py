@@ -779,8 +779,9 @@ def get_tls_cell_html(light_val: str, first_col_val: str) -> str:
         return f'<td class="tls-major" title="{light_val}">{light_val}</td>'
     if "MINOR" in status_up:
         return f'<td class="tls-minor" title="{light_val}">{light_val}</td>'
-    if not status_up and first_col_val.strip():
-        return '<td class="tls-ok" title="Normal / Ready"></td>'
+    if status_up or first_col_val.strip():
+        title_txt = light_val if status_up else "Normal / Ready"
+        return f'<td class="tls-ok" title="{title_txt}">{light_val}</td>'
     return f'<td class="tls-blank">{light_val}</td>'
 
 
