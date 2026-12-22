@@ -1,5 +1,8 @@
+import base64
 import re
 import urllib.parse
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -22,9 +25,31 @@ GVIZ_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=o
 SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
+
+# --- HELPER GAMBAR REFRESH (BASE64 LOKAL + FALLBACK SVG) ---
+def get_refresh_icon_url(filename: str = "Refresh Symbol.png") -> str:
+    img_path = Path(__file__).parent / filename
+    if not img_path.exists():
+        img_path = Path(filename)
+    if img_path.exists():
+        img_b64 = base64.b64encode(img_path.read_bytes()).decode()
+        return f"data:image/png;base64,{img_b64}"
+    # Fallback ikon refresh hitam polos jika file gambar belum ketemu
+    return (
+        "data:image/svg+xml;utf8,"
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/>"
+        "<polyline points='21 3 21 8 16 8'/></svg>"
+    )
+
+
+REFRESH_ICON_URL = get_refresh_icon_url("Refresh Symbol.png")
+
 # --- PALET WARNA CUSTOM ---
 # #4A1414 : Deep Maroon (Primary Dark / Header / Border / Text)
-# #C94E4E : Coral Crimson (Secondary Accent / Alert CRITICAL PROBLEM)
+# #C94E4E : Coral Crimson (Secondary Accent / Alert CRITICAL & MAJOR PROBLEM)
+# #F4D03F : Kuning (Alert MINOR PROBLEM)
 # #F8FCAC : Soft Cream Yellow (Table Sub-Header / Highlight)
 # #B7DABB : Sage Mint Green (Subtotal / Active Status)
 
@@ -83,34 +108,6 @@ st.markdown(
         align-items: center !important;
         gap: 0.45rem !important;
         z-index: 999 !important;
-    }
-
-    /* Tombol Gambar Refresh Transparan (Refresh Symbol.png) */
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
-        background-color: transparent !important;
-        background-image: url("https://raw.githubusercontent.com/USERNAME/REPO/main/Refresh%20Symbol.png") !important;
-        background-size: contain !important;
-        background-repeat: no-repeat !important;
-        background-position: center !important;
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        width: 34px !important;
-        height: 34px !important;
-        min-height: 34px !important;
-        padding: 0 !important;
-        transition: transform 0.35s ease, opacity 0.2s ease !important;
-    }
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
-        background-color: transparent !important;
-        transform: rotate(180deg);
-        opacity: 0.85;
-    }
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:focus,
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:active {
-        background-color: transparent !important;
-        box-shadow: none !important;
-        outline: none !important;
     }
 
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
@@ -468,9 +465,17 @@ st.markdown(
     table.hist-table tbody tr:hover td.sticky-po {
         background-color: #F8FCAC;
     }
+    .hist-tls-critical,
+    .hist-tls-major,
     .hist-tls-problem {
         background-color: #C94E4E !important;
         color: #FFFFFF !important;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    .hist-tls-minor {
+        background-color: #F4D03F !important;
+        color: #4A1414 !important;
         font-weight: 800;
         white-space: nowrap;
     }
@@ -502,6 +507,48 @@ st.markdown(
         border-top: 2px solid #B7DABB;
         margin: 0.45rem 0 0.75rem 0;
     }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- CSS KHUSUS TOMBOL REFRESH TRANSPARAN (STREAMLIT BARU & LAMA) ---
+st.markdown(
+    f"""
+    <style>
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
+        background-color: transparent !important;
+        background-image: url("{REFRESH_ICON_URL}") !important;
+        background-size: 26px 26px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 50% !important;
+        width: 36px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        min-width: 36px !important;
+        padding: 0 !important;
+        color: transparent !important;
+        transition: transform 0.35s ease, opacity 0.2s ease, background-color 0.2s ease !important;
+    }}
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover,
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{
+        background-color: rgba(0, 0, 0, 0.06) !important;
+        background-image: url("{REFRESH_ICON_URL}") !important;
+        transform: rotate(180deg);
+        opacity: 0.85;
+    }}
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:focus,
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:active,
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:focus,
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:active {{
+        background-color: transparent !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -1590,7 +1637,13 @@ def render_page_historis_po():
                     html += '<td class="cell-empty">-</td>'
                 else:
                     val_up = cell_val.upper()
-                    if "PROBLEM" in val_up:
+                    if "CRITICAL" in val_up:
+                        html += f'<td class="hist-tls-critical">{cell_val}</td>'
+                    elif "MAJOR" in val_up:
+                        html += f'<td class="hist-tls-major">{cell_val}</td>'
+                    elif "MINOR" in val_up:
+                        html += f'<td class="hist-tls-minor">{cell_val}</td>'
+                    elif "PROBLEM" in val_up:
                         html += f'<td class="hist-tls-problem">{cell_val}</td>'
                     elif "POTENTIAL" in val_up:
                         html += f'<td class="hist-tls-potential">{cell_val}</td>'
