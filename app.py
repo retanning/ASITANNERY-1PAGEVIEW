@@ -24,7 +24,7 @@ GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tq
 
 # --- PALET WARNA CUSTOM ---
 # #4A1414 : Deep Maroon (Primary Dark / Header / Border / Text)
-# #C94E4E : Coral Crimson (Secondary Accent / Alert PROBLEM)
+# #C94E4E : Coral Crimson (Secondary Accent / Alert CRITICAL PROBLEM)
 # #F8FCAC : Soft Cream Yellow (Table Sub-Header / Highlight)
 # #B7DABB : Sage Mint Green (Subtotal / Active Status)
 
@@ -222,15 +222,21 @@ st.markdown(
     }
 
     /* Indikator Status TLS (1 Page View) */
-    .tls-problem {
-        background-color: #C94E4E !important;
-        color: #C94E4E !important;
+    .tls-minor {
+        background-color: #F4D03F !important;
+        color: #F4D03F !important;
         user-select: none;
         padding: 2px 1px !important;
     }
-    .tls-potential {
-        background-color: #F39C12 !important;
-        color: #F39C12 !important;
+    .tls-major {
+        background-color: #E67E22 !important;
+        color: #E67E22 !important;
+        user-select: none;
+        padding: 2px 1px !important;
+    }
+    .tls-critical {
+        background-color: #C94E4E !important;
+        color: #C94E4E !important;
         user-select: none;
         padding: 2px 1px !important;
     }
@@ -767,10 +773,12 @@ def get_col_widths(headers: list, has_tls: bool) -> list:
 
 def get_tls_cell_html(light_val: str, first_col_val: str) -> str:
     status_up = light_val.strip().upper()
-    if "PROBLEM" in status_up:
-        return f'<td class="tls-problem" title="{light_val}">{light_val}</td>'
-    if "POTENTIAL" in status_up:
-        return f'<td class="tls-potential" title="{light_val}">{light_val}</td>'
+    if "CRITICAL" in status_up:
+        return f'<td class="tls-critical" title="{light_val}">{light_val}</td>'
+    if "MAJOR" in status_up:
+        return f'<td class="tls-major" title="{light_val}">{light_val}</td>'
+    if "MINOR" in status_up:
+        return f'<td class="tls-minor" title="{light_val}">{light_val}</td>'
     if not status_up and first_col_val.strip():
         return '<td class="tls-ok" title="Normal / Ready"></td>'
     return f'<td class="tls-blank">{light_val}</td>'
