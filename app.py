@@ -74,7 +74,7 @@ st.markdown(
         margin: 14px 0 6px 2px;
     }
 
-    /* --- Kunci Footer (Sumber Data + Refresh) di Paling Bawah Panel Kiri --- */
+    /* --- Kunci Footer (ASI Tannery WIP Data + Refresh) di Paling Bawah Panel Kiri --- */
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
         position: fixed !important;
         bottom: 16px !important;
@@ -85,26 +85,26 @@ st.markdown(
         z-index: 999 !important;
     }
 
-    /* Tombol Ikon Refresh Ala Google Chrome — Hitam Polos Tanpa Warna Merah */
+    /* Tombol Gambar Refresh Transparan (Refresh Symbol.png) */
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
         background-color: transparent !important;
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
-        background-size: 22px 22px !important;
+        background-image: url("https://raw.githubusercontent.com/USERNAME/REPO/main/Refresh%20Symbol.png") !important;
+        background-size: contain !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
         border: none !important;
         box-shadow: none !important;
-        border-radius: 50% !important;
-        width: 36px !important;
-        height: 36px !important;
-        min-height: 36px !important;
+        border-radius: 0 !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
         padding: 0 !important;
-        transition: transform 0.35s ease, background-color 0.2s ease !important;
+        transition: transform 0.35s ease, opacity 0.2s ease !important;
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
-        background-color: rgba(0, 0, 0, 0.08) !important;
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
+        background-color: transparent !important;
         transform: rotate(180deg);
+        opacity: 0.85;
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:focus,
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:active {
@@ -549,16 +549,13 @@ with st.sidebar:
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-    # Baris paling bawah (position: fixed): Sumber Data + Ikon Refresh hitam ala Google Chrome
+    # Baris paling bawah (position: fixed): ASI Tannery WIP Data + Tombol Gambar Refresh Transparan
     sb_col_info, sb_col_btn = st.columns([4.2, 1.0], vertical_alignment="center")
     with sb_col_info:
         st.markdown(
             """
             <div class="sb-footer-box">
-                <b>Sumber Data:</b><br>
-                02. ASI Tannery Data Center<br>
-                • <i>1 Page View</i><br>
-                • <i>PO RETANNING (ET–FE)</i>
+                <b>ASI Tannery WIP Data</b>
             </div>
             """,
             unsafe_allow_html=True,
