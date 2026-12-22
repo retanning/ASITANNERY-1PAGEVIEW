@@ -73,31 +73,47 @@ st.markdown(
         letter-spacing: 0.5px;
         margin: 14px 0 6px 2px;
     }
-    /* Tombol Ikon Refresh di Bawah Panel */
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
-        background-color: #4A1414 !important;
-        color: #F8FCAC !important;
-        border: none !important;
-        border-radius: 50% !important;
-        width: 38px !important;
-        height: 38px !important;
-        min-height: 38px !important;
-        padding: 0 !important;
-        font-size: 16px !important;
-        display: inline-flex !important;
+
+    /* --- Dorong Footer ke Paling Bawah Panel Kiri --- */
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] {
+        min-height: calc(100vh - 4rem);
+        display: flex;
+        flex-direction: column;
+    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"]:last-of-type {
+        margin-top: auto !important;
+        padding-top: 12px;
         align-items: center !important;
-        justify-content: center !important;
-        box-shadow: 0 2px 5px rgba(74, 20, 20, 0.18) !important;
-        transition: all 0.15s ease !important;
+    }
+
+    /* Tombol Ikon Refresh Ala Google Chrome (SVG Transparan) */
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
+        background-color: transparent !important;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A1414' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
+        background-size: 22px 22px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 50% !important;
+        width: 36px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 0 !important;
+        transition: transform 0.35s ease, background-color 0.2s ease !important;
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
-        background-color: #C94E4E !important;
-        color: #FFFFFF !important;
-        transform: rotate(90deg);
+        background-color: rgba(74, 20, 20, 0.08) !important;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C94E4E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
+        transform: rotate(180deg);
     }
-    .sb-bottom-spacer {
-        height: 46vh;
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:focus,
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:active {
+        background-color: transparent !important;
+        box-shadow: none !important;
+        outline: none !important;
     }
+
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
         background-color: #FFFFFF !important;
         color: #3A2525 !important;
@@ -534,10 +550,8 @@ with st.sidebar:
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-    # Dorong area Sumber Data & Tombol Refresh ke bagian bawah panel kiri
-    st.markdown('<div class="sb-bottom-spacer"></div>', unsafe_allow_html=True)
-
-    sb_col_info, sb_col_btn = st.columns([4.2, 1.0])
+    # Baris paling bawah: Sumber Data + Ikon Refresh ala Google Chrome
+    sb_col_info, sb_col_btn = st.columns([4.2, 1.0], vertical_alignment="center")
     with sb_col_info:
         st.markdown(
             """
@@ -551,7 +565,7 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
     with sb_col_btn:
-        if st.button("🔄", key="btn_refresh_icon", help="Refresh Semua Data", type="primary"):
+        if st.button(" ", key="btn_refresh_icon", help="Refresh Semua Data", type="primary"):
             st.cache_data.clear()
             st.rerun()
 
