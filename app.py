@@ -74,22 +74,21 @@ st.markdown(
         margin: 14px 0 6px 2px;
     }
 
-    /* --- Dorong Footer ke Paling Bawah Panel Kiri --- */
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] {
-        min-height: calc(100vh - 4rem);
-        display: flex;
-        flex-direction: column;
-    }
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"]:last-of-type {
-        margin-top: auto !important;
-        padding-top: 12px;
+    /* --- Kunci Footer (Sumber Data + Refresh) di Paling Bawah Panel Kiri --- */
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
+        position: fixed !important;
+        bottom: 16px !important;
+        left: 14px !important;
+        width: 265px !important;
         align-items: center !important;
+        gap: 0.45rem !important;
+        z-index: 999 !important;
     }
 
-    /* Tombol Ikon Refresh Ala Google Chrome (SVG Transparan) */
+    /* Tombol Ikon Refresh Ala Google Chrome — Hitam Polos Tanpa Warna Merah */
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
         background-color: transparent !important;
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A1414' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
         background-size: 22px 22px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
@@ -103,8 +102,8 @@ st.markdown(
         transition: transform 0.35s ease, background-color 0.2s ease !important;
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {
-        background-color: rgba(74, 20, 20, 0.08) !important;
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C94E4E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
+        background-color: rgba(0, 0, 0, 0.08) !important;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>") !important;
         transform: rotate(180deg);
     }
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:focus,
@@ -550,7 +549,7 @@ with st.sidebar:
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-    # Baris paling bawah: Sumber Data + Ikon Refresh ala Google Chrome
+    # Baris paling bawah (position: fixed): Sumber Data + Ikon Refresh hitam ala Google Chrome
     sb_col_info, sb_col_btn = st.columns([4.2, 1.0], vertical_alignment="center")
     with sb_col_info:
         st.markdown(
