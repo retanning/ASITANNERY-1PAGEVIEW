@@ -1907,6 +1907,7 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
         return False, f"Gagal arsip ke Sheet: {e}"
 
 
+@st.fragment
 def render_floating_chatbot():
     init_chatbot_state()
 
@@ -1968,7 +1969,7 @@ def render_floating_chatbot():
                             "content": "⚠️ Format email belum sesuai. Mohon ketik ulang dengan benar (contoh: `nama@domain.com`).",
                         }
                     )
-                    st.rerun()
+                    st.rerun(scope="fragment")
 
                 st.session_state["cb_data"][field_key] = clean_val
                 st.session_state["cb_messages"].append({"role": "user", "content": clean_val})
@@ -1991,7 +1992,7 @@ def render_floating_chatbot():
                         f"- **Email Tujuan:** {d.get('email_tujuan', '-')}"
                     )
                     st.session_state["cb_messages"].append({"role": "assistant", "content": summary_md})
-                st.rerun()
+                st.rerun(scope="fragment")
 
         # STEP 5: Konfirmasi sebelum kirim email & arsip
         elif step == len(CHAT_STEPS):
@@ -2010,17 +2011,17 @@ def render_floating_chatbot():
                         {"role": "assistant", "content": "\n".join(status_lines)}
                     )
                     st.session_state["cb_step"] = len(CHAT_STEPS) + 1
-                    st.rerun()
+                    st.rerun(scope="fragment")
             with c_reset:
                 if st.button("🔄 Ulangi", key="cb_btn_retry", use_container_width=True):
                     reset_chatbot()
-                    st.rerun()
+                    st.rerun(scope="fragment")
 
         # STEP 6: Selesai -> Tombol laporan baru
         else:
             if st.button("➕ Buat Laporan Baru", key="cb_btn_new", use_container_width=True):
                 reset_chatbot()
-                st.rerun()
+                st.rerun(scope="fragment")
 
 
 # ==============================================================================
