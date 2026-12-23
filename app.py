@@ -94,7 +94,7 @@ st.markdown(
         gap: 0.6rem !important;
     }}
 
-    /* --- SIDEBAR ALA "MENUS & PAGES" --- */
+    /* --- SIDEBAR --- */
     section[data-testid="stSidebar"] {{
         background-color: #F4F6F8 !important;
         border-right: 1px solid #DCE2E6;
@@ -110,6 +110,7 @@ st.markdown(
         color: #4A1414;
         margin: 0 0 2px 0;
         letter-spacing: -0.2px;
+        line-height: 1.2;
     }}
     .sb-header-sub {{
         font-size: 11px;
@@ -144,6 +145,9 @@ st.markdown(
         display: flex !important;
         flex-direction: column !important;
     }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+        gap: 0.2rem !important;
+    }}
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
         margin-top: auto !important;
         width: 100% !important;
@@ -159,48 +163,61 @@ st.markdown(
         background-color: #F4F6F8 !important;
     }}
 
+    /* --- MENU SIDEBAR POLOS DENGAN GARIS PEMISAH & RATA KIRI --- */
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
-        background-color: #FFFFFF !important;
+        background-color: transparent !important;
         color: #3A2525 !important;
-        border: 1.5px solid #E2E6EA !important;
-        border-radius: 8px !important;
+        border: none !important;
+        border-bottom: 1px solid #D0D7DE !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
         font-weight: 600 !important;
-        font-size: 13px !important;
-        padding: 0.62rem 0.85rem !important;
+        font-size: 13.5px !important;
+        padding: 0.65rem 0.2rem !important;
+        margin: 0 !important;
         text-align: left !important;
         justify-content: flex-start !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-        transition: all 0.15s ease !important;
-        margin-bottom: 2px !important;
+        width: 100% !important;
+        transition: color 0.15s ease, border-color 0.15s ease !important;
+    }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] > div,
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{
+        text-align: left !important;
+        width: 100% !important;
+        justify-content: flex-start !important;
     }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
-        border-color: #C94E4E !important;
-        color: #4A1414 !important;
-        background-color: #FFFDF5 !important;
+        background-color: transparent !important;
+        color: #C94E4E !important;
+        border-bottom-color: #C94E4E !important;
     }}
     .sb-active-card {{
-        background-color: #FFFFFF;
-        border: 2px solid #C94E4E;
-        border-radius: 8px;
-        padding: 0.62rem 0.85rem;
-        margin-bottom: 8px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        box-shadow: 0 2px 6px rgba(201, 78, 78, 0.15);
+        background-color: transparent !important;
+        border: none !important;
+        border-bottom: 2px solid #C94E4E !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0.65rem 0.2rem !important;
+        margin: 0 !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        text-align: left !important;
+        width: 100% !important;
     }}
     .sb-active-text {{
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 800;
         color: #4A1414;
+        text-align: left;
     }}
     .sb-active-badge {{
         background-color: #C94E4E;
         color: #FFFFFF;
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 6px;
+        padding: 2px 6px;
+        border-radius: 4px;
     }}
     .sb-footer-box {{
         background-color: transparent !important;
@@ -699,18 +716,18 @@ st.markdown(
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
         background-color: transparent !important;
         background-image: url("{REFRESH_ICON_URL}") !important;
-        background-size: 15px 15px !important;     /* <--- ubah ukuran gambar di sini */
+        background-size: 18px 18px !important;
         background-repeat: no-repeat !important;
         background-position: center !important;
         border: none !important;
         box-shadow: none !important;
         border-radius: 50% !important;
-        width: 28px !important;                    /* <--- ubah lebar area klik */
-        height: 28px !important;                   /* <--- ubah tinggi area klik */
+        width: 28px !important;
+        height: 28px !important;
         min-height: 28px !important;
         min-width: 28px !important;
         padding: 0 !important;
-        margin-top: 10px !important;                /* <--- geser ke bawah (naikkan angkanya jika kurang turun) */
+        margin-top: 4px !important;
         color: transparent !important;
         transition: transform 0.35s ease, opacity 0.2s ease, background-color 0.2s ease !important;
     }}
@@ -736,19 +753,19 @@ st.markdown(
 
 # --- INISIALISASI STATE HALAMAN ---
 if "active_page" not in st.session_state:
-    st.session_state["active_page"] = "📌 Overview WIP"
+    st.session_state["active_page"] = "Overview WIP"
 
 PAGES = [
-    ("📌 Overview WIP", "Overview WIP"),
-    ("📊 1 Page View (WIP & Stock)", "1 Page View"),
-    ("📜 Historis PO Retanning (ET – FE)", "Historis PO Retanning"),
+    ("Overview WIP", "Overview WIP"),
+    ("1 Page View", "1 Page View"),
+    ("Historis PO Retanning", "Historis PO Retanning"),
 ]
 
-# --- NAVIGASI SIDEBAR ALA "MENUS & PAGES" ---
+# --- NAVIGASI SIDEBAR ---
 with st.sidebar:
     st.markdown(
         """
-        <div class="sb-header-title">Menus & Pages</div>
+        <div class="sb-header-title">ASI TANNERY WIP MONITORING</div>
         <div class="sb-header-sub">ASI Tannery • Retanning Control</div>
         """,
         unsafe_allow_html=True,
@@ -761,7 +778,7 @@ with st.sidebar:
             st.markdown(
                 f"""
                 <div class="sb-active-card">
-                    <span class="sb-active-text">{page_key.split(' ')[0]} {page_label}</span>
+                    <span class="sb-active-text">{page_label}</span>
                     <span class="sb-active-badge">AKTIF</span>
                 </div>
                 """,
@@ -769,7 +786,7 @@ with st.sidebar:
             )
         else:
             if st.button(
-                f"{page_key.split(' ')[0]} {page_label}",
+                page_label,
                 key=f"nav_{page_key}",
                 type="secondary",
                 use_container_width=True,
@@ -839,7 +856,7 @@ def render_page_overview_wip():
         """
         <div class="dash-banner">
             <div>
-                <div class="dash-banner-title">📌 OVERVIEW WIP</div>
+                <div class="dash-banner-title">OVERVIEW WIP</div>
                 <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Ringkasan Work In Progress & Historis TLS</div>
             </div>
         </div>
@@ -1305,7 +1322,7 @@ def render_page_1_page_view():
         """
         <div class="dash-banner">
             <div>
-                <div class="dash-banner-title">📊 1 PAGE VIEW — WIP & STOCK MONITORING</div>
+                <div class="dash-banner-title">1 PAGE VIEW — WIP & STOCK MONITORING</div>
                 <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Scorecard & Compact Auto-Fit Tables</div>
             </div>
         </div>
@@ -1699,7 +1716,7 @@ def render_page_historis_po():
         """
         <div class="dash-banner">
             <div>
-                <div class="dash-banner-title">📜 DATA HISTORIS — PO RETANNING (KOLOM ET – FE)</div>
+                <div class="dash-banner-title">DATA HISTORIS — PO RETANNING (KOLOM ET – FE)</div>
                 <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • TLS & Remarks Masing-Masing Bagian (Baris 10 – Akhir, Khusus Nomor PO Terisi)</div>
             </div>
         </div>
@@ -2331,9 +2348,9 @@ def render_floating_chatbot():
 # ==============================================================================
 # ROUTING HALAMAN
 # ==============================================================================
-if selected_page == "📌 Overview WIP":
+if selected_page == "Overview WIP":
     render_page_overview_wip()
-elif selected_page == "📊 1 Page View (WIP & Stock)":
+elif selected_page == "1 Page View":
     render_page_1_page_view()
 else:
     render_page_historis_po()
