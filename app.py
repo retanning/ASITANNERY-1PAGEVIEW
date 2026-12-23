@@ -2258,7 +2258,7 @@ def render_floating_chatbot():
                 st.session_state["open_dialog_now"] = "dombing"
                 st.rerun()
         with col_user:
-            if st.button("💬\nChat 2 Arah\nUser", key="menu_open_two_way", use_container_width=True):
+            if st.button("💬\nChat Dengan\nUser", key="menu_open_two_way", use_container_width=True):
                 st.session_state["open_dialog_now"] = "two_way"
                 st.rerun()
 
