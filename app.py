@@ -1801,7 +1801,7 @@ def render_page_historis_po():
 # FLOATING POP-UP CHATBOT MASKOT (STEP-BY-STEP + EMAIL MANUAL & GSHEETS)
 # ==============================================================================
 CHAT_STEPS = [
-    ("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"),
+    ("nama", "Haloo! Saya teman jauhnya ELON, siapa kamu ?"),
     ("bagian", "Kamu dari bagian mana?"),
     ("po_partai", "Pasti ada masalah ya? tulis nomor partai yang bermasalahnya"),
     ("keluhan", "Apa yang terjadi ?"),
