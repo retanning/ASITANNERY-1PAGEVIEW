@@ -30,7 +30,7 @@ SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
 
-# --- HELPER GAMBAR LOKAL (BASE64) ---
+# --- HELPER GAMBAR LOKAL (BASE64 + CACHE) ---
 def find_local_image(filename: str) -> Path | None:
     for candidate in (Path(__file__).parent / filename, Path(filename)):
         if candidate.exists():
@@ -38,6 +38,7 @@ def find_local_image(filename: str) -> Path | None:
     return None
 
 
+@st.cache_data(show_spinner=False)
 def get_refresh_icon_url(filename: str = "Refresh Symbol.png") -> str:
     img_path = find_local_image(filename)
     if img_path:
@@ -53,6 +54,7 @@ def get_refresh_icon_url(filename: str = "Refresh Symbol.png") -> str:
     )
 
 
+@st.cache_data(show_spinner=False)
 def get_mascot_image_info(filename: str = "Maskot_Tannery.png") -> tuple[str, str | None]:
     img_path = find_local_image(filename)
     if img_path:
@@ -255,7 +257,6 @@ st.markdown(
         animation: none;
         transform: scale(1.1) translateY(-4px);
         filter: drop-shadow(0 10px 18px rgba(201, 78, 78, 0.5)) !important;
-    }}
     }}
     div[data-testid="stPopoverBody"] {{
         width: 360px !important;
@@ -1801,10 +1802,11 @@ def render_page_historis_po():
 # FLOATING POP-UP CHATBOT MASKOT (STEP-BY-STEP + EMAIL MANUAL & GSHEETS)
 # ==============================================================================
 CHAT_STEPS = [
-    ("nama", "Haloo! Saya teman jauhnya ELON, siapa kamu ?"),
+    ("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"),
     ("bagian", "Kamu dari bagian mana?"),
     ("po_partai", "Pasti ada masalah ya? tulis nomor partai yang bermasalahnya"),
     ("keluhan", "Apa yang terjadi ?"),
+    ("dari_siapa", "Dari siapa ini?"),
     ("email_tujuan", "Mau Saya kirim ke siapa? tulis alamat email yaa!"),
 ]
 
@@ -1852,6 +1854,7 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
             f"Pelapor    : {data.get('nama', '-')}\n"
             f"Bagian     : {data.get('bagian', '-')}\n"
             f"PO/Partai  : {data.get('po_partai', '-')}\n"
+            f"Dari Siapa : {data.get('dari_siapa', '-')}\n"
             f"Keluhan    :\n{data.get('keluhan', '-')}\n"
         )
 
@@ -1886,10 +1889,10 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
         try:
             ws = sh.worksheet(log_tab)
         except gspread.WorksheetNotFound:
-            ws = sh.add_worksheet(title=log_tab, rows=1000, cols=7)
+            ws = sh.add_worksheet(title=log_tab, rows=1000, cols=8)
             ws.append_row([
                 "Timestamp", "Nama Pelapor", "Bagian",
-                "Nomor PO/Partai", "Keluhan", "Email Tujuan", "Status"
+                "Nomor PO/Partai", "Keluhan", "Email Tujuan", "Status", "Dari Siapa"
             ])
 
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1901,6 +1904,7 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
             data.get("keluhan", "-"),
             data.get("email_tujuan", "-"),
             "OPEN",
+            data.get("dari_siapa", "-"),
         ])
         return True, f"Tersimpan di sheet `{log_tab}`"
     except Exception as e:
@@ -1939,7 +1943,7 @@ def render_floating_chatbot():
 
         step = st.session_state["cb_step"]
 
-        # STEP 0–4: Input berurutan via st.form
+        # STEP 0–5: Input berurutan via st.form
         if step < len(CHAT_STEPS):
             field_key, _ = CHAT_STEPS[step]
             placeholders = {
@@ -1947,6 +1951,7 @@ def render_floating_chatbot():
                 "bagian": "Contoh: Retanning",
                 "po_partai": "Contoh: PO-123 / P-45",
                 "keluhan": "Jelaskan kendala yang terjadi...",
+                "dari_siapa": "Contoh: Operator / SPV / Tim...",
                 "email_tujuan": "Contoh: ppc@perusahaan.com",
             }
             with st.form(key=f"cb_form_step_{step}", clear_on_submit=True):
@@ -1989,12 +1994,13 @@ def render_floating_chatbot():
                         f"- **Bagian:** {d.get('bagian', '-')}\n"
                         f"- **PO / Partai:** {d.get('po_partai', '-')}\n"
                         f"- **Keluhan:** {d.get('keluhan', '-')}\n"
+                        f"- **Dari Siapa:** {d.get('dari_siapa', '-')}\n"
                         f"- **Email Tujuan:** {d.get('email_tujuan', '-')}"
                     )
                     st.session_state["cb_messages"].append({"role": "assistant", "content": summary_md})
                 st.rerun(scope="fragment")
 
-        # STEP 5: Konfirmasi sebelum kirim email & arsip
+        # STEP 6: Konfirmasi sebelum kirim email & arsip
         elif step == len(CHAT_STEPS):
             c_ok, c_reset = st.columns(2)
             with c_ok:
@@ -2017,7 +2023,7 @@ def render_floating_chatbot():
                     reset_chatbot()
                     st.rerun(scope="fragment")
 
-        # STEP 6: Selesai -> Tombol laporan baru
+        # STEP 7: Selesai -> Tombol laporan baru
         else:
             if st.button("➕ Buat Laporan Baru", key="cb_btn_new", use_container_width=True):
                 reset_chatbot()
