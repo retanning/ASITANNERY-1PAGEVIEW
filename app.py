@@ -699,7 +699,7 @@ st.markdown(
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
         background-color: transparent !important;
         background-image: url("{REFRESH_ICON_URL}") !important;
-        background-size: 10px 10px !important;     /* <--- ubah ukuran gambar di sini */
+        background-size: 15px 15px !important;     /* <--- ubah ukuran gambar di sini */
         background-repeat: no-repeat !important;
         background-position: center !important;
         border: none !important;
@@ -710,7 +710,7 @@ st.markdown(
         min-height: 28px !important;
         min-width: 28px !important;
         padding: 0 !important;
-        margin-top: 4px !important;                /* <--- geser ke bawah (naikkan angkanya jika kurang turun) */
+        margin-top: 8px !important;                /* <--- geser ke bawah (naikkan angkanya jika kurang turun) */
         color: transparent !important;
         transition: transform 0.35s ease, opacity 0.2s ease, background-color 0.2s ease !important;
     }}
