@@ -1799,15 +1799,28 @@ def render_page_historis_po():
 
 
 # ==============================================================================
-# FLOATING POP-UP CHATBOT MASKOT (STEP-BY-STEP + EMAIL MANUAL & GSHEETS)
+# FLOATING POP-UP CHATBOT MASKOT (MULTI-EMAIL DEPARTEMEN + MANUAL + GSHEETS)
 # ==============================================================================
+# Tambahkan atau ubah daftar tim & email cukup di dictionary ini:
+DEPT_EMAIL_MAP = {
+    "Tim Retanning Huni": "retanning.ccb01@gmail.com",
+    "Tim Retanning Putih": "retanning.ccb02@gmail.com",
+    "Tim Retanning Warna": "retanning.ccb03@gmail.com",
+    "Tim Tanning Huni": "tanning.ccb01@gmail.com",
+    "Tim Tanning Kayu": "tanning.ccb02@gmail.com",
+    "Tim Shaving": "shaving.ccb@gmail.com",
+    "Tim Finishing": "finishing.ccb@gmail.com",
+    "Tim Fleshing": "fleshing.ccb@gmail.com",
+}
+MANUAL_OPTION = "Lainnya (Ketik Email Manual)"
+
 CHAT_STEPS = [
     ("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"),
     ("bagian", "Kamu dari bagian mana?"),
     ("po_partai", "Pasti ada masalah ya? tulis nomor partai yang bermasalahnya"),
     ("keluhan", "Apa yang terjadi ?"),
     ("dari_siapa", "Dari siapa ini?"),
-    ("email_tujuan", "Mau Saya kirim ke siapa? tulis alamat email yaa!"),
+    ("email_tujuan", "Mau Saya kirim ke tim mana? Bisa pilih lebih dari satu, atau ketik manual jika tidak ada di daftar yaa!"),
 ]
 
 
@@ -1829,7 +1842,7 @@ def init_chatbot_state():
 
 
 def send_complaint_email(data: dict) -> tuple[bool, str]:
-    """Kirim notifikasi email otomatis ke alamat yang diketik manual oleh pelapor."""
+    """Kirim notifikasi email otomatis ke satu atau banyak alamat sekaligus."""
     try:
         email_cfg = st.secrets.get("email", None)
         if not email_cfg:
@@ -1837,12 +1850,16 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
 
         sender = email_cfg["sender"]
         password = email_cfg["app_password"]
-        receiver = data.get("email_tujuan", "").strip()
+        raw_receivers = data.get("email_tujuan", "").strip()
         smtp_host = email_cfg.get("smtp_host", "smtp.gmail.com")
         smtp_port = int(email_cfg.get("smtp_port", 465))
 
-        if not is_valid_email(receiver):
-            return False, f"Alamat email tujuan tidak valid: `{receiver}`"
+        recipients = [e.strip() for e in raw_receivers.split(",") if e.strip()]
+        # Hapus duplikat dengan tetap menjaga urutan
+        recipients = list(dict.fromkeys(recipients))
+
+        if not recipients or any(not is_valid_email(e) for e in recipients):
+            return False, f"Alamat email tujuan tidak valid: `{raw_receivers}`"
 
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         subject = f"[ASI Tannery] Laporan Keluhan - {data.get('po_partai', '-')} ({data.get('bagian', '-')})"
@@ -1855,12 +1872,13 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
             f"Bagian     : {data.get('bagian', '-')}\n"
             f"PO/Partai  : {data.get('po_partai', '-')}\n"
             f"Dari Siapa : {data.get('dari_siapa', '-')}\n"
+            f"Tujuan     : {data.get('tujuan_label', raw_receivers)}\n"
             f"Keluhan    :\n{data.get('keluhan', '-')}\n"
         )
 
         msg = MIMEMultipart()
         msg["From"] = sender
-        msg["To"] = receiver
+        msg["To"] = ", ".join(recipients)
         msg["Subject"] = subject
         msg.attach(MIMEText(body, "plain", "utf-8"))
 
@@ -1868,7 +1886,7 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
             server.login(sender, password)
             server.send_message(msg)
 
-        return True, f"Email terkirim ke `{receiver}`"
+        return True, f"Email terkirim ke {len(recipients)} tujuan (`{', '.join(recipients)}`)"
     except Exception as e:
         return False, f"Gagal kirim email: {e}"
 
@@ -1943,50 +1961,75 @@ def render_floating_chatbot():
 
         step = st.session_state["cb_step"]
 
-        # STEP 0–5: Input berurutan via st.form
+        # STEP 0–5: Input berurutan
         if step < len(CHAT_STEPS):
             field_key, _ = CHAT_STEPS[step]
-            placeholders = {
-                "nama": "Ketik nama Anda...",
-                "bagian": "Contoh: Retanning",
-                "po_partai": "Contoh: PO-123 / P-45",
-                "keluhan": "Jelaskan kendala yang terjadi...",
-                "dari_siapa": "Contoh: Operator / SPV / Tim...",
-                "email_tujuan": "Contoh: ppc@perusahaan.com",
-            }
-            with st.form(key=f"cb_form_step_{step}", clear_on_submit=True):
-                user_text = st.text_input(
-                    "Pesan",
-                    placeholder=placeholders.get(field_key, "Ketik di sini..."),
-                    label_visibility="collapsed",
+
+            # Khusus step pemilihan tim / email tujuan -> Multi-select + opsi manual
+            if field_key == "email_tujuan":
+                selected_teams = st.multiselect(
+                    "Pilih Tim Tujuan",
+                    options=list(DEPT_EMAIL_MAP.keys()) + [MANUAL_OPTION],
+                    placeholder="Pilih 1 atau beberapa tim...",
+                    key="cb_multiselect_teams",
                 )
-                submitted = st.form_submit_button("Kirim ➜", use_container_width=True)
 
-            if submitted and user_text.strip():
-                clean_val = user_text.strip()
-
-                # Validasi khusus step email tujuan
-                if field_key == "email_tujuan" and not is_valid_email(clean_val):
-                    st.session_state["cb_messages"].append({"role": "user", "content": clean_val})
-                    st.session_state["cb_messages"].append(
-                        {
-                            "role": "assistant",
-                            "content": "⚠️ Format email belum sesuai. Mohon ketik ulang dengan benar (contoh: `nama@domain.com`).",
-                        }
+                manual_raw = ""
+                if MANUAL_OPTION in selected_teams:
+                    manual_raw = st.text_input(
+                        "Email Manual (pisahkan koma jika > 1)",
+                        placeholder="contoh: a@gmail.com, b@gmail.com",
+                        key="cb_manual_email_input",
                     )
-                    st.rerun(scope="fragment")
 
-                st.session_state["cb_data"][field_key] = clean_val
-                st.session_state["cb_messages"].append({"role": "user", "content": clean_val})
+                if st.button("Kirim ➜", key="cb_btn_submit_email", use_container_width=True):
+                    target_emails = []
+                    target_labels = []
+                    invalid_emails = []
 
-                next_step = step + 1
-                st.session_state["cb_step"] = next_step
+                    # Ambil email dari tim yang dipilih
+                    for team in selected_teams:
+                        if team != MANUAL_OPTION:
+                            em = DEPT_EMAIL_MAP[team]
+                            if em not in target_emails:
+                                target_emails.append(em)
+                            target_labels.append(f"{team} ({em})")
 
-                if next_step < len(CHAT_STEPS):
-                    st.session_state["cb_messages"].append(
-                        {"role": "assistant", "content": CHAT_STEPS[next_step][1]}
-                    )
-                else:
+                    # Ambil email manual jika dipilih
+                    if MANUAL_OPTION in selected_teams:
+                        parsed_manual = [e.strip() for e in manual_raw.split(",") if e.strip()]
+                        if not parsed_manual:
+                            st.warning("Silakan ketik minimal 1 alamat email manual.")
+                            return
+                        for em in parsed_manual:
+                            if is_valid_email(em):
+                                if em not in target_emails:
+                                    target_emails.append(em)
+                                target_labels.append(em)
+                            else:
+                                invalid_emails.append(em)
+
+                    if invalid_emails:
+                        st.session_state["cb_messages"].append(
+                            {
+                                "role": "assistant",
+                                "content": f"⚠️ Format email berikut belum sesuai: `{', '.join(invalid_emails)}`. Mohon perbaiki ya.",
+                            }
+                        )
+                        st.rerun(scope="fragment")
+
+                    if not target_emails:
+                        st.warning("Pilih minimal 1 tim tujuan atau isi email manual.")
+                        return
+
+                    emails_str = ", ".join(target_emails)
+                    labels_str = ", ".join(target_labels)
+
+                    st.session_state["cb_data"]["email_tujuan"] = emails_str
+                    st.session_state["cb_data"]["tujuan_label"] = labels_str
+                    st.session_state["cb_messages"].append({"role": "user", "content": labels_str})
+
+                    st.session_state["cb_step"] = step + 1
                     d = st.session_state["cb_data"]
                     summary_md = (
                         "Terima kasih! Mohon **periksa kembali** laporan Anda sebelum dikirim:\n\n"
@@ -1995,10 +2038,40 @@ def render_floating_chatbot():
                         f"- **PO / Partai:** {d.get('po_partai', '-')}\n"
                         f"- **Keluhan:** {d.get('keluhan', '-')}\n"
                         f"- **Dari Siapa:** {d.get('dari_siapa', '-')}\n"
-                        f"- **Email Tujuan:** {d.get('email_tujuan', '-')}"
+                        f"- **Tujuan:** {d.get('tujuan_label', '-')}"
                     )
                     st.session_state["cb_messages"].append({"role": "assistant", "content": summary_md})
-                st.rerun(scope="fragment")
+                    st.rerun(scope="fragment")
+
+            # Step lainnya (nama, bagian, po_partai, keluhan, dari_siapa)
+            else:
+                placeholders = {
+                    "nama": "Ketik nama Anda...",
+                    "bagian": "Contoh: Retanning",
+                    "po_partai": "Contoh: PO-123 / P-45",
+                    "keluhan": "Jelaskan kendala yang terjadi...",
+                    "dari_siapa": "Contoh: Operator / SPV / Tim...",
+                }
+                with st.form(key=f"cb_form_step_{step}", clear_on_submit=True):
+                    user_text = st.text_input(
+                        "Pesan",
+                        placeholder=placeholders.get(field_key, "Ketik di sini..."),
+                        label_visibility="collapsed",
+                    )
+                    submitted = st.form_submit_button("Kirim ➜", use_container_width=True)
+
+                if submitted and user_text.strip():
+                    clean_val = user_text.strip()
+                    st.session_state["cb_data"][field_key] = clean_val
+                    st.session_state["cb_messages"].append({"role": "user", "content": clean_val})
+
+                    next_step = step + 1
+                    st.session_state["cb_step"] = next_step
+                    if next_step < len(CHAT_STEPS):
+                        st.session_state["cb_messages"].append(
+                            {"role": "assistant", "content": CHAT_STEPS[next_step][1]}
+                        )
+                    st.rerun(scope="fragment")
 
         # STEP 6: Konfirmasi sebelum kirim email & arsip
         elif step == len(CHAT_STEPS):
