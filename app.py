@@ -1,6 +1,10 @@
 import base64
+import datetime
 import re
+import smtplib
 import urllib.parse
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from pathlib import Path
 
 import pandas as pd
@@ -162,6 +166,63 @@ st.markdown(
         font-size: 11px;
         color: #5C3A3A;
         margin-top: 0;
+    }
+
+    /* --- FLOATING POP-UP CHATBOT (POJOK KANAN BAWAH, SEBELAH MANAGE APP) --- */
+    div[data-testid="stPopover"] {
+        position: fixed !important;
+        bottom: 16px !important;
+        right: 155px !important;
+        z-index: 9999 !important;
+        width: auto !important;
+    }
+    div[data-testid="stPopover"] > button {
+        background: linear-gradient(135deg, #4A1414 0%, #C94E4E 100%) !important;
+        color: #F8FCAC !important;
+        border: 2px solid #F8FCAC !important;
+        border-radius: 50px !important;
+        padding: 0.45rem 1.05rem !important;
+        font-weight: 800 !important;
+        font-size: 13px !important;
+        box-shadow: 0 4px 14px rgba(74, 20, 20, 0.35) !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    div[data-testid="stPopover"] > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(74, 20, 20, 0.45) !important;
+    }
+    div[data-testid="stPopoverBody"] {
+        width: 360px !important;
+        max-width: 92vw !important;
+        border-radius: 12px !important;
+        border: 1.5px solid #4A1414 !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+    }
+    .cb-header {
+        background: linear-gradient(90deg, #4A1414 0%, #C94E4E 100%);
+        color: #F8FCAC;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+    .cb-header small {
+        display: block;
+        color: #FFFFFF;
+        font-weight: 500;
+        font-size: 10.5px;
+        opacity: 0.9;
+    }
+    .cb-summary-card {
+        background-color: #FFFDF5;
+        border: 1px solid #C94E4E;
+        border-left: 4px solid #4A1414;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 12px;
+        color: #4A1414;
+        margin-top: 4px;
     }
 
     /* Header Banner */
@@ -1658,9 +1719,229 @@ def render_page_historis_po():
 
 
 # ==============================================================================
+# FLOATING POP-UP CHATBOT (STEP-BY-STEP + EMAIL TUJUAN MANUAL & GSHEETS)
+# ==============================================================================
+CHAT_STEPS = [
+    ("nama", "Halo! 👋 Saya asisten pelaporan **ASI Tannery**.\n\n**Langkah 1/5:** Siapa **nama Anda**?"),
+    ("bagian", "**Langkah 2/5:** Anda berasal dari **bagian** apa? (contoh: Retanning, Tanning, Finishing, PPC, Gudang)"),
+    ("po_partai", "**Langkah 3/5:** Berapa **Nomor PO / Partai** yang terkait? (ketik `-` jika tidak ada)"),
+    ("keluhan", "**Langkah 4/5:** Silakan tuliskan **detail keluhan / kendala** yang terjadi:"),
+    ("email_tujuan", "**Langkah 5/5:** Masukkan **alamat email tujuan** laporan ini (contoh: `nama@domain.com`):"),
+]
+
+
+def is_valid_email(email: str) -> bool:
+    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email.strip()))
+
+
+def reset_chatbot():
+    st.session_state["cb_step"] = 0
+    st.session_state["cb_data"] = {}
+    st.session_state["cb_messages"] = [
+        {"role": "assistant", "content": CHAT_STEPS[0][1]}
+    ]
+
+
+def init_chatbot_state():
+    if "cb_step" not in st.session_state:
+        reset_chatbot()
+
+
+def send_complaint_email(data: dict) -> tuple[bool, str]:
+    """Kirim notifikasi email otomatis ke alamat yang diketik manual oleh pelapor."""
+    try:
+        email_cfg = st.secrets.get("email", None)
+        if not email_cfg:
+            return False, "Konfigurasi `[email]` belum ada di `secrets.toml`."
+
+        sender = email_cfg["sender"]
+        password = email_cfg["app_password"]
+        receiver = data.get("email_tujuan", "").strip()
+        smtp_host = email_cfg.get("smtp_host", "smtp.gmail.com")
+        smtp_port = int(email_cfg.get("smtp_port", 465))
+
+        if not is_valid_email(receiver):
+            return False, f"Alamat email tujuan tidak valid: `{receiver}`"
+
+        now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        subject = f"[ASI Tannery] Laporan Keluhan - {data.get('po_partai', '-')} ({data.get('bagian', '-')})"
+
+        body = (
+            f"Laporan Keluhan Baru dari Dashboard ASI Tannery\n"
+            f"===============================================\n"
+            f"Waktu      : {now_str}\n"
+            f"Pelapor    : {data.get('nama', '-')}\n"
+            f"Bagian     : {data.get('bagian', '-')}\n"
+            f"PO/Partai  : {data.get('po_partai', '-')}\n"
+            f"Keluhan    :\n{data.get('keluhan', '-')}\n"
+        )
+
+        msg = MIMEMultipart()
+        msg["From"] = sender
+        msg["To"] = receiver
+        msg["Subject"] = subject
+        msg.attach(MIMEText(body, "plain", "utf-8"))
+
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as server:
+            server.login(sender, password)
+            server.send_message(msg)
+
+        return True, f"Email terkirim ke `{receiver}`"
+    except Exception as e:
+        return False, f"Gagal kirim email: {e}"
+
+
+def archive_to_gsheet(data: dict) -> tuple[bool, str]:
+    """Arsip laporan ke Google Sheets jika [gsheet_service_account] dikonfigurasi di st.secrets."""
+    try:
+        sa_info = st.secrets.get("gsheet_service_account", None)
+        log_sheet_id = st.secrets.get("gsheet_log", {}).get("sheet_id", "")
+        log_tab = st.secrets.get("gsheet_log", {}).get("tab_name", "Log Keluhan")
+        if not sa_info or not log_sheet_id:
+            return False, "Arsip Google Sheets dilewati (kredensial belum diset)."
+
+        import gspread
+
+        gc = gspread.service_account_from_dict(dict(sa_info))
+        sh = gc.open_by_key(log_sheet_id)
+        try:
+            ws = sh.worksheet(log_tab)
+        except gspread.WorksheetNotFound:
+            ws = sh.add_worksheet(title=log_tab, rows=1000, cols=7)
+            ws.append_row([
+                "Timestamp", "Nama Pelapor", "Bagian",
+                "Nomor PO/Partai", "Keluhan", "Email Tujuan", "Status"
+            ])
+
+        now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        ws.append_row([
+            now_str,
+            data.get("nama", "-"),
+            data.get("bagian", "-"),
+            data.get("po_partai", "-"),
+            data.get("keluhan", "-"),
+            data.get("email_tujuan", "-"),
+            "OPEN",
+        ])
+        return True, f"Tersimpan di sheet `{log_tab}`"
+    except Exception as e:
+        return False, f"Gagal arsip ke Sheet: {e}"
+
+
+def render_floating_chatbot():
+    init_chatbot_state()
+
+    with st.popover("💬 CS & Lapor", use_container_width=False):
+        st.markdown(
+            """
+            <div class="cb-header">
+                💬 Asisten & Laporan Kendala
+                <small>ASI Tannery • Step-by-Step Support</small>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        chat_box = st.container(height=280, border=False)
+        with chat_box:
+            for msg in st.session_state["cb_messages"]:
+                with st.chat_message(msg["role"]):
+                    st.markdown(msg["content"])
+
+        step = st.session_state["cb_step"]
+
+        # STEP 0–4: Input berurutan via st.form
+        if step < len(CHAT_STEPS):
+            field_key, _ = CHAT_STEPS[step]
+            placeholders = {
+                "nama": "Ketik nama Anda...",
+                "bagian": "Contoh: Retanning",
+                "po_partai": "Contoh: PO-123 / P-45",
+                "keluhan": "Jelaskan kendala yang terjadi...",
+                "email_tujuan": "Contoh: ppc@perusahaan.com",
+            }
+            with st.form(key=f"cb_form_step_{step}", clear_on_submit=True):
+                user_text = st.text_input(
+                    "Pesan",
+                    placeholder=placeholders.get(field_key, "Ketik di sini..."),
+                    label_visibility="collapsed",
+                )
+                submitted = st.form_submit_button("Kirim ➜", use_container_width=True)
+
+            if submitted and user_text.strip():
+                clean_val = user_text.strip()
+
+                # Validasi khusus step email tujuan
+                if field_key == "email_tujuan" and not is_valid_email(clean_val):
+                    st.session_state["cb_messages"].append({"role": "user", "content": clean_val})
+                    st.session_state["cb_messages"].append(
+                        {
+                            "role": "assistant",
+                            "content": "⚠️ Format email belum sesuai. Mohon ketik ulang dengan benar (contoh: `nama@domain.com`).",
+                        }
+                    )
+                    st.rerun()
+
+                st.session_state["cb_data"][field_key] = clean_val
+                st.session_state["cb_messages"].append({"role": "user", "content": clean_val})
+
+                next_step = step + 1
+                st.session_state["cb_step"] = next_step
+
+                if next_step < len(CHAT_STEPS):
+                    st.session_state["cb_messages"].append(
+                        {"role": "assistant", "content": CHAT_STEPS[next_step][1]}
+                    )
+                else:
+                    d = st.session_state["cb_data"]
+                    summary_md = (
+                        "Terima kasih! Mohon **periksa kembali** laporan Anda sebelum dikirim:\n\n"
+                        f"- **Nama:** {d.get('nama', '-')}\n"
+                        f"- **Bagian:** {d.get('bagian', '-')}\n"
+                        f"- **PO / Partai:** {d.get('po_partai', '-')}\n"
+                        f"- **Keluhan:** {d.get('keluhan', '-')}\n"
+                        f"- **Email Tujuan:** {d.get('email_tujuan', '-')}"
+                    )
+                    st.session_state["cb_messages"].append({"role": "assistant", "content": summary_md})
+                st.rerun()
+
+        # STEP 5: Konfirmasi sebelum kirim email & arsip
+        elif step == len(CHAT_STEPS):
+            c_ok, c_reset = st.columns(2)
+            with c_ok:
+                if st.button("✅ Kirim Laporan", key="cb_btn_send", use_container_width=True):
+                    d = st.session_state["cb_data"]
+                    email_ok, email_msg = send_complaint_email(d)
+                    sheet_ok, sheet_msg = archive_to_gsheet(d)
+
+                    status_lines = ["✅ **Laporan selesai diproses!**"]
+                    status_lines.append(f"- Email: {'✔️' if email_ok else 'ℹ️'} {email_msg}")
+                    status_lines.append(f"- Arsip Sheet: {'✔️' if sheet_ok else 'ℹ️'} {sheet_msg}")
+
+                    st.session_state["cb_messages"].append(
+                        {"role": "assistant", "content": "\n".join(status_lines)}
+                    )
+                    st.session_state["cb_step"] = len(CHAT_STEPS) + 1
+                    st.rerun()
+            with c_reset:
+                if st.button("🔄 Ulangi", key="cb_btn_retry", use_container_width=True):
+                    reset_chatbot()
+                    st.rerun()
+
+        # STEP 6: Selesai -> Tombol laporan baru
+        else:
+            if st.button("➕ Buat Laporan Baru", key="cb_btn_new", use_container_width=True):
+                reset_chatbot()
+                st.rerun()
+
+
+# ==============================================================================
 # ROUTING HALAMAN
 # ==============================================================================
 if selected_page == "📊 1 Page View (WIP & Stock)":
     render_page_1_page_view()
 else:
     render_page_historis_po()
+
+# Tampilkan pop-up chatbot mengambang di semua halaman
+render_floating_chatbot()
