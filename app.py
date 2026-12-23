@@ -648,6 +648,21 @@ st.markdown(
         border-top: 2px solid #B7DABB;
         margin: 0.45rem 0 0.75rem 0;
     }}
+
+    /* --- STYLING TABS OVERVIEW WIP --- */
+    button[data-baseweb="tab"] {{
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        color: #5C3A3A !important;
+        padding: 8px 18px !important;
+    }}
+    button[data-baseweb="tab"][aria-selected="true"] {{
+        color: #4A1414 !important;
+    }}
+    div[data-baseweb="tab-highlight"] {{
+        background-color: #C94E4E !important;
+        height: 3px !important;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -791,11 +806,31 @@ def format_sqft(val: float) -> str:
 def format_int(val: float) -> str:
     return f"{int(round(val)):,}".replace(",", ".")
 
+
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (SEMENTARA KOSONG)
+# HALAMAN 0: OVERVIEW WIP
 # ==============================================================================
 def render_page_overview_wip():
-    pass
+    st.markdown(
+        """
+        <div class="dash-banner">
+            <div>
+                <div class="dash-banner-title">📌 OVERVIEW WIP</div>
+                <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Ringkasan Work In Progress & Historis TLS</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    tab_ringkasan, tab_historis_tls = st.tabs(["Ringkasan 1 Page", "Historis TLS"])
+
+    with tab_ringkasan:
+        st.info("Isi tab **Ringkasan 1 Page** nanti di sini.")
+
+    with tab_historis_tls:
+        st.info("Isi tab **Historis TLS** nanti di sini.")
+
 
 # ==============================================================================
 # HALAMAN 1: 1 PAGE VIEW (WIP & STOCK MONITORING)
@@ -2267,6 +2302,7 @@ def render_floating_chatbot():
             if st.button("💬\nChat User", key="menu_open_two_way", use_container_width=True):
                 st.session_state["open_dialog_now"] = "two_way"
                 st.rerun()
+
 
 # ==============================================================================
 # ROUTING HALAMAN
