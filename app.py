@@ -126,14 +126,27 @@ st.markdown(
     }}
 
     /* --- Kunci Footer (ASI Tannery WIP Data + Refresh) di Paling Bawah Panel Kiri --- */
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: calc(100vh - 2rem) !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }}
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
-        position: fixed !important;
-        bottom: 16px !important;
-        left: 14px !important;
-        width: 265px !important;
+        margin-top: auto !important;
+        position: sticky !important;
+        bottom: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
         align-items: center !important;
         gap: 0.45rem !important;
-        z-index: 999 !important;
+        background-color: #F4F6F8 !important;
+        padding-top: 8px !important;
+        z-index: 10 !important;
     }}
 
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
@@ -753,7 +766,7 @@ with st.sidebar:
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-    # Baris paling bawah (position: fixed): ASI Tannery WIP Data + Tombol Gambar Refresh Transparan
+    # Baris paling bawah (sticky + flexbox): ASI Tannery WIP Data + Tombol Gambar Refresh Transparan
     sb_col_info, sb_col_btn = st.columns([4.2, 1.0], vertical_alignment="center")
     with sb_col_info:
         st.markdown(
