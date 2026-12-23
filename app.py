@@ -236,7 +236,7 @@ st.markdown(
     div[data-testid="stPopover"] > button::before,
     div[data-testid="stPopover"] > div > button::before,
     div[data-testid="stPopover"] button[data-testid="stPopoverButton"]::before {{
-        content: "Chat me!";
+        content: "Chat Dombing!";
         position: absolute;
         top: -22px;
         left: 50%;
@@ -1935,7 +1935,7 @@ def render_floating_chatbot():
 
     with st.popover(" ", use_container_width=False):
         header_img_html = (
-            f'<img class="cb-header-img" src="{MASCOT_IMG_URL}" alt="BOT TANNERY">'
+            f'<img class="cb-header-img" src="{MASCOT_IMG_URL}" alt="Dombing">'
             if MASCOT_IMG_URL
             else ""
         )
@@ -1944,7 +1944,7 @@ def render_floating_chatbot():
             <div class="cb-header">
                 {header_img_html}
                 <div>
-                    BOT TANNERY
+                    Dombing
                     <small>Teman Jauh ELON • Lapor Kendala</small>
                 </div>
             </div>
