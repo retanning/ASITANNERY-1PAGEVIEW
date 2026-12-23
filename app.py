@@ -242,9 +242,10 @@ st.markdown(
     }}
     .overview-banner-box img {{
         width: 100%;
-        height: auto;
+        height: 180px;         /* Ubah angka ini (misal: 140px, 160px, 200px) */
         display: block;
-        object-fit: cover;
+        object-fit: cover;     /* Potong proporsional agar gambar tidak gepeng */
+        object-position: center;
     }}
 
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
