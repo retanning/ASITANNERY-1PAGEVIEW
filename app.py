@@ -126,12 +126,19 @@ st.markdown(
     }}
 
     /* --- Kunci Footer (ASI Tannery WIP Data + Refresh) di Paling Bawah Panel Kiri --- */
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
         display: flex !important;
         flex-direction: column !important;
-        min-height: 100vh !important;
+        height: 100dvh !important;
     }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding-bottom: 14px !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
         flex: 1 1 auto !important;
         display: flex !important;
@@ -144,7 +151,7 @@ st.markdown(
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
         border-top: 1.5px solid #DCE2E6 !important;
         padding-top: 10px !important;
-        padding-bottom: 6px !important;
+        padding-bottom: 4px !important;
         width: 100% !important;
         max-width: 100% !important;
         align-items: center !important;
