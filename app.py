@@ -245,7 +245,7 @@ st.markdown(
         height: 180px;         /* Ubah angka ini (misal: 140px, 160px, 200px) */
         display: block;
         object-fit: cover;     /* Potong proporsional agar gambar tidak gepeng */
-        object-position: center;
+        object-position: 50% 22%;
     }}
 
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
