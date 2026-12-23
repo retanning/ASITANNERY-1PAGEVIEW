@@ -63,8 +63,18 @@ def get_mascot_image_info(filename: str = "Maskot_Tannery.png") -> tuple[str, st
     return "", None
 
 
+@st.cache_data(show_spinner=False)
+def get_banner_image_url(filename: str = "Banner_1.jpeg") -> str:
+    img_path = find_local_image(filename)
+    if img_path:
+        img_b64 = base64.b64encode(img_path.read_bytes()).decode()
+        return f"data:image/jpeg;base64,{img_b64}"
+    return ""
+
+
 REFRESH_ICON_URL = get_refresh_icon_url("Refresh Symbol.png")
 MASCOT_IMG_URL, MASCOT_IMG_PATH = get_mascot_image_info("Maskot_Tannery.png")
+BANNER_IMG_URL = get_banner_image_url("Banner_1.jpeg")
 
 MASCOT_BTN_BG_CSS = (
     f"background-image: url('{MASCOT_IMG_URL}') !important;"
@@ -219,6 +229,22 @@ st.markdown(
         color: #5C3A3A;
         margin-top: 0;
         line-height: 1.25;
+    }}
+
+    /* --- BANNER GAMBAR OVERVIEW WIP --- */
+    .overview-banner-box {{
+        width: 100%;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(74, 20, 20, 0.14);
+        line-height: 0;
+    }}
+    .overview-banner-box img {{
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
     }}
 
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
@@ -680,19 +706,36 @@ st.markdown(
         margin: 0.45rem 0 0.75rem 0;
     }}
 
-    /* --- STYLING TABS OVERVIEW WIP --- */
+    /* --- STYLING TABS OVERVIEW WIP (BARIS GELAP SEBAGAI PEMBATAS) --- */
+    div[data-baseweb="tab-list"] {{
+        background-color: #4A1414 !important;
+        padding: 0 12px !important;
+        border-radius: 8px 8px 0 0 !important;
+        border-bottom: 3px solid #C94E4E !important;
+        gap: 6px !important;
+    }}
     button[data-baseweb="tab"] {{
+        background-color: transparent !important;
         font-weight: 700 !important;
         font-size: 13px !important;
-        color: #5C3A3A !important;
-        padding: 8px 18px !important;
+        color: rgba(255, 255, 255, 0.80) !important;
+        padding: 10px 18px !important;
+        margin: 0 !important;
+        border: none !important;
+    }}
+    button[data-baseweb="tab"]:hover {{
+        color: #F8FCAC !important;
     }}
     button[data-baseweb="tab"][aria-selected="true"] {{
-        color: #4A1414 !important;
+        color: #F8FCAC !important;
+        font-weight: 800 !important;
     }}
     div[data-baseweb="tab-highlight"] {{
-        background-color: #C94E4E !important;
+        background-color: #F8FCAC !important;
         height: 3px !important;
+    }}
+    div[data-baseweb="tab-border"] {{
+        display: none !important;
     }}
     </style>
     """,
@@ -840,17 +883,15 @@ def format_int(val: float) -> str:
 # HALAMAN 0: OVERVIEW WIP
 # ==============================================================================
 def render_page_overview_wip():
-    st.markdown(
-        """
-        <div class="dash-banner">
-            <div>
-                <div class="dash-banner-title">OVERVIEW WIP</div>
-                <div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Ringkasan Work In Progress & Historis TLS</div>
+    if BANNER_IMG_URL:
+        st.markdown(
+            f"""
+            <div class="overview-banner-box">
+                <img src="{BANNER_IMG_URL}" alt="Banner Overview WIP">
             </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
     tab_ringkasan, tab_historis_tls = st.tabs(["Ringkasan 1 Page", "Historis TLS"])
 
