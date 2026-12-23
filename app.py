@@ -171,7 +171,7 @@ st.markdown(
     /* --- FLOATING POP-UP CHATBOT (POJOK KANAN BAWAH, SEBELAH MANAGE APP) --- */
     div[data-testid="stPopover"] {
         position: fixed !important;
-        bottom: 5px !important;
+        bottom: 3px !important;
         right: 155px !important;
         z-index: 9999 !important;
         width: auto !important;
