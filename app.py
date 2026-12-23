@@ -1799,7 +1799,7 @@ def render_page_historis_po():
 
 
 # ==============================================================================
-# FLOATING MENU MASKOT: 1) CHAT DOMBING  |  2) CHAT 2 ARAH ANTAR USER
+# FLOATING MENU MASKOT: 1) CHAT DOMBING  |  2) CHAT USER
 # ==============================================================================
 DEPT_EMAIL_MAP = {
     "Tim Retanning Huni": "retanning.ccb01@gmail.com",
@@ -1933,7 +1933,7 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
         return False, f"Gagal arsip ke Sheet: {e}"
 
 
-# --- HELPER CHAT 2 ARAH (GOOGLE SHEETS) ---
+# --- HELPER CHAT USER (GOOGLE SHEETS) ---
 @st.cache_data(ttl=8, show_spinner=False)
 def load_two_way_messages() -> tuple[list[dict], str]:
     try:
@@ -2138,8 +2138,8 @@ def open_dombing_dialog():
             st.rerun(scope="fragment")
 
 
-# --- DIALOG 2: CHAT 2 ARAH ANTAR USER (WAJIB IDENTITAS) ---
-@st.dialog("Chat 2 Arah • Tim Tannery")
+# --- DIALOG 2: CHAT USER (WAJIB IDENTITAS) ---
+@st.dialog("Chat User • Tim Tannery")
 def open_two_way_chat_dialog():
     init_chatbot_state()
     st.markdown(
@@ -2147,7 +2147,7 @@ def open_two_way_chat_dialog():
         <div class="cb-header">
             <div style="font-size:24px;line-height:1;">💬</div>
             <div>
-                Chat 2 Arah Tim Tannery
+                Chat User
                 <small>Terhubung ke tab Google Sheets: Chat 2 Arah</small>
             </div>
         </div>
@@ -2245,7 +2245,7 @@ def render_floating_chatbot():
                 <div style="font-size:20px;">🐑</div>
                 <div>
                     Pilih Menu Chat
-                    <small>Dombing Bot atau Chat 2 Arah</small>
+                    <small>Dombing Bot atau Chat User</small>
                 </div>
             </div>
             """,
@@ -2258,7 +2258,7 @@ def render_floating_chatbot():
                 st.session_state["open_dialog_now"] = "dombing"
                 st.rerun()
         with col_user:
-            if st.button("💬\nChat Dengan\nUser", key="menu_open_two_way", use_container_width=True):
+            if st.button("💬\nChat User", key="menu_open_two_way", use_container_width=True):
                 st.session_state["open_dialog_now"] = "two_way"
                 st.rerun()
 
