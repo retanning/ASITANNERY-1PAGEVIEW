@@ -710,7 +710,7 @@ st.markdown(
         min-height: 28px !important;
         min-width: 28px !important;
         padding: 0 !important;
-        margin-top: 8px !important;                /* <--- geser ke bawah (naikkan angkanya jika kurang turun) */
+        margin-top: 10px !important;                /* <--- geser ke bawah (naikkan angkanya jika kurang turun) */
         color: transparent !important;
         transition: transform 0.35s ease, opacity 0.2s ease, background-color 0.2s ease !important;
     }}
