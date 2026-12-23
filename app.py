@@ -1804,8 +1804,8 @@ def render_page_historis_po():
 # Tambahkan atau ubah daftar tim & email cukup di dictionary ini:
 DEPT_EMAIL_MAP = {
     "Tim Retanning Huni": "retanning.ccb01@gmail.com",
-    "Tim Retanning Putih": "retanning.ccb02@gmail.com",
-    "Tim Retanning Warna": "retanning.ccb03@gmail.com",
+    "Tim Retanning Putih": "retanning.ccb03@gmail.com",
+    "Tim Retanning Warna": "retanning.ccb02@gmail.com",
     "Tim Tanning Huni": "tanning.ccb01@gmail.com",
     "Tim Tanning Kayu": "tanning.ccb02@gmail.com",
     "Tim Shaving": "shaving.ccb@gmail.com",
@@ -1817,9 +1817,9 @@ MANUAL_OPTION = "Lainnya (Ketik Email Manual)"
 CHAT_STEPS = [
     ("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"),
     ("bagian", "Kamu dari bagian mana?"),
-    ("po_partai", "Pasti ada masalah ya? tulis nomor partai yang bermasalahnya"),
+    ("po_partai", "Pasti ada masalah ya? tulis nomor partai-nya dulu ya kalau tidak ada kasih "-" aja"),
     ("keluhan", "Apa yang terjadi ?"),
-    ("dari_siapa", "Dari siapa ini?"),
+    ("dari_siapa", "Untuk siapa ini?"),
     ("email_tujuan", "Mau Saya kirim ke tim mana? Bisa pilih lebih dari satu, atau ketik manual jika tidak ada di daftar yaa!"),
 ]
 
