@@ -202,7 +202,9 @@ st.markdown(
         z-index: 9999 !important;
         width: auto !important;
     }}
-    div[data-testid="stPopover"] > button {{
+    div[data-testid="stPopover"] > button,
+    div[data-testid="stPopover"] > div > button,
+    div[data-testid="stPopover"] button[data-testid="stPopoverButton"] {{
         {MASCOT_BTN_BG_CSS}
         background-size: contain !important;
         background-repeat: no-repeat !important;
@@ -212,19 +214,26 @@ st.markdown(
         box-shadow: none !important;
         width: 85px !important;    /* Atur lebar maskot di sini */
         height: 85px !important;   /* Atur tinggi maskot di sini */
+        min-width: 85px !important;
+        min-height: 85px !important;
         padding: 0 !important;
         cursor: pointer !important;
         position: relative !important;
+        overflow: visible !important;
         filter: drop-shadow(0 6px 12px rgba(74, 20, 20, 0.35)) !important;
         animation: mascot-float 3s ease-in-out infinite;
         transition: transform 0.25s ease, filter 0.25s ease !important;
     }}
-    /* Sembunyikan teks & panah kecil bawaan st.popover */
-    div[data-testid="stPopover"] > button * {{
+    /* Sembunyikan teks, SVG & panah kecil bawaan st.popover */
+    div[data-testid="stPopover"] > button *,
+    div[data-testid="stPopover"] > div > button *,
+    div[data-testid="stPopover"] button[data-testid="stPopoverButton"] * {{
         display: none !important;
     }}
     /* Balon teks kecil di atas maskot */
-    div[data-testid="stPopover"] > button::before {{
+    div[data-testid="stPopover"] > button::before,
+    div[data-testid="stPopover"] > div > button::before,
+    div[data-testid="stPopover"] button[data-testid="stPopoverButton"]::before {{
         content: "Chat me!";
         position: absolute;
         top: -22px;
@@ -240,10 +249,13 @@ st.markdown(
         border: 1.5px solid #C94E4E;
         box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
     }}
-    div[data-testid="stPopover"] > button:hover {{
+    div[data-testid="stPopover"] > button:hover,
+    div[data-testid="stPopover"] > div > button:hover,
+    div[data-testid="stPopover"] button[data-testid="stPopoverButton"]:hover {{
         animation: none;
         transform: scale(1.1) translateY(-4px);
         filter: drop-shadow(0 10px 18px rgba(201, 78, 78, 0.5)) !important;
+    }}
     }}
     div[data-testid="stPopoverBody"] {{
         width: 360px !important;
