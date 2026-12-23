@@ -1817,7 +1817,7 @@ MANUAL_OPTION = "Lainnya (Ketik Email Manual)"
 CHAT_STEPS = [
     ("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"),
     ("bagian", "Kamu dari bagian mana?"),
-    ("po_partai", "Pasti ada masalah ya? tulis nomor partai-nya dulu ya kalau tidak ada kasih "-" aja"),
+    ("po_partai", "Pasti ada masalah ya? tulis nomor partai-nya dulu ya kalau tidak ada kasih strip aja"),
     ("keluhan", "Apa yang terjadi ?"),
     ("dari_siapa", "Untuk siapa ini?"),
     ("email_tujuan", "Mau Saya kirim ke tim mana? Bisa pilih lebih dari satu, atau ketik manual jika tidak ada di daftar yaa!"),
