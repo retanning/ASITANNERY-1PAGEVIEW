@@ -108,22 +108,9 @@ st.markdown(
         font-size: 19px;
         font-weight: 800;
         color: #4A1414;
-        margin: 0 0 2px 0;
+        margin: 0 0 18px 0;
         letter-spacing: -0.2px;
         line-height: 1.2;
-    }}
-    .sb-header-sub {{
-        font-size: 11px;
-        color: #6B5252;
-        margin-bottom: 14px;
-    }}
-    .sb-group-label {{
-        font-size: 11.5px;
-        font-weight: 800;
-        color: #4A1414;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin: 14px 0 6px 2px;
     }}
 
     /* --- Kunci Footer (ASI Tannery WIP Data + Refresh) di Paling Bawah Panel Kiri --- */
@@ -173,10 +160,12 @@ st.markdown(
         box-shadow: none !important;
         font-weight: 600 !important;
         font-size: 13.5px !important;
-        padding: 0.65rem 0.2rem !important;
-        margin: 0 !important;
+        padding: 0.72rem 0.2rem !important;
+        min-height: 44px !important;
+        margin: 0 0 4px 0 !important;
         text-align: left !important;
         justify-content: flex-start !important;
+        align-items: center !important;
         width: 100% !important;
         transition: color 0.15s ease, border-color 0.15s ease !important;
     }}
@@ -185,6 +174,7 @@ st.markdown(
         text-align: left !important;
         width: 100% !important;
         justify-content: flex-start !important;
+        margin: 0 !important;
     }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
         background-color: transparent !important;
@@ -197,8 +187,9 @@ st.markdown(
         border-bottom: 2px solid #C94E4E !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-        padding: 0.65rem 0.2rem !important;
-        margin: 0 !important;
+        padding: 0.72rem 0.2rem !important;
+        min-height: 44px !important;
+        margin: 0 0 4px 0 !important;
         display: flex !important;
         justify-content: space-between !important;
         align-items: center !important;
@@ -766,12 +757,9 @@ with st.sidebar:
     st.markdown(
         """
         <div class="sb-header-title">ASI TANNERY WIP MONITORING</div>
-        <div class="sb-header-sub">ASI Tannery • Retanning Control</div>
         """,
         unsafe_allow_html=True,
     )
-
-    st.markdown('<div class="sb-group-label">Halaman Dashboard</div>', unsafe_allow_html=True)
 
     for page_key, page_label in PAGES:
         if st.session_state["active_page"] == page_key:
