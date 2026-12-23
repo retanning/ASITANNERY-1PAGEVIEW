@@ -697,9 +697,10 @@ st.markdown(
 
 # --- INISIALISASI STATE HALAMAN ---
 if "active_page" not in st.session_state:
-    st.session_state["active_page"] = "📊 1 Page View (WIP & Stock)"
+    st.session_state["active_page"] = "📌 Overview WIP"
 
 PAGES = [
+    ("📌 Overview WIP", "Overview WIP"),
     ("📊 1 Page View (WIP & Stock)", "1 Page View"),
     ("📜 Historis PO Retanning (ET – FE)", "Historis PO Retanning"),
 ]
@@ -790,6 +791,11 @@ def format_sqft(val: float) -> str:
 def format_int(val: float) -> str:
     return f"{int(round(val)):,}".replace(",", ".")
 
+# ==============================================================================
+# HALAMAN 0: OVERVIEW WIP (SEMENTARA KOSONG)
+# ==============================================================================
+def render_page_overview_wip():
+    pass
 
 # ==============================================================================
 # HALAMAN 1: 1 PAGE VIEW (WIP & STOCK MONITORING)
@@ -2262,11 +2268,12 @@ def render_floating_chatbot():
                 st.session_state["open_dialog_now"] = "two_way"
                 st.rerun()
 
-
 # ==============================================================================
 # ROUTING HALAMAN
 # ==============================================================================
-if selected_page == "📊 1 Page View (WIP & Stock)":
+if selected_page == "📌 Overview WIP":
+    render_page_overview_wip()
+elif selected_page == "📊 1 Page View (WIP & Stock)":
     render_page_1_page_view()
 else:
     render_page_historis_po()
