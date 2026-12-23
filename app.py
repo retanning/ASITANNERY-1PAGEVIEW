@@ -1722,7 +1722,7 @@ def render_page_historis_po():
 # FLOATING POP-UP CHATBOT (STEP-BY-STEP + EMAIL TUJUAN MANUAL & GSHEETS)
 # ==============================================================================
 CHAT_STEPS = [
-    ("nama", "Halo! 👋 Saya asisten pelaporan **ASI Tannery**.\n\n**Langkah 1/5:** Siapa **nama Anda**?"),
+    ("nama", "Halo! 👋 Saya asisten pelaporan **ASI Tannery**.\n\n Siapa Kamu ?"),
     ("bagian", "**Langkah 2/5:** Anda berasal dari **bagian** apa? (contoh: Retanning, Tanning, Finishing, PPC, Gudang)"),
     ("po_partai", "**Langkah 3/5:** Berapa **Nomor PO / Partai** yang terkait? (ketik `-` jika tidak ada)"),
     ("keluhan", "**Langkah 4/5:** Silakan tuliskan **detail keluhan / kendala** yang terjadi:"),
