@@ -126,27 +126,30 @@ st.markdown(
     }}
 
     /* --- Kunci Footer (ASI Tannery WIP Data + Refresh) di Paling Bawah Panel Kiri --- */
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
         display: flex !important;
         flex-direction: column !important;
-        min-height: calc(100vh - 2rem) !important;
+        min-height: 100vh !important;
     }}
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
         flex: 1 1 auto !important;
         display: flex !important;
         flex-direction: column !important;
     }}
-    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
         margin-top: auto !important;
-        position: sticky !important;
-        bottom: 12px !important;
+        width: 100% !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
+        border-top: 1.5px solid #DCE2E6 !important;
+        padding-top: 10px !important;
+        padding-bottom: 6px !important;
         width: 100% !important;
         max-width: 100% !important;
         align-items: center !important;
         gap: 0.45rem !important;
         background-color: #F4F6F8 !important;
-        padding-top: 8px !important;
-        z-index: 10 !important;
     }}
 
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
@@ -193,14 +196,14 @@ st.markdown(
         border-radius: 6px;
     }}
     .sb-footer-box {{
-        background-color: #FFFFFF;
-        border: 1px solid #E2E6EA;
-        border-left: 4px solid #B7DABB;
-        border-radius: 8px;
-        padding: 8px 10px;
-        font-size: 11px;
+        background-color: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 4px 2px !important;
+        font-size: 11.5px;
         color: #5C3A3A;
         margin-top: 0;
+        line-height: 1.25;
     }}
 
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
@@ -766,7 +769,7 @@ with st.sidebar:
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-    # Baris paling bawah (sticky + flexbox): ASI Tannery WIP Data + Tombol Gambar Refresh Transparan
+    # Baris paling bawah (flexbox + border atas): ASI Tannery WIP Data + Tombol Gambar Refresh Transparan
     sb_col_info, sb_col_btn = st.columns([4.2, 1.0], vertical_alignment="center")
     with sb_col_info:
         st.markdown(
