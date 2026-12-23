@@ -2138,35 +2138,7 @@ def open_dombing_dialog():
             st.rerun(scope="fragment")
 
 
-# --- DIALOG 2: CHAT 2 ARAH ANTAR USER (WAJIB IDENTITAS + LIVE AUTO-REFRESH) ---
-@st.fragment(run_every="10s")
-def render_two_way_feed(current_user: dict):
-    messages, err = load_two_way_messages()
-    if err:
-        st.warning(err)
-        return
-
-    feed = st.container(height=300, border=True)
-    with feed:
-        if not messages:
-            st.caption("Belum ada pesan. Mulai obrolan pertama untuk tim Tannery!")
-        for row in messages:
-            sender_name = str(row.get("Nama", "-")).strip()
-            sender_dept = str(row.get("Bagian", "-")).strip()
-            ts = str(row.get("Timestamp", "")).strip()
-            body = str(row.get("Pesan", "")).strip()
-
-            is_me = (
-                sender_name.lower() == current_user["nama"].lower()
-                and sender_dept.lower() == current_user["bagian"].lower()
-            )
-            role = "user" if is_me else "assistant"
-            with st.chat_message(role):
-                st.markdown(f"**{sender_name}** · *{sender_dept}*  \n{body}")
-                if ts:
-                    st.caption(ts)
-
-
+# --- DIALOG 2: CHAT 2 ARAH ANTAR USER (WAJIB IDENTITAS) ---
 @st.dialog("Chat 2 Arah • Tim Tannery")
 def open_two_way_chat_dialog():
     init_chatbot_state()
@@ -2176,7 +2148,7 @@ def open_two_way_chat_dialog():
             <div style="font-size:24px;line-height:1;">💬</div>
             <div>
                 Chat 2 Arah Tim Tannery
-                <small>Sinkron otomatis tiap 10 detik via Google Sheets</small>
+                <small>Terhubung ke tab Google Sheets: Chat 2 Arah</small>
             </div>
         </div>
         """,
@@ -2204,17 +2176,43 @@ def open_two_way_chat_dialog():
                 st.rerun(scope="fragment")
         return
 
-    # Bar info identitas aktif + tombol ganti identitas
-    c_id, c_chg = st.columns([3.2, 1.4], vertical_alignment="center")
+    # Bar info identitas aktif + tombol refresh & ganti identitas
+    c_id, c_ref, c_chg = st.columns([2.6, 0.9, 1.3], vertical_alignment="center")
     with c_id:
         st.caption(f"Masuk sebagai: **{user['nama']}** ({user['bagian']})")
+    with c_ref:
+        if st.button("↻ Refresh", key="tw_refresh_feed", use_container_width=True):
+            load_two_way_messages.clear()
+            st.rerun(scope="fragment")
     with c_chg:
         if st.button("Ganti Identitas", key="tw_change_user", use_container_width=True):
             st.session_state["room_user"] = None
             st.rerun(scope="fragment")
 
-    # Daftar pesan live
-    render_two_way_feed(user)
+    # Daftar pesan
+    messages, err = load_two_way_messages()
+    if err:
+        st.warning(err)
+    else:
+        feed = st.container(height=300, border=True)
+        with feed:
+            if not messages:
+                st.caption("Belum ada pesan. Mulai obrolan pertama untuk tim Tannery!")
+            for row in messages:
+                sender_name = str(row.get("Nama", "-")).strip()
+                sender_dept = str(row.get("Bagian", "-")).strip()
+                ts = str(row.get("Timestamp", "")).strip()
+                body = str(row.get("Pesan", "")).strip()
+
+                is_me = (
+                    sender_name.lower() == user["nama"].lower()
+                    and sender_dept.lower() == user["bagian"].lower()
+                )
+                role = "user" if is_me else "assistant"
+                with st.chat_message(role):
+                    st.markdown(f"**{sender_name}** · *{sender_dept}*  \n{body}")
+                    if ts:
+                        st.caption(ts)
 
     # Form kirim pesan
     with st.form("tw_send_msg_form", clear_on_submit=True):
@@ -2237,7 +2235,6 @@ def open_two_way_chat_dialog():
 
 
 # --- TOMBOL MASKOT POJOK KANAN BAWAH -> MUNCUL 2 PILIHAN LOGO ---
-@st.fragment
 def render_floating_chatbot():
     init_chatbot_state()
 
@@ -2258,10 +2255,12 @@ def render_floating_chatbot():
         col_dombing, col_user = st.columns(2)
         with col_dombing:
             if st.button("🤖\nChat\nDombing", key="menu_open_dombing", use_container_width=True):
-                open_dombing_dialog()
+                st.session_state["open_dialog_now"] = "dombing"
+                st.rerun()
         with col_user:
             if st.button("💬\nChat 2 Arah\nUser", key="menu_open_two_way", use_container_width=True):
-                open_two_way_chat_dialog()
+                st.session_state["open_dialog_now"] = "two_way"
+                st.rerun()
 
 
 # ==============================================================================
@@ -2274,3 +2273,10 @@ else:
 
 # Tampilkan pop-up menu maskot mengambang di semua halaman
 render_floating_chatbot()
+
+# Buka dialog secara bersih di luar popover (one-shot trigger)
+_target_dialog = st.session_state.pop("open_dialog_now", None)
+if _target_dialog == "dombing":
+    open_dombing_dialog()
+elif _target_dialog == "two_way":
+    open_two_way_chat_dialog()
