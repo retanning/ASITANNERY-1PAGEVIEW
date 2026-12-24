@@ -29,10 +29,6 @@ GVIZ_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=o
 SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
-# URL Sheet 3: INPUT PICKLE DAN TC
-SHEET_INPUT_PTC = "INPUT PICKLE DAN TC"
-GVIZ_INPUT_PTC_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_INPUT_PTC)}"
-
 
 # --- HELPER GAMBAR LOKAL (BASE64 + CACHE) ---
 def find_local_image(filename: str) -> Path | None:
@@ -252,68 +248,118 @@ st.markdown(
         object-position: 50% 22%;
     }}
 
-    /* --- SCORECARD CONTAINER (TAB RINGKASAN 1 PAGE) --- */
+    /* --- SCORECARD CONTAINER (GRADASI LEMBUT DENGAN PUTIH) --- */
     .sc-tls-card {{
         border-radius: 10px;
         padding: 12px 14px;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
-        border: 2px solid transparent;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1.5px solid #DCE2E6;
+        border-top-width: 4px;
         margin-top: 6px;
         margin-bottom: 10px;
         font-family: 'Segoe UI', Arial, sans-serif;
     }}
-    /* 1. Critical -> Merah */
+    /* 1. Critical -> Merah lembut gradasi putih */
     .sc-tls-card.lvl-critical {{
-        background: linear-gradient(135deg, #B71C1C 0%, #D32F2F 100%);
-        border-color: #7F0000;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFF2F2 55%, #F8D0D0 100%);
+        border-color: #E5A0A0;
+        border-top-color: #C93B3B;
+        color: #7A1C1C;
+    }}
+    .sc-tls-card.lvl-critical .sc-tls-badge {{
+        background-color: #C93B3B;
         color: #FFFFFF;
     }}
-    /* 2. Major -> Orange */
+    .sc-tls-card.lvl-critical .sc-tls-header {{
+        border-bottom-color: rgba(201, 59, 59, 0.22);
+    }}
+    .sc-tls-card.lvl-critical .sc-tls-metric-box,
+    .sc-tls-card.lvl-critical .sc-tls-pill {{
+        background-color: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(201, 59, 59, 0.16);
+    }}
+
+    /* 2. Major -> Orange lembut gradasi putih */
     .sc-tls-card.lvl-major {{
-        background: linear-gradient(135deg, #D35400 0%, #E67E22 100%);
-        border-color: #A04000;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFF6EE 55%, #FBD9B8 100%);
+        border-color: #EBB682;
+        border-top-color: #D97724;
+        color: #7C350B;
+    }}
+    .sc-tls-card.lvl-major .sc-tls-badge {{
+        background-color: #D97724;
         color: #FFFFFF;
     }}
-    /* 3. Minor -> Kuning */
+    .sc-tls-card.lvl-major .sc-tls-header {{
+        border-bottom-color: rgba(217, 119, 36, 0.22);
+    }}
+    .sc-tls-card.lvl-major .sc-tls-metric-box,
+    .sc-tls-card.lvl-major .sc-tls-pill {{
+        background-color: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(217, 119, 36, 0.16);
+    }}
+
+    /* 3. Minor -> Kuning lembut gradasi putih */
     .sc-tls-card.lvl-minor {{
-        background: linear-gradient(135deg, #F1C40F 0%, #F4D03F 100%);
-        border-color: #B7950B;
-        color: #3E2723;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF0 55%, #F9ECAD 100%);
+        border-color: #E5CE6E;
+        border-top-color: #C9A21A;
+        color: #5C4600;
     }}
-    /* 4. Safe -> Hijau */
-    .sc-tls-card.lvl-safe {{
-        background: linear-gradient(135deg, #1E7E34 0%, #28A745 100%);
-        border-color: #155724;
+    .sc-tls-card.lvl-minor .sc-tls-badge {{
+        background-color: #C9A21A;
         color: #FFFFFF;
+    }}
+    .sc-tls-card.lvl-minor .sc-tls-header {{
+        border-bottom-color: rgba(201, 162, 26, 0.24);
+    }}
+    .sc-tls-card.lvl-minor .sc-tls-metric-box,
+    .sc-tls-card.lvl-minor .sc-tls-pill {{
+        background-color: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(201, 162, 26, 0.18);
+    }}
+
+    /* 4. Safe -> Hijau lembut gradasi putih */
+    .sc-tls-card.lvl-safe {{
+        background: linear-gradient(145deg, #FFFFFF 0%, #F1FAF4 55%, #C9E8D3 100%);
+        border-color: #93C9A5;
+        border-top-color: #2E8B57;
+        color: #1B4D2E;
+    }}
+    .sc-tls-card.lvl-safe .sc-tls-badge {{
+        background-color: #2E8B57;
+        color: #FFFFFF;
+    }}
+    .sc-tls-card.lvl-safe .sc-tls-header {{
+        border-bottom-color: rgba(46, 139, 87, 0.22);
+    }}
+    .sc-tls-card.lvl-safe .sc-tls-metric-box,
+    .sc-tls-card.lvl-safe .sc-tls-pill {{
+        background-color: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(46, 139, 87, 0.16);
     }}
 
     .sc-tls-header {{
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1.5px solid rgba(255, 255, 255, 0.35);
+        border-bottom: 1.5px solid rgba(0, 0, 0, 0.12);
         padding-bottom: 6px;
         margin-bottom: 10px;
-    }}
-    .sc-tls-card.lvl-minor .sc-tls-header {{
-        border-bottom-color: rgba(62, 39, 35, 0.25);
     }}
     .sc-tls-title {{
         font-size: 13.5px;
         font-weight: 900;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.4px;
     }}
     .sc-tls-badge {{
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 800;
-        padding: 2px 8px;
+        padding: 2.5px 8px;
         border-radius: 12px;
-        background-color: rgba(255, 255, 255, 0.24);
         text-transform: uppercase;
-    }}
-    .sc-tls-card.lvl-minor .sc-tls-badge {{
-        background-color: rgba(62, 39, 35, 0.14);
+        letter-spacing: 0.2px;
     }}
 
     .sc-tls-metrics {{
@@ -324,18 +370,14 @@ st.markdown(
         margin-bottom: 10px;
     }}
     .sc-tls-metric-box {{
-        background-color: rgba(255, 255, 255, 0.15);
         border-radius: 7px;
         padding: 7px 6px;
-    }}
-    .sc-tls-card.lvl-minor .sc-tls-metric-box {{
-        background-color: rgba(255, 255, 255, 0.45);
     }}
     .sc-tls-metric-lbl {{
         font-size: 10px;
         font-weight: 700;
         text-transform: uppercase;
-        opacity: 0.92;
+        opacity: 0.85;
     }}
     .sc-tls-metric-val {{
         font-size: 18px;
@@ -349,7 +391,7 @@ st.markdown(
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.4px;
-        opacity: 0.9;
+        opacity: 0.85;
         margin-bottom: 5px;
         text-align: center;
     }}
@@ -360,15 +402,11 @@ st.markdown(
         text-align: center;
     }}
     .sc-tls-pill {{
-        background-color: rgba(0, 0, 0, 0.18);
         border-radius: 6px;
         padding: 5px 4px;
         font-size: 10px;
         font-weight: 700;
         line-height: 1.25;
-    }}
-    .sc-tls-card.lvl-minor .sc-tls-pill {{
-        background-color: rgba(62, 39, 35, 0.10);
     }}
     .sc-tls-pill b {{
         display: block;
@@ -1049,7 +1087,7 @@ def format_int(val: float) -> str:
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_container_summary() -> dict:
-    raw = pd.read_csv(GVIZ_INPUT_PTC_URL, header=None, dtype=str).fillna("")
+    raw = fetch_raw_1pv_sheet()
     n_rows, n_cols = raw.shape
 
     def safe_cell(r: int, c: int) -> str:
@@ -1057,19 +1095,21 @@ def load_container_summary() -> dict:
             return str(raw.iat[r, c]).strip()
         return ""
 
-    # D2 (baris 2, kolom D -> index 1, 3)
-    title_d2 = safe_cell(1, 3) or "Container"
-    # C4 (baris 4, kolom C -> index 3, 2)
-    total_lot = int(round(parse_num(safe_cell(3, 2))))
-    # E4 (baris 4, kolom E -> index 3, 4)
-    total_sqft = float(parse_num(safe_cell(3, 4)))
+    # N1 (baris 1, kolom N -> index 0, 13)
+    title_n1 = safe_cell(0, 13) or "Container"
 
-    # A5 - A35 (index baris 4 s/d 34, kolom A -> index 0)
+    # M3 (baris 3, kolom M -> index 2, 12)
+    total_lot = int(round(parse_num(safe_cell(2, 12))))
+
+    # SUM(O4:O33) (baris 4 s/d 33 -> index 3..32, kolom O -> index 14)
+    total_sqft = sum(parse_num(safe_cell(r, 14)) for r in range(3, min(33, n_rows)))
+
+    # TLS K4:K33 (baris 4 s/d 33 -> index 3..32, kolom K -> index 10)
     minor_cnt = 0
     major_cnt = 0
     critical_cnt = 0
-    for r in range(4, min(35, n_rows)):
-        val_up = safe_cell(r, 0).upper()
+    for r in range(3, min(33, n_rows)):
+        val_up = safe_cell(r, 10).upper()
         if "CRITICAL" in val_up:
             critical_cnt += 1
         elif "MAJOR" in val_up:
@@ -1092,7 +1132,7 @@ def load_container_summary() -> dict:
         status_lbl = "Safe"
 
     return {
-        "title": title_d2,
+        "title": title_n1,
         "total_lot": total_lot,
         "total_sqft": total_sqft,
         "minor": minor_cnt,
@@ -1120,7 +1160,7 @@ def render_container_scorecard_html(info: dict) -> str:
                 <div class="sc-tls-metric-val">{format_sqft(info['total_sqft'])}</div>
             </div>
         </div>
-        <div class="sc-tls-divider">TLS (A5 – A35)</div>
+        <div class="sc-tls-divider">TLS (K4 – K33)</div>
         <div class="sc-tls-counts">
             <div class="sc-tls-pill">Minor<b>{info['minor']}</b></div>
             <div class="sc-tls-pill">Major<b>{info['major']}</b></div>
@@ -1150,7 +1190,7 @@ def render_page_overview_wip():
             with col_c1:
                 st.markdown(render_container_scorecard_html(container_info), unsafe_allow_html=True)
         except Exception as e:
-            st.error(f"Gagal membaca sheet `{SHEET_INPUT_PTC}`: {e}")
+            st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
     with tab_historis_tls:
         st.info("Isi tab **Historis TLS** nanti di sini.")
