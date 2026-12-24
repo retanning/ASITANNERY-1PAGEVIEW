@@ -365,17 +365,18 @@ HEADER_KEYWORDS = {
     "partai", "no. partai", "no partai", "lot", "total lot", "container",
     "no container", "no. container", "kontainer", "no kontainer", "no. kontainer",
     "bl", "artikel", "origin", "jenis", "grade", "grade finish", "sqft", "sf",
-    "total sqft", "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal",
+    "total sqft", "sq.ft", "sq ft", "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal",
     "supplier", "tgl", "tanggal", "eta", "status", "arahan", "keterangan", "ket", "kode",
 }
-SQFT_COLS = {"sqft", "sf", "total sqft"}
+SQFT_COLS = {"sqft", "sf", "total sqft", "sq.ft", "sq ft"}
 LOT_COLS = {"total lot", "lot"}
 COUNT_COLS = {"lbr", "lembar", "pcs", "qty"}
 COMPACT_LABELS = {
     "partai": "Partai", "no. partai": "Partai", "no partai": "Partai",
     "container": "Container", "no container": "Container", "no. container": "Container",
     "kontainer": "Kontainer", "artikel": "Artikel", "origin": "Orig", "jenis": "Jns",
-    "grade": "Grd", "grade finish": "Grd", "sqft": "Sqft", "sf": "Sqft", "spo": "SPO",
+    "grade": "Grd", "grade finish": "Grd", "sqft": "Sqft", "sf": "Sqft",
+    "sq.ft": "Sqft", "sq ft": "Sqft", "spo": "SPO",
     "total lot": "Lot", "lot": "Lot", "kode": "Kode", "lbr": "Lbr", "lembar": "Lbr",
     "pcs": "Pcs", "qty": "Qty", "size": "Size", "tebal": "Tbl", "supplier": "Supp",
     "tgl": "Tgl", "tanggal": "Tgl", "eta": "ETA", "status": "Status", "arahan": "Arahan",
@@ -385,7 +386,7 @@ COL_WEIGHTS = {
     "partai": 14.5, "no. partai": 14.5, "no partai": 14.5, "container": 16.0,
     "no container": 16.0, "no. container": 16.0, "kontainer": 16.0, "artikel": 26.0,
     "origin": 10.0, "jenis": 9.5, "grade": 8.0, "grade finish": 8.5, "sqft": 14.0,
-    "sf": 14.0, "spo": 14.5, "total lot": 8.5, "lot": 8.5, "kode": 9.0, "lbr": 9.5,
+    "sf": 14.0, "sq.ft": 14.0, "sq ft": 14.0, "spo": 14.5, "total lot": 8.5, "lot": 8.5, "kode": 9.0, "lbr": 9.5,
     "lembar": 9.5, "pcs": 9.5, "qty": 9.5, "size": 10.5, "tebal": 9.5, "supplier": 14.0,
     "tgl": 11.5, "tanggal": 11.5, "eta": 11.5, "status": 12.0, "arahan": 16.0, "keterangan": 15.0,
 }
@@ -551,7 +552,7 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (SCORECARD TERPISAH + GARIS SHADOW + PARTAI)
+# HALAMAN 0: OVERVIEW WIP (SCORECARD TERPISAH + GARIS SHADOW + PARTAI & SQFT)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_scorecard_summary(
@@ -622,7 +623,11 @@ def load_tls_scorecard_summary(
     }
 
 
-def build_tls_scorecard_from_block(block: dict, include_partai: bool = True) -> dict:
+def build_tls_scorecard_from_block(
+    block: dict,
+    include_partai: bool = True,
+    sum_sqft_rows: bool = True,
+) -> dict:
     """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang)."""
     df = block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
@@ -635,16 +640,18 @@ def build_tls_scorecard_from_block(block: dict, include_partai: bool = True) -> 
     else:
         total_lot = 0
 
-    total_sqft = (
-        block["sheet_sub_sqft"]
-        if block["sheet_sub_sqft"] is not None
-        else (float(df["_sqft_num"].sum()) if not df.empty else 0.0)
-    )
+    if sum_sqft_rows and not df.empty:
+        total_sqft = float(df["_sqft_num"].sum())
+    elif block["sheet_sub_sqft"] is not None:
+        total_sqft = block["sheet_sub_sqft"]
+    else:
+        total_sqft = float(df["_sqft_num"].sum()) if not df.empty else 0.0
 
     col_partai = find_col_ci(df, {"partai", "no. partai", "no partai"}) if include_partai else None
     col_art = find_col_ci(df, {"artikel"})
     col_ori = find_col_ci(df, {"origin"})
     col_jns = find_col_ci(df, {"jenis"})
+    col_sqft = find_col_ci(df, SQFT_COLS)
 
     minor_cnt = major_cnt = critical_cnt = 0
     problem_list = []
@@ -660,6 +667,10 @@ def build_tls_scorecard_from_block(block: dict, include_partai: bool = True) -> 
             else:
                 continue
 
+            sqft_row = float(row.get("_sqft_num", 0.0))
+            if sqft_row == 0.0 and col_sqft:
+                sqft_row = parse_num(row.get(col_sqft, ""))
+
             item = {
                 "priority": pri,
                 "status": level,
@@ -667,7 +678,7 @@ def build_tls_scorecard_from_block(block: dict, include_partai: bool = True) -> 
                 "artikel": str(row.get(col_art, "-")).strip() if col_art else "-",
                 "origin": str(row.get(col_ori, "-")).strip() if col_ori else "-",
                 "jenis": str(row.get(col_jns, "-")).strip() if col_jns else "-",
-                "sqft": float(row.get("_sqft_num", 0.0)),
+                "sqft": sqft_row,
             }
             if include_partai:
                 item["partai"] = str(row.get(col_partai, "-")).strip() if col_partai else "-"
@@ -699,7 +710,7 @@ def build_tls_scorecard_from_block(block: dict, include_partai: bool = True) -> 
             "artikel": "Artikel",
             "origin": "Origin",
             "jenis": "Jenis",
-            "sqft": "Sqft",
+            "sqft": col_sqft or "Sqft",
         },
         "problem_list": problem_list,
     }
@@ -726,7 +737,7 @@ def render_tls_scorecard_html(info: dict) -> str:
                 f"<td style='text-align:left;'>{it['artikel']}</td>"
                 f"<td>{it['origin']}</td>"
                 f"<td>{it['jenis']}</td>"
-                f"<td style='text-align:right;'>{format_sqft(it['sqft'])}</td>"
+                f"<td style='text-align:right;white-space:nowrap;'>{format_sqft(it['sqft'])}</td>"
                 f"</tr>"
             )
         inline_html = (
@@ -778,14 +789,20 @@ def render_page_overview_wip():
             # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang
             blocks, _ = load_and_parse_1pv()
             skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
-            no_partai_keywords = ("wip tc", "siap turun po retanning")
+            excluded_keywords = ("wip tc", "siap turun po retanning")
 
             for blk in blocks:
                 lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
                 if any(k in lbl_low for k in skip_keywords):
                     continue
-                include_partai = not any(k in lbl_low for k in no_partai_keywords)
-                cards.append(build_tls_scorecard_from_block(blk, include_partai=include_partai))
+                is_excluded = any(k in lbl_low for k in excluded_keywords)
+                cards.append(
+                    build_tls_scorecard_from_block(
+                        blk,
+                        include_partai=not is_excluded,
+                        sum_sqft_rows=not is_excluded,
+                    )
+                )
 
             # Render 4 kolom per baris + garis shadow pemisah antar baris
             for i in range(0, len(cards), 4):
