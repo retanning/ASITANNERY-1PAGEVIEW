@@ -248,7 +248,7 @@ st.markdown(
         object-position: 50% 22%;
     }}
 
-    /* --- SCORECARD CONTAINER (GRADASI LEMBUT DENGAN PUTIH) --- */
+    /* --- SCORECARD OVERVIEW (GRADASI LEMBUT DENGAN PUTIH) --- */
     .sc-tls-card {{
         border-radius: 10px;
         padding: 12px 14px 10px 14px;
@@ -974,7 +974,7 @@ st.markdown(
         margin: 0.45rem 0 0.75rem 0;
     }}
 
-    /* --- STYLING TABS OVERVIEW WIP (GAYA CONTOH GAMBAR: BAR GELAP + TAB AKTIF PUTIH) --- */
+    /* --- STYLING TABS OVERVIEW WIP (BAR GELAP + TAB AKTIF PUTIH) --- */
     .stApp div[data-testid="stTabs"] div[data-baseweb="tab-list"],
     .stApp .stTabs div[role="tablist"] {{
         background: linear-gradient(180deg, #424242 0%, #2C2C2C 100%) !important;
@@ -1186,8 +1186,27 @@ def format_int(val: float) -> str:
 # ==============================================================================
 # HALAMAN 0: OVERVIEW WIP
 # ==============================================================================
+def col_to_idx_0(col_letter: str) -> int:
+    idx = 0
+    for ch in col_letter.strip().upper():
+        idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    return idx - 1
+
+
 @st.cache_data(ttl=60, show_spinner=False)
-def load_container_summary() -> dict:
+def load_tls_scorecard_summary(
+    title_col: str,
+    lot_col: str,
+    sqft_col: str,
+    tls_col: str,
+    artikel_col: str,
+    origin_col: str,
+    jenis_col: str,
+    sqft_sum_range: bool = False,
+    row_start: int = 4,
+    row_end: int = 33,
+    default_title: str = "Scorecard",
+) -> dict:
     raw = fetch_raw_1pv_sheet()
     n_rows, n_cols = raw.shape
 
@@ -1196,30 +1215,42 @@ def load_container_summary() -> dict:
             return str(raw.iat[r, c]).strip()
         return ""
 
-    # N1 (baris 1, kolom N -> index 0, 13)
-    title_n1 = safe_cell(0, 13) or "Container"
+    c_title = col_to_idx_0(title_col)
+    c_lot = col_to_idx_0(lot_col)
+    c_sqft = col_to_idx_0(sqft_col)
+    c_tls = col_to_idx_0(tls_col)
+    c_art = col_to_idx_0(artikel_col)
+    c_ori = col_to_idx_0(origin_col)
+    c_jns = col_to_idx_0(jenis_col)
+
+    r0 = row_start - 1
+    r1 = min(row_end, n_rows)
+
+    title_val = safe_cell(0, c_title) or default_title
 
     # Header dari baris 2 (index 1)
-    hdr_artikel = safe_cell(1, 13) or "Artikel"   # N2
-    hdr_origin = safe_cell(1, 12) or "Origin"     # M2
-    hdr_jenis = safe_cell(1, 16) or "Jenis"       # Q2
-    hdr_sqft = safe_cell(1, 14) or "Sqft"         # O2
+    hdr_artikel = safe_cell(1, c_art) or "Artikel"
+    hdr_origin = safe_cell(1, c_ori) or "Origin"
+    hdr_jenis = safe_cell(1, c_jns) or "Jenis"
+    hdr_sqft = safe_cell(1, c_sqft) or "Sqft"
 
-    # M3 (baris 3, kolom M -> index 2, 12)
-    total_lot = int(round(parse_num(safe_cell(2, 12))))
+    # Total Lot dari baris 3 (index 2)
+    total_lot = int(round(parse_num(safe_cell(2, c_lot))))
 
-    # SUM(O4:O33) (baris 4 s/d 33 -> index 3..32, kolom O -> index 14)
-    total_sqft = sum(parse_num(safe_cell(r, 14)) for r in range(3, min(33, n_rows)))
+    # Total Sqft: dari SUM range (row 4–33) atau langsung dari sel baris 3 (index 2)
+    if sqft_sum_range:
+        total_sqft = sum(parse_num(safe_cell(r, c_sqft)) for r in range(r0, r1))
+    else:
+        total_sqft = parse_num(safe_cell(2, c_sqft))
 
-    # TLS K4:K33 (baris 4 s/d 33 -> index 3..32, kolom K -> index 10)
+    # TLS & List PO Problem (row 4–33)
     minor_cnt = 0
     major_cnt = 0
     critical_cnt = 0
     problem_list = []
 
-    for r in range(3, min(33, n_rows)):
-        tls_raw = safe_cell(r, 10)
-        val_up = tls_raw.upper()
+    for r in range(r0, r1):
+        val_up = safe_cell(r, c_tls).upper()
 
         level = None
         if "CRITICAL" in val_up:
@@ -1243,16 +1274,14 @@ def load_container_summary() -> dict:
                 "priority": priority,
                 "status": level,
                 "badge_cls": badge_cls,
-                "artikel": safe_cell(r, 13) or "-",  # N
-                "origin": safe_cell(r, 12) or "-",   # M
-                "jenis": safe_cell(r, 16) or "-",    # Q
-                "sqft": parse_num(safe_cell(r, 14)), # O
+                "artikel": safe_cell(r, c_art) or "-",
+                "origin": safe_cell(r, c_ori) or "-",
+                "jenis": safe_cell(r, c_jns) or "-",
+                "sqft": parse_num(safe_cell(r, c_sqft)),
             })
 
-    # Urutkan: Critical paling atas, lalu Major, lalu Minor
     problem_list.sort(key=lambda x: x["priority"])
 
-    # Logika prioritas warna: Critical > Major > Minor > Safe
     if critical_cnt > 0:
         status_cls = "lvl-critical"
         status_lbl = "Critical Problem"
@@ -1267,7 +1296,7 @@ def load_container_summary() -> dict:
         status_lbl = "Safe"
 
     return {
-        "title": title_n1,
+        "title": title_val,
         "total_lot": total_lot,
         "total_sqft": total_sqft,
         "minor": minor_cnt,
@@ -1275,6 +1304,7 @@ def load_container_summary() -> dict:
         "critical": critical_cnt,
         "status_cls": status_cls,
         "status_lbl": status_lbl,
+        "tls_label": f"TLS ({tls_col}{row_start} – {tls_col}{row_end})",
         "headers": {
             "artikel": hdr_artikel,
             "origin": hdr_origin,
@@ -1285,7 +1315,7 @@ def load_container_summary() -> dict:
     }
 
 
-def render_container_scorecard_html(info: dict) -> str:
+def render_tls_scorecard_html(info: dict) -> str:
     items = info.get("problem_list", [])
     hdr = info.get("headers", {})
 
@@ -1334,7 +1364,7 @@ def render_container_scorecard_html(info: dict) -> str:
                 <div class="sc-tls-metric-val">{format_sqft(info['total_sqft'])}</div>
             </div>
         </div>
-        <div class="sc-tls-divider">TLS (K4 – K33)</div>
+        <div class="sc-tls-divider">{info['tls_label']}</div>
         <div class="sc-tls-counts">
             <div class="sc-tls-pill">Minor<b>{info['minor']}</b></div>
             <div class="sc-tls-pill">Major<b>{info['major']}</b></div>
@@ -1365,10 +1395,41 @@ def render_page_overview_wip():
 
     with tab_ringkasan:
         try:
-            container_info = load_container_summary()
+            # Scorecard 1: Container
+            container_info = load_tls_scorecard_summary(
+                title_col="N",
+                lot_col="M",
+                sqft_col="O",
+                tls_col="K",
+                artikel_col="N",
+                origin_col="M",
+                jenis_col="Q",
+                sqft_sum_range=True,   # SUM(O4:O33)
+                row_start=4,
+                row_end=33,
+                default_title="Container",
+            )
+
+            # Scorecard 2: Stock Pickle
+            stock_pickle_info = load_tls_scorecard_summary(
+                title_col="X",
+                lot_col="W",
+                sqft_col="Y",
+                tls_col="U",           # U4:U33 (ubah jika kolom TLS Stock Pickle berbeda)
+                artikel_col="X",
+                origin_col="W",
+                jenis_col="Z",
+                sqft_sum_range=False,  # Langsung dari sel Y3
+                row_start=4,
+                row_end=33,
+                default_title="Stock Pickle",
+            )
+
             col_c1, col_c2, col_c3, col_c4 = st.columns(4)
             with col_c1:
-                st.markdown(render_container_scorecard_html(container_info), unsafe_allow_html=True)
+                st.markdown(render_tls_scorecard_html(container_info), unsafe_allow_html=True)
+            with col_c2:
+                st.markdown(render_tls_scorecard_html(stock_pickle_info), unsafe_allow_html=True)
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
