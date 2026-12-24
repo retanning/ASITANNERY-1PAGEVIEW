@@ -563,8 +563,72 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (FILTER EXACT MATCH DI BAWAH TAB)
+# HALAMAN 0: OVERVIEW WIP (CASCADING EXACT-MATCH FILTER DI BAWAH TAB)
 # ==============================================================================
+def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> pd.DataFrame:
+    """Gabungkan pasangan (Artikel, Grade, Jenis) dari 3 tabel atas & semua blok untuk cascading filter."""
+    rows = []
+    n_rows, n_cols = raw_sheet.shape
+
+    def safe_cell(r: int, c: int) -> str:
+        return str(raw_sheet.iat[r, c]).strip() if (r < n_rows and c < n_cols) else ""
+
+    # 3 tabel awal: (tls_col, art_col, ori_col, jns_col, sqft_col)
+    top_specs = [
+        ("K", "N", "M", "Q", "O"),
+        ("U", "X", "W", "Z", "Y"),
+        ("AD", "AG", "AF", "AI", "AH"),
+    ]
+    for tls_col, art_col, ori_col, jns_col, sqft_col in top_specs:
+        c_tls, c_art, c_ori, c_jns, c_sqft = map(col_to_idx_0, (tls_col, art_col, ori_col, jns_col, sqft_col))
+        c_grade = None
+        for c_scan in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)):
+            if safe_cell(1, c_scan).lower() in {"grade", "grade finish"}:
+                c_grade = c_scan
+                break
+        for r in range(3, min(33, n_rows)):
+            art = safe_cell(r, c_art)
+            jns = safe_cell(r, c_jns)
+            grd = safe_cell(r, c_grade) if c_grade is not None else ""
+            if art.startswith("#") or jns.startswith("#") or grd.startswith("#"):
+                continue
+            if art or jns or grd:
+                rows.append({"artikel": art, "grade": grd, "jenis": jns})
+
+    # Semua blok parsed (Stock Depickle s/d Gudang)
+    skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
+    for blk in blocks:
+        lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
+        if any(k in lbl_low for k in skip_keywords):
+            continue
+        df = blk["df"]
+        if df.empty:
+            continue
+        col_art = find_col_ci(df, {"artikel"})
+        col_grd = find_col_ci(df, {"grade", "grade finish"})
+        col_jns = find_col_ci(df, {"jenis"})
+        for _, row in df.iterrows():
+            art = str(row.get(col_art, "")).strip() if col_art else ""
+            grd = str(row.get(col_grd, "")).strip() if col_grd else ""
+            jns = str(row.get(col_jns, "")).strip() if col_jns else ""
+            if art.startswith("#") or jns.startswith("#") or grd.startswith("#"):
+                continue
+            if art or grd or jns:
+                rows.append({"artikel": art, "grade": grd, "jenis": jns})
+
+    if not rows:
+        return pd.DataFrame(columns=["artikel", "grade", "jenis"])
+    return pd.DataFrame(rows)
+
+
+def unique_exact_opts(series: pd.Series) -> list[str]:
+    seen = {}
+    for v in series.fillna("").astype(str).str.strip().unique():
+        if v and v.lower() != "nan" and not v.startswith("#"):
+            seen.setdefault(v.lower(), v)
+    return ["Semua"] + sorted(seen.values(), key=lambda x: x.lower())
+
+
 def load_tls_scorecard_summary(
     raw: pd.DataFrame,
     title_col: str, lot_col: str, sqft_col: str, tls_col: str,
@@ -582,7 +646,6 @@ def load_tls_scorecard_summary(
     c_art, c_ori, c_jns = map(col_to_idx_0, (artikel_col, origin_col, jenis_col))
     r0, r1 = row_start - 1, min(row_end, n_rows)
 
-    # Deteksi otomatis kolom Grade di sekitar blok ini (jika ada di header baris 2)
     c_grade = None
     for c_scan in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)):
         if safe_cell(1, c_scan).lower() in {"grade", "grade finish"}:
@@ -840,34 +903,57 @@ def render_page_overview_wip():
     with tab_ringkasan:
         try:
             blocks, raw_sheet = load_and_parse_1pv()
-            all_dfs = [b["df"] for b in blocks if not b["df"].empty]
-            combined_df = pd.concat(all_dfs, ignore_index=True).fillna("") if all_dfs else pd.DataFrame()
+            pool_df = build_overview_filter_pool(raw_sheet, blocks)
 
-            # Ambil opsi unik exact dari blok + 3 tabel atas (Container, Stock Pickle, Pickle Siap Turun)
-            def merge_opts(df_opts: list, extra_cols: list[str]) -> list:
-                seen = {v.lower(): v for v in df_opts if v != "Semua"}
-                n_rows, n_cols = raw_sheet.shape
-                for col_let in extra_cols:
-                    c_idx = col_to_idx_0(col_let)
-                    if c_idx < n_cols:
-                        for r in range(3, min(33, n_rows)):
-                            v = str(raw_sheet.iat[r, c_idx]).strip()
-                            if v and v.lower() != "nan" and not v.startswith("#"):
-                                seen.setdefault(v.lower(), v)
-                return ["Semua"] + sorted(seen.values(), key=lambda x: x.lower())
+            # Inisialisasi session state filter agar saling menyesuaikan (cascading)
+            for k in ("ov_filter_artikel", "ov_filter_grade", "ov_filter_jenis"):
+                if k not in st.session_state:
+                    st.session_state[k] = "Semua"
 
-            opts_artikel = merge_opts(get_unique_opts_ci(combined_df, {"artikel"}), ["N", "X", "AG"])
-            opts_grade = get_unique_opts_ci(combined_df, {"grade", "grade finish"})
-            opts_jenis = merge_opts(get_unique_opts_ci(combined_df, {"jenis"}), ["Q", "Z", "AI"])
+            cur_art = st.session_state["ov_filter_artikel"]
+            cur_grd = st.session_state["ov_filter_grade"]
+            cur_jns = st.session_state["ov_filter_jenis"]
 
-            # Filter di bawah tab (Exact Match)
-            fc1, fc2, fc3 = st.columns([2.2, 1.2, 1.2])
+            def filter_pool(df_in: pd.DataFrame, art: str, grd: str, jns: str) -> pd.DataFrame:
+                out = df_in
+                if art != "Semua" and not out.empty:
+                    out = out[out["artikel"].str.strip().str.lower() == norm_exact(art)]
+                if grd != "Semua" and not out.empty:
+                    out = out[out["grade"].str.strip().str.lower() == norm_exact(grd)]
+                if jns != "Semua" and not out.empty:
+                    out = out[out["jenis"].str.strip().str.lower() == norm_exact(jns)]
+                return out
+
+            # Hitung opsi dinamis untuk masing-masing dropdown berdasarkan 2 filter lainnya
+            opts_artikel = unique_exact_opts(filter_pool(pool_df, "Semua", cur_grd, cur_jns)["artikel"])
+            opts_grade = unique_exact_opts(filter_pool(pool_df, cur_art, "Semua", cur_jns)["grade"])
+            opts_jenis = unique_exact_opts(filter_pool(pool_df, cur_art, cur_grd, "Semua")["jenis"])
+
+            # Jika pilihan lama sudah tidak ada di daftar terbaru, reset otomatis ke "Semua"
+            if cur_art not in opts_artikel:
+                st.session_state["ov_filter_artikel"] = "Semua"
+                cur_art = "Semua"
+            if cur_grd not in opts_grade:
+                st.session_state["ov_filter_grade"] = "Semua"
+                cur_grd = "Semua"
+            if cur_jns not in opts_jenis:
+                st.session_state["ov_filter_jenis"] = "Semua"
+                cur_jns = "Semua"
+
+            # Filter di bawah tab (Cascading + Exact Match)
+            fc1, fc2, fc3, fc4 = st.columns([2.2, 1.2, 1.2, 0.7], vertical_alignment="bottom")
             with fc1:
                 sel_artikel = st.selectbox("Artikel (C6)", opts_artikel, key="ov_filter_artikel")
             with fc2:
                 sel_grade = st.selectbox("Grade (C7)", opts_grade, key="ov_filter_grade")
             with fc3:
                 sel_jenis = st.selectbox("Jenis (C8)", opts_jenis, key="ov_filter_jenis")
+            with fc4:
+                if st.button("Reset", key="ov_reset_filters", use_container_width=True):
+                    st.session_state["ov_filter_artikel"] = "Semua"
+                    st.session_state["ov_filter_grade"] = "Semua"
+                    st.session_state["ov_filter_jenis"] = "Semua"
+                    st.rerun()
 
             is_ov_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
 
