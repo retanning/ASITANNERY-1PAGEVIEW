@@ -628,7 +628,7 @@ def build_tls_scorecard_from_block(
     include_partai: bool = True,
     sum_sqft_rows: bool = True,
 ) -> dict:
-    """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang)."""
+    """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang, termasuk F-1 & F-2)."""
     df = block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
 
@@ -786,7 +786,7 @@ def render_page_overview_wip():
                 load_tls_scorecard_summary("AG", "AF", "AH", "AD", "AG", "AF", "AI", sqft_sum_range=False, default_title="Pickle Siap Turun"),
             ]
 
-            # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang
+            # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang (termasuk F-1 & F-2 terbaru)
             blocks, _ = load_and_parse_1pv()
             skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
             excluded_keywords = ("wip tc", "siap turun po retanning")
@@ -975,7 +975,7 @@ def render_page_1_page_view():
     sc7 = collect_range(filtered_blocks, ["stock retanning"], ["hanging"], ["stock retanning", "milling retanning", "retanning", "sammying", "setting", "vacuum", "hanging"])
     sc7_codes = {b["code"] for b in sc7}
     sc8 = [b for b in collect_range(filtered_blocks, ["milling"], ["toggle"], ["milling", "staking", "buffing", "dedusting", "toggle"]) if b["code"] not in sc7_codes]
-    sc9 = collect_kw(filtered_blocks, ["general check", "measuring"])
+    sc9 = collect_kw(filtered_blocks, ["f-1", "f-2", "general check", "measuring"])
     sc10 = collect_kw(filtered_blocks, ["gudang"])
 
     stage_scorecards = [
@@ -985,7 +985,7 @@ def render_page_1_page_view():
         {"title": "TC", "lot": sum(b["partai_cnt"] for b in sc6), "sqft": sum(b["sqft_sum"] for b in sc6), "sub": "WIP TC + Siap Turun PO Retanning"},
         {"title": "Retanning", "lot": sum(b["partai_cnt"] for b in sc7), "sqft": sum(b["sqft_sum"] for b in sc7), "sub": "Stock Retanning s/d Hanging"},
         {"title": "Dry Mechanic", "lot": sum(b["partai_cnt"] for b in sc8), "sqft": sum(b["sqft_sum"] for b in sc8), "sub": "Milling s/d Toggle"},
-        {"title": "Finishing", "lot": sum(b["partai_cnt"] for b in sc9), "sqft": sum(b["sqft_sum"] for b in sc9), "sub": "General Check + Measuring"},
+        {"title": "Finishing", "lot": sum(b["partai_cnt"] for b in sc9), "sqft": sum(b["sqft_sum"] for b in sc9), "sub": "F-1, F-2 / General Check + Measuring"},
         {"title": "Gudang", "lot": sum(b["partai_cnt"] for b in sc10), "sqft": sum(b["sqft_sum"] for b in sc10), "sub": "Gudang"},
     ]
 
