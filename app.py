@@ -114,6 +114,27 @@ st.markdown(
     .overview-banner-box img {{ width: 100%; height: 180px; display: block; object-fit: cover; object-position: 50% 22%; }}
     .sc-row-divider {{ height: 1px; width: 100%; border: none; background: linear-gradient(90deg, transparent 0%, #B8C2CC 15%, #B8C2CC 85%, transparent 100%); box-shadow: 0 2px 5px rgba(74,20,20,0.16); margin: 8px 0 14px 0; }}
 
+    /* Top Summary Strip (Filter Kiri + Total KPI Kanan) */
+    .ov-summary-grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 100%; align-items: stretch; }}
+    .ov-sum-card {{
+        background: #FFFFFF;
+        border-radius: 9px;
+        padding: 8px 10px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 70px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+    .ov-sum-lbl {{ font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.15; }}
+    .ov-sum-val {{ font-size: 16px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .ov-sum-po {{ border: 1.5px solid #111111; border-top: 3.5px solid #111111; color: #111111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32); }}
+    .ov-sum-sqft {{ border: 1.5px solid #111111; border-top: 3.5px solid #111111; color: #111111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32); }}
+    .ov-sum-minor {{ border: 1.5px solid #C9A21A; border-top: 3.5px solid #C9A21A; color: #6E5200; background: linear-gradient(180deg, #FFFDF2 0%, #FCF3C7 100%); box-shadow: 0 4px 12px rgba(201, 162, 26, 0.38); }}
+    .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
+    .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
+
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
     .sc-tls-card.lvl-critical {{ background: linear-gradient(145deg, #FFF 0%, #FFF2F2 55%, #F8D0D0 100%); border-color: #E5A0A0; border-top-color: #C93B3B; color: #7A1C1C; }}
@@ -328,7 +349,6 @@ def idx_to_col_letter(idx: int) -> str:
 
 
 def norm_exact(val) -> str:
-    """Normalisasi string untuk exact match (hapus spasi ujung & lowercase)."""
     return str(val).strip().lower()
 
 
@@ -354,7 +374,6 @@ def get_unique_opts_ci(df: pd.DataFrame, candidates: set) -> list:
 
 
 def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[str, set]]) -> pd.DataFrame:
-    """Filter DataFrame dengan pencocokan exact match (case-insensitive & strip)."""
     if df.empty:
         return df
     out = df.copy()
@@ -563,10 +582,9 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (CASCADING EXACT-MATCH FILTER DI BAWAH TAB)
+# HALAMAN 0: OVERVIEW WIP (FILTER RAMPING KIRI + TOTAL KPI KANAN)
 # ==============================================================================
 def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> pd.DataFrame:
-    """Gabungkan pasangan (Artikel, Grade, Jenis) dari 3 tabel atas & semua blok untuk cascading filter."""
     rows = []
     n_rows, n_cols = raw_sheet.shape
 
@@ -672,7 +690,6 @@ def load_tls_scorecard_summary(
         if not any((art_val, ori_val, jns_val, lot_raw, safe_cell(r, c_sqft), tls_val)):
             continue
 
-        # Exact match filtering
         if sel_artikel != "Semua" and norm_exact(art_val) != t_art:
             continue
         if sel_jenis != "Semua" and norm_exact(jns_val) != t_jns:
@@ -747,7 +764,6 @@ def build_tls_scorecard_from_block(
     is_filtered: bool = False,
     filtered_df: pd.DataFrame | None = None,
 ) -> dict:
-    """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang, termasuk F-1..F-7 & G-1)."""
     df = filtered_df if filtered_df is not None else block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
 
@@ -903,7 +919,6 @@ def render_page_overview_wip():
             blocks, raw_sheet = load_and_parse_1pv()
             pool_df = build_overview_filter_pool(raw_sheet, blocks)
 
-            # Inisialisasi session state filter agar saling menyesuaikan (cascading)
             for k in ("ov_filter_artikel", "ov_filter_grade", "ov_filter_jenis"):
                 if k not in st.session_state:
                     st.session_state[k] = "Semua"
@@ -936,24 +951,25 @@ def render_page_overview_wip():
                 st.session_state["ov_filter_jenis"] = "Semua"
                 cur_jns = "Semua"
 
-            # Filter di bawah tab (Cascading + Exact Match)
-            fc1, fc2, fc3, fc4 = st.columns([2.2, 1.2, 1.2, 0.7], vertical_alignment="bottom")
-            with fc1:
-                sel_artikel = st.selectbox("Artikel (C6)", opts_artikel, key="ov_filter_artikel")
-            with fc2:
-                sel_grade = st.selectbox("Grade (C7)", opts_grade, key="ov_filter_grade")
-            with fc3:
-                sel_jenis = st.selectbox("Jenis (C8)", opts_jenis, key="ov_filter_jenis")
-            with fc4:
-                if st.button("Reset", key="ov_reset_filters", use_container_width=True):
-                    st.session_state["ov_filter_artikel"] = "Semua"
-                    st.session_state["ov_filter_grade"] = "Semua"
-                    st.session_state["ov_filter_jenis"] = "Semua"
-                    st.rerun()
+            # Baris atas: Filter ramping di kiri + Ringkasan Total PO, Sqft, Minor, Major, Critical di kanan
+            col_filter, col_kpi = st.columns([4.4, 7.6], vertical_alignment="center")
+            with col_filter:
+                fc1, fc2, fc3, fc4 = st.columns([1.8, 1.0, 1.0, 0.7], vertical_alignment="bottom")
+                with fc1:
+                    sel_artikel = st.selectbox("Artikel (C6)", opts_artikel, key="ov_filter_artikel")
+                with fc2:
+                    sel_grade = st.selectbox("Grade (C7)", opts_grade, key="ov_filter_grade")
+                with fc3:
+                    sel_jenis = st.selectbox("Jenis (C8)", opts_jenis, key="ov_filter_jenis")
+                with fc4:
+                    if st.button("Reset", key="ov_reset_filters", use_container_width=True):
+                        st.session_state["ov_filter_artikel"] = "Semua"
+                        st.session_state["ov_filter_grade"] = "Semua"
+                        st.session_state["ov_filter_jenis"] = "Semua"
+                        st.rerun()
 
             is_ov_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
 
-            # 3 Scorecard awal dengan label "TLS STATUS"
             cards = [
                 load_tls_scorecard_summary(
                     raw_sheet, "N", "M", "O", "K", "N", "M", "Q",
@@ -995,7 +1011,6 @@ def render_page_overview_wip():
                     filtered_df=fdf_blk,
                 )
 
-                # Penomoran ulang otomatis untuk F-1..F-7 dan G-1 untuk Gudang
                 stage_name = blk["name"].strip()
                 if "gudang" in lbl_low:
                     card["title"] = f"G-1 — {stage_name}" if stage_name else "G-1 — GUDANG"
@@ -1005,7 +1020,41 @@ def render_page_overview_wip():
 
                 cards.append(card)
 
-            # Render 4 kolom per baris + garis shadow pemisah antar baris
+            sum_po = sum(c["total_lot"] for c in cards)
+            sum_sqft = sum(c["total_sqft"] for c in cards)
+            sum_minor = sum(c["minor"] for c in cards)
+            sum_major = sum(c["major"] for c in cards)
+            sum_critical = sum(c["critical"] for c in cards)
+
+            with col_kpi:
+                st.markdown(
+                    f"""
+                    <div class="ov-summary-grid">
+                        <div class="ov-sum-card ov-sum-po">
+                            <div class="ov-sum-lbl">Total PO</div>
+                            <div class="ov-sum-val">{format_int(sum_po)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-sqft">
+                            <div class="ov-sum-lbl">Total Sqft</div>
+                            <div class="ov-sum-val" title="{format_sqft(sum_sqft)}">{format_sqft(sum_sqft)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-minor">
+                            <div class="ov-sum-lbl">Total Minor</div>
+                            <div class="ov-sum-val">{format_int(sum_minor)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-major">
+                            <div class="ov-sum-lbl">Total Major</div>
+                            <div class="ov-sum-val">{format_int(sum_major)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-critical">
+                            <div class="ov-sum-lbl">Total Critical</div>
+                            <div class="ov-sum-val">{format_int(sum_critical)}</div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
             for i in range(0, len(cards), 4):
                 row_cards = cards[i : i + 4]
                 cols = st.columns(4)
