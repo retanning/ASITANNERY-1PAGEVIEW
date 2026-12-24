@@ -707,55 +707,62 @@ st.markdown(
         margin: 0.45rem 0 0.75rem 0;
     }}
 
-    /* --- STYLING TABS OVERVIEW WIP (DARK -> WHITE ON HOVER) --- */
+   /* --- STYLING TABS OVERVIEW WIP (PUTIH BOLD + BORDER PEMISAH) --- */
     [data-testid="stTabs"] [data-baseweb="tab-list"],
     [data-testid="stTabs"] div[role="tablist"] {{
         background: linear-gradient(90deg, #2B0E0E 0%, #4A1414 100%) !important;
-        padding: 6px 10px !important;
+        padding: 4px 6px !important;
         border-radius: 10px !important;
         border: 1px solid #6E2121 !important;
         border-bottom: 3px solid #C94E4E !important;
-        gap: 8px !important;
+        gap: 0px !important;
         box-shadow: 0 4px 12px rgba(43, 14, 14, 0.25) !important;
     }}
     [data-testid="stTabs"] button[role="tab"],
     [data-testid="stTabs"] [data-baseweb="tab"] {{
-        background-color: #3A1212 !important;
-        color: #F3EAEA !important;
-        font-weight: 700 !important;
-        font-size: 13px !important;
-        padding: 9px 20px !important;
+        background-color: transparent !important;
+        color: #FFFFFF !important;
+        font-weight: 800 !important;
+        font-size: 13.5px !important;
+        padding: 10px 24px !important;
         margin: 0 !important;
-        border: 1px solid #6E2121 !important;
-        border-radius: 7px !important;
-        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+        border: none !important;
+        border-radius: 0 !important;
+        transition: background-color 0.2s ease, color 0.2s ease !important;
     }}
+    /* Border pemisah vertikal antar Tab 1 & Tab 2 */
+    [data-testid="stTabs"] button[role="tab"]:not(:last-child),
+    [data-testid="stTabs"] [data-baseweb="tab"]:not(:last-child) {{
+        border-right: 1.5px solid rgba(255, 255, 255, 0.4) !important;
+    }}
+    /* Pastikan teks di dalam tab selalu putih & bold */
     [data-testid="stTabs"] button[role="tab"] p,
-    [data-testid="stTabs"] [data-baseweb="tab"] p {{
+    [data-testid="stTabs"] [data-baseweb="tab"] p,
+    [data-testid="stTabs"] button[role="tab"] span {{
         color: inherit !important;
+        font-weight: 800 !important;
         margin: 0 !important;
     }}
+    /* Hover -> latar putih, teks gelap biar tetap kebaca */
     [data-testid="stTabs"] button[role="tab"]:hover,
     [data-testid="stTabs"] [data-baseweb="tab"]:hover {{
         background-color: #FFFFFF !important;
         color: #2B0E0E !important;
-        border-color: #FFFFFF !important;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 14px rgba(255, 255, 255, 0.35) !important;
+        border-radius: 6px !important;
     }}
+    /* Tab aktif -> tetap putih bold dengan aksen bawah terang */
     [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
     [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {{
-        background-color: #F8FCAC !important;
-        color: #4A1414 !important;
-        border-color: #F8FCAC !important;
+        background-color: rgba(255, 255, 255, 0.14) !important;
+        color: #FFFFFF !important;
         font-weight: 800 !important;
-        box-shadow: 0 3px 10px rgba(248, 252, 172, 0.28) !important;
+        box-shadow: inset 0 -3px 0 #F8FCAC !important;
+        border-radius: 6px 6px 0 0 !important;
     }}
     [data-testid="stTabs"] button[role="tab"][aria-selected="true"]:hover,
     [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]:hover {{
         background-color: #FFFFFF !important;
         color: #2B0E0E !important;
-        border-color: #FFFFFF !important;
     }}
     [data-testid="stTabs"] [data-baseweb="tab-highlight"],
     [data-testid="stTabs"] [data-baseweb="tab-border"] {{
