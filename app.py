@@ -109,19 +109,10 @@ st.markdown(
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover,
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{ background-color: rgba(0,0,0,0.06) !important; transform: rotate(180deg); }}
 
-    /* Banner Overview */
+    /* Banner Overview & Divider */
     .overview-banner-box {{ width: 100%; margin-bottom: 10px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(74,20,20,0.14); line-height: 0; }}
     .overview-banner-box img {{ width: 100%; height: 180px; display: block; object-fit: cover; object-position: 50% 22%; }}
-
-    /* Garis shadow pemisah antar baris (per 4 scorecard) */
-    .sc-row-divider {{
-        height: 1px;
-        width: 100%;
-        border: none;
-        background: linear-gradient(90deg, transparent 0%, #B8C2CC 15%, #B8C2CC 85%, transparent 100%);
-        box-shadow: 0 2px 5px rgba(74, 20, 20, 0.16);
-        margin: 8px 0 14px 0;
-    }}
+    .sc-row-divider {{ height: 1px; width: 100%; border: none; background: linear-gradient(90deg, transparent 0%, #B8C2CC 15%, #B8C2CC 85%, transparent 100%); box-shadow: 0 2px 5px rgba(74,20,20,0.16); margin: 8px 0 14px 0; }}
 
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
@@ -336,6 +327,11 @@ def idx_to_col_letter(idx: int) -> str:
     return "".join(reversed(chars))
 
 
+def norm_exact(val) -> str:
+    """Normalisasi string untuk exact match (hapus spasi ujung & lowercase)."""
+    return str(val).strip().lower()
+
+
 def find_col_ci(df: pd.DataFrame, candidates: set) -> str | None:
     if df.empty:
         return None
@@ -348,14 +344,29 @@ def find_col_ci(df: pd.DataFrame, candidates: set) -> str | None:
 def get_unique_opts_ci(df: pd.DataFrame, candidates: set) -> list:
     if df.empty:
         return ["Semua"]
-    vals = {
-        v
-        for col in df.columns
-        if str(col).strip().lower() in candidates
-        for v in df[col].fillna("").astype(str).str.strip().unique()
-        if v and v.lower() != "nan"
-    }
-    return ["Semua"] + sorted(vals)
+    vals = {}
+    for col in df.columns:
+        if str(col).strip().lower() in candidates:
+            for v in df[col].fillna("").astype(str).str.strip().unique():
+                if v and v.lower() != "nan":
+                    vals.setdefault(v.lower(), v)
+    return ["Semua"] + sorted(vals.values(), key=lambda x: x.lower())
+
+
+def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[str, set]]) -> pd.DataFrame:
+    """Filter DataFrame dengan pencocokan exact match (case-insensitive & strip)."""
+    if df.empty:
+        return df
+    out = df.copy()
+    for val, cands in filter_pairs:
+        if val == "Semua":
+            continue
+        col = find_col_ci(out, cands)
+        if col is None:
+            return out.iloc[0:0]
+        target = norm_exact(val)
+        out = out[out[col].fillna("").astype(str).str.strip().str.lower() == target]
+    return out
 
 
 # ==============================================================================
@@ -552,16 +563,16 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (SCORECARD TERPISAH + GARIS SHADOW + PARTAI & SQFT)
+# HALAMAN 0: OVERVIEW WIP (FILTER EXACT MATCH DI BAWAH TAB)
 # ==============================================================================
-@st.cache_data(ttl=60, show_spinner=False)
 def load_tls_scorecard_summary(
+    raw: pd.DataFrame,
     title_col: str, lot_col: str, sqft_col: str, tls_col: str,
     artikel_col: str, origin_col: str, jenis_col: str,
     sqft_sum_range: bool = False, row_start: int = 4, row_end: int = 33,
     default_title: str = "Scorecard",
+    sel_artikel: str = "Semua", sel_grade: str = "Semua", sel_jenis: str = "Semua",
 ) -> dict:
-    raw = fetch_raw_1pv_sheet()
     n_rows, n_cols = raw.shape
 
     def safe_cell(r: int, c: int) -> str:
@@ -571,16 +582,50 @@ def load_tls_scorecard_summary(
     c_art, c_ori, c_jns = map(col_to_idx_0, (artikel_col, origin_col, jenis_col))
     r0, r1 = row_start - 1, min(row_end, n_rows)
 
-    total_lot = int(round(parse_num(safe_cell(2, c_lot))))
-    total_sqft = (
-        sum(parse_num(safe_cell(r, c_sqft)) for r in range(r0, r1))
-        if sqft_sum_range else parse_num(safe_cell(2, c_sqft))
-    )
+    # Deteksi otomatis kolom Grade di sekitar blok ini (jika ada di header baris 2)
+    c_grade = None
+    for c_scan in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)):
+        if safe_cell(1, c_scan).lower() in {"grade", "grade finish"}:
+            c_grade = c_scan
+            break
+
+    is_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
+    t_art = norm_exact(sel_artikel)
+    t_grd = norm_exact(sel_grade)
+    t_jns = norm_exact(sel_jenis)
 
     minor_cnt = major_cnt = critical_cnt = 0
+    filtered_lot = 0
+    filtered_sqft = 0.0
     problem_list = []
+
     for r in range(r0, r1):
-        val_up = safe_cell(r, c_tls).upper()
+        art_val = safe_cell(r, c_art)
+        ori_val = safe_cell(r, c_ori)
+        jns_val = safe_cell(r, c_jns)
+        grd_val = safe_cell(r, c_grade) if c_grade is not None else ""
+        sqft_val = parse_num(safe_cell(r, c_sqft))
+        lot_raw = safe_cell(r, c_lot)
+        tls_val = safe_cell(r, c_tls)
+
+        if not any((art_val, ori_val, jns_val, lot_raw, safe_cell(r, c_sqft), tls_val)):
+            continue
+
+        # Exact match filtering
+        if sel_artikel != "Semua" and norm_exact(art_val) != t_art:
+            continue
+        if sel_jenis != "Semua" and norm_exact(jns_val) != t_jns:
+            continue
+        if sel_grade != "Semua":
+            if c_grade is None or norm_exact(grd_val) != t_grd:
+                continue
+
+        if is_filtered:
+            lot_num = parse_num(lot_raw)
+            filtered_lot += int(round(lot_num)) if lot_num > 0 else 1
+            filtered_sqft += sqft_val
+
+        val_up = tls_val.upper()
         if "CRITICAL" in val_up:
             critical_cnt += 1; level, badge_cls, pri = "Critical", "badge-tls-critical", 1
         elif "MAJOR" in val_up:
@@ -589,11 +634,22 @@ def load_tls_scorecard_summary(
             minor_cnt += 1; level, badge_cls, pri = "Minor", "badge-tls-minor", 3
         else:
             continue
+
         problem_list.append({
             "priority": pri, "status": level, "badge_cls": badge_cls,
-            "artikel": safe_cell(r, c_art) or "-", "origin": safe_cell(r, c_ori) or "-",
-            "jenis": safe_cell(r, c_jns) or "-", "sqft": parse_num(safe_cell(r, c_sqft)),
+            "artikel": art_val or "-", "origin": ori_val or "-",
+            "jenis": jns_val or "-", "sqft": sqft_val,
         })
+
+    if is_filtered:
+        total_lot = filtered_lot
+        total_sqft = filtered_sqft
+    else:
+        total_lot = int(round(parse_num(safe_cell(2, c_lot))))
+        total_sqft = (
+            sum(parse_num(safe_cell(r, c_sqft)) for r in range(r0, r1))
+            if sqft_sum_range else parse_num(safe_cell(2, c_sqft))
+        )
 
     problem_list.sort(key=lambda x: x["priority"])
     if critical_cnt > 0:
@@ -627,12 +683,14 @@ def build_tls_scorecard_from_block(
     block: dict,
     include_partai: bool = True,
     sum_sqft_rows: bool = True,
+    is_filtered: bool = False,
+    filtered_df: pd.DataFrame | None = None,
 ) -> dict:
     """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang, termasuk F-1 & F-2)."""
-    df = block["df"]
+    df = filtered_df if filtered_df is not None else block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
 
-    if block["sheet_sub_lot"] is not None:
+    if not is_filtered and block["sheet_sub_lot"] is not None:
         total_lot = block["sheet_sub_lot"]
     elif not df.empty:
         has_lot_col = any(h.lower() in LOT_COLS for h in block["headers"])
@@ -640,7 +698,9 @@ def build_tls_scorecard_from_block(
     else:
         total_lot = 0
 
-    if sum_sqft_rows and not df.empty:
+    if is_filtered:
+        total_sqft = float(df["_sqft_num"].sum()) if not df.empty else 0.0
+    elif sum_sqft_rows and not df.empty:
         total_sqft = float(df["_sqft_num"].sum())
     elif block["sheet_sub_sqft"] is not None:
         total_sqft = block["sheet_sub_sqft"]
@@ -779,28 +839,79 @@ def render_page_overview_wip():
 
     with tab_ringkasan:
         try:
-            # 3 Scorecard awal dengan koordinat sel presisi (tanpa kolom Partai)
+            blocks, raw_sheet = load_and_parse_1pv()
+            all_dfs = [b["df"] for b in blocks if not b["df"].empty]
+            combined_df = pd.concat(all_dfs, ignore_index=True).fillna("") if all_dfs else pd.DataFrame()
+
+            # Ambil opsi unik exact dari blok + 3 tabel atas (Container, Stock Pickle, Pickle Siap Turun)
+            def merge_opts(df_opts: list, extra_cols: list[str]) -> list:
+                seen = {v.lower(): v for v in df_opts if v != "Semua"}
+                n_rows, n_cols = raw_sheet.shape
+                for col_let in extra_cols:
+                    c_idx = col_to_idx_0(col_let)
+                    if c_idx < n_cols:
+                        for r in range(3, min(33, n_rows)):
+                            v = str(raw_sheet.iat[r, c_idx]).strip()
+                            if v and v.lower() != "nan" and not v.startswith("#"):
+                                seen.setdefault(v.lower(), v)
+                return ["Semua"] + sorted(seen.values(), key=lambda x: x.lower())
+
+            opts_artikel = merge_opts(get_unique_opts_ci(combined_df, {"artikel"}), ["N", "X", "AG"])
+            opts_grade = get_unique_opts_ci(combined_df, {"grade", "grade finish"})
+            opts_jenis = merge_opts(get_unique_opts_ci(combined_df, {"jenis"}), ["Q", "Z", "AI"])
+
+            # Filter di bawah tab (Exact Match)
+            fc1, fc2, fc3 = st.columns([2.2, 1.2, 1.2])
+            with fc1:
+                sel_artikel = st.selectbox("Artikel (C6)", opts_artikel, key="ov_filter_artikel")
+            with fc2:
+                sel_grade = st.selectbox("Grade (C7)", opts_grade, key="ov_filter_grade")
+            with fc3:
+                sel_jenis = st.selectbox("Jenis (C8)", opts_jenis, key="ov_filter_jenis")
+
+            is_ov_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
+
+            # 3 Scorecard awal dengan koordinat sel presisi (exact match saat difilter)
             cards = [
-                load_tls_scorecard_summary("N", "M", "O", "K", "N", "M", "Q", sqft_sum_range=True, default_title="Container"),
-                load_tls_scorecard_summary("X", "W", "Y", "U", "X", "W", "Z", sqft_sum_range=False, default_title="Stock Pickle"),
-                load_tls_scorecard_summary("AG", "AF", "AH", "AD", "AG", "AF", "AI", sqft_sum_range=False, default_title="Pickle Siap Turun"),
+                load_tls_scorecard_summary(
+                    raw_sheet, "N", "M", "O", "K", "N", "M", "Q",
+                    sqft_sum_range=True, default_title="Container",
+                    sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis,
+                ),
+                load_tls_scorecard_summary(
+                    raw_sheet, "X", "W", "Y", "U", "X", "W", "Z",
+                    sqft_sum_range=False, default_title="Stock Pickle",
+                    sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis,
+                ),
+                load_tls_scorecard_summary(
+                    raw_sheet, "AG", "AF", "AH", "AD", "AG", "AF", "AI",
+                    sqft_sum_range=False, default_title="Pickle Siap Turun",
+                    sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis,
+                ),
             ]
 
-            # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang (termasuk F-1 & F-2 terbaru)
-            blocks, _ = load_and_parse_1pv()
+            # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang (termasuk F-1 & F-2)
             skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
             excluded_keywords = ("wip tc", "siap turun po retanning")
+            ov_filter_pairs = [
+                (sel_artikel, {"artikel"}),
+                (sel_grade, {"grade", "grade finish"}),
+                (sel_jenis, {"jenis"}),
+            ]
 
             for blk in blocks:
                 lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
                 if any(k in lbl_low for k in skip_keywords):
                     continue
                 is_excluded = any(k in lbl_low for k in excluded_keywords)
+                fdf_blk = apply_exact_filters(blk["df"], ov_filter_pairs)
                 cards.append(
                     build_tls_scorecard_from_block(
                         blk,
                         include_partai=not is_excluded,
                         sum_sqft_rows=not is_excluded,
+                        is_filtered=is_ov_filtered,
+                        filtered_df=fdf_blk,
                     )
                 )
 
@@ -920,25 +1031,23 @@ def render_page_1_page_view():
     f1, f2, f3, f4, f5, f6 = st.columns([2.2, 1.1, 1.0, 1.0, 1.3, 0.9])
     with f1: sel_artikel = st.selectbox("Artikel (C6)", get_unique_opts_ci(combined_df, {"artikel"}))
     with f2: sel_origin = st.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
-    with f3: sel_jenis = st.selectbox("Jenis", get_unique_opts_ci(combined_df, {"jenis"}))
-    with f4: sel_grade = st.selectbox("Grade", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
+    with f3: sel_jenis = st.selectbox("Jenis (C8)", get_unique_opts_ci(combined_df, {"jenis"}))
+    with f4: sel_grade = st.selectbox("Grade (C7)", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
     with f5: sel_spo = st.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
     with f6: cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
 
     is_unfiltered = all(x == "Semua" for x in (sel_artikel, sel_origin, sel_jenis, sel_grade, sel_spo))
-
-    def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
-        if df.empty: return df
-        out = df.copy()
-        for val, cands in ((sel_artikel, {"artikel"}), (sel_origin, {"origin"}), (sel_jenis, {"jenis"}), (sel_grade, {"grade", "grade finish"}), (sel_spo, {"spo"})):
-            col = find_col_ci(out, cands)
-            if val != "Semua" and col:
-                out = out[out[col].astype(str).str.strip() == val]
-        return out
+    filter_pairs = [
+        (sel_artikel, {"artikel"}),
+        (sel_origin, {"origin"}),
+        (sel_jenis, {"jenis"}),
+        (sel_grade, {"grade", "grade finish"}),
+        (sel_spo, {"spo"}),
+    ]
 
     filtered_blocks = []
     for b in blocks:
-        fdf = apply_filters(b["df"])
+        fdf = apply_exact_filters(b["df"], filter_pairs)
         has_lot_col = any(h.lower() in LOT_COLS for h in b["headers"])
         partai_cnt = b["sheet_sub_lot"] if (is_unfiltered and b["sheet_sub_lot"] is not None) else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
         sqft_sum = b["sheet_sub_sqft"] if (is_unfiltered and b["sheet_sub_sqft"] is not None) else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
