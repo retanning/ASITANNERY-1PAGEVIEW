@@ -113,6 +113,16 @@ st.markdown(
     .overview-banner-box {{ width: 100%; margin-bottom: 10px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(74,20,20,0.14); line-height: 0; }}
     .overview-banner-box img {{ width: 100%; height: 180px; display: block; object-fit: cover; object-position: 50% 22%; }}
 
+    /* Garis shadow pemisah antar baris (per 4 scorecard) */
+    .sc-row-divider {{
+        height: 1px;
+        width: 100%;
+        border: none;
+        background: linear-gradient(90deg, transparent 0%, #B8C2CC 15%, #B8C2CC 85%, transparent 100%);
+        box-shadow: 0 2px 5px rgba(74, 20, 20, 0.16);
+        margin: 8px 0 14px 0;
+    }}
+
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
     .sc-tls-card.lvl-critical {{ background: linear-gradient(145deg, #FFF 0%, #FFF2F2 55%, #F8D0D0 100%); border-color: #E5A0A0; border-top-color: #C93B3B; color: #7A1C1C; }}
@@ -541,7 +551,7 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (SCORECARD TERPISAH MASING-MASING)
+# HALAMAN 0: OVERVIEW WIP (SCORECARD TERPISAH + GARIS SHADOW + PARTAI)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_scorecard_summary(
@@ -600,7 +610,9 @@ def load_tls_scorecard_summary(
         "minor": minor_cnt, "major": major_cnt, "critical": critical_cnt,
         "status_cls": status_cls, "status_lbl": status_lbl,
         "tls_label": f"TLS ({tls_col}{row_start} – {tls_col}{row_end})",
+        "show_partai": False,
         "headers": {
+            "partai": "Partai",
             "artikel": safe_cell(1, c_art) or "Artikel",
             "origin": safe_cell(1, c_ori) or "Origin",
             "jenis": safe_cell(1, c_jns) or "Jenis",
@@ -610,7 +622,7 @@ def load_tls_scorecard_summary(
     }
 
 
-def build_tls_scorecard_from_block(block: dict) -> dict:
+def build_tls_scorecard_from_block(block: dict, include_partai: bool = True) -> dict:
     """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang)."""
     df = block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
@@ -629,6 +641,7 @@ def build_tls_scorecard_from_block(block: dict) -> dict:
         else (float(df["_sqft_num"].sum()) if not df.empty else 0.0)
     )
 
+    col_partai = find_col_ci(df, {"partai", "no. partai", "no partai"}) if include_partai else None
     col_art = find_col_ci(df, {"artikel"})
     col_ori = find_col_ci(df, {"origin"})
     col_jns = find_col_ci(df, {"jenis"})
@@ -646,13 +659,19 @@ def build_tls_scorecard_from_block(block: dict) -> dict:
                 minor_cnt += 1; level, badge_cls, pri = "Minor", "badge-tls-minor", 3
             else:
                 continue
-            problem_list.append({
-                "priority": pri, "status": level, "badge_cls": badge_cls,
+
+            item = {
+                "priority": pri,
+                "status": level,
+                "badge_cls": badge_cls,
                 "artikel": str(row.get(col_art, "-")).strip() if col_art else "-",
                 "origin": str(row.get(col_ori, "-")).strip() if col_ori else "-",
                 "jenis": str(row.get(col_jns, "-")).strip() if col_jns else "-",
                 "sqft": float(row.get("_sqft_num", 0.0)),
-            })
+            }
+            if include_partai:
+                item["partai"] = str(row.get(col_partai, "-")).strip() if col_partai else "-"
+            problem_list.append(item)
 
     problem_list.sort(key=lambda x: x["priority"])
     if critical_cnt > 0:
@@ -666,31 +685,56 @@ def build_tls_scorecard_from_block(block: dict) -> dict:
 
     return {
         "title": title,
-        "total_lot": total_lot, "total_sqft": total_sqft,
-        "minor": minor_cnt, "major": major_cnt, "critical": critical_cnt,
-        "status_cls": status_cls, "status_lbl": status_lbl,
+        "total_lot": total_lot,
+        "total_sqft": total_sqft,
+        "minor": minor_cnt,
+        "major": major_cnt,
+        "critical": critical_cnt,
+        "status_cls": status_cls,
+        "status_lbl": status_lbl,
         "tls_label": "TLS Status" if block["has_tls"] else "Status Blok",
-        "headers": {"artikel": "Artikel", "origin": "Origin", "jenis": "Jenis", "sqft": "Sqft"},
+        "show_partai": include_partai,
+        "headers": {
+            "partai": col_partai or "Partai",
+            "artikel": "Artikel",
+            "origin": "Origin",
+            "jenis": "Jenis",
+            "sqft": "Sqft",
+        },
         "problem_list": problem_list,
     }
 
 
 def render_tls_scorecard_html(info: dict) -> str:
     items, hdr = info.get("problem_list", []), info.get("headers", {})
+    show_partai = info.get("show_partai", False)
+
     if not items:
         inline_html = '<div class="sc-tls-safe-note">Tidak ada Minor, Major, maupun Critical Problem.</div>'
     else:
-        rows_html = "".join(
-            f"<tr><td><span class='{it['badge_cls']}'>{it['status']}</span></td>"
-            f"<td style='text-align:left;'>{it['artikel']}</td><td>{it['origin']}</td>"
-            f"<td>{it['jenis']}</td><td style='text-align:right;'>{format_sqft(it['sqft'])}</td></tr>"
-            for it in items
-        )
+        th_partai = f"<th>{hdr.get('partai', 'Partai')}</th>" if show_partai else ""
+        rows_html = ""
+        for it in items:
+            td_partai = (
+                f"<td style='white-space:nowrap;font-weight:700;'>{it.get('partai', '-')}</td>"
+                if show_partai else ""
+            )
+            rows_html += (
+                f"<tr>"
+                f"<td><span class='{it['badge_cls']}'>{it['status']}</span></td>"
+                f"{td_partai}"
+                f"<td style='text-align:left;'>{it['artikel']}</td>"
+                f"<td>{it['origin']}</td>"
+                f"<td>{it['jenis']}</td>"
+                f"<td style='text-align:right;'>{format_sqft(it['sqft'])}</td>"
+                f"</tr>"
+            )
         inline_html = (
-            f'<table class="tls-inline-table"><thead><tr><th>TLS</th>'
+            f'<table class="tls-inline-table"><thead><tr>'
+            f"<th>TLS</th>{th_partai}"
             f"<th>{hdr.get('artikel','Artikel')}</th><th>{hdr.get('origin','Origin')}</th>"
-            f"<th>{hdr.get('jenis','Jenis')}</th><th>{hdr.get('sqft','Sqft')}</th></tr></thead>"
-            f"<tbody>{rows_html}</tbody></table>"
+            f"<th>{hdr.get('jenis','Jenis')}</th><th>{hdr.get('sqft','Sqft')}</th>"
+            f"</tr></thead><tbody>{rows_html}</tbody></table>"
         )
     return f"""
     <div class="sc-tls-card {info['status_cls']}">
@@ -724,7 +768,7 @@ def render_page_overview_wip():
 
     with tab_ringkasan:
         try:
-            # 3 Scorecard awal dengan koordinat sel presisi
+            # 3 Scorecard awal dengan koordinat sel presisi (tanpa kolom Partai)
             cards = [
                 load_tls_scorecard_summary("N", "M", "O", "K", "N", "M", "Q", sqft_sum_range=True, default_title="Container"),
                 load_tls_scorecard_summary("X", "W", "Y", "U", "X", "W", "Z", sqft_sum_range=False, default_title="Stock Pickle"),
@@ -734,19 +778,25 @@ def render_page_overview_wip():
             # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang
             blocks, _ = load_and_parse_1pv()
             skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
+            no_partai_keywords = ("wip tc", "siap turun po retanning")
+
             for blk in blocks:
                 lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
                 if any(k in lbl_low for k in skip_keywords):
                     continue
-                cards.append(build_tls_scorecard_from_block(blk))
+                include_partai = not any(k in lbl_low for k in no_partai_keywords)
+                cards.append(build_tls_scorecard_from_block(blk, include_partai=include_partai))
 
-            # Render rapi 4 kolom per baris
+            # Render 4 kolom per baris + garis shadow pemisah antar baris
             for i in range(0, len(cards), 4):
                 row_cards = cards[i : i + 4]
                 cols = st.columns(4)
                 for col, info in zip(cols, row_cards):
                     with col:
                         st.markdown(render_tls_scorecard_html(info), unsafe_allow_html=True)
+
+                if i + 4 < len(cards):
+                    st.markdown('<div class="sc-row-divider"></div>', unsafe_allow_html=True)
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
