@@ -573,7 +573,6 @@ def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> p
     def safe_cell(r: int, c: int) -> str:
         return str(raw_sheet.iat[r, c]).strip() if (r < n_rows and c < n_cols) else ""
 
-    # 3 tabel awal: (tls_col, art_col, ori_col, jns_col, sqft_col)
     top_specs = [
         ("K", "N", "M", "Q", "O"),
         ("U", "X", "W", "Z", "Y"),
@@ -595,7 +594,6 @@ def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> p
             if art or jns or grd:
                 rows.append({"artikel": art, "grade": grd, "jenis": jns})
 
-    # Semua blok parsed (Stock Depickle s/d Gudang)
     skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
     for blk in blocks:
         lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
@@ -729,7 +727,7 @@ def load_tls_scorecard_summary(
         "total_lot": total_lot, "total_sqft": total_sqft,
         "minor": minor_cnt, "major": major_cnt, "critical": critical_cnt,
         "status_cls": status_cls, "status_lbl": status_lbl,
-        "tls_label": f"TLS ({tls_col}{row_start} – {tls_col}{row_end})",
+        "tls_label": "TLS STATUS",
         "show_partai": False,
         "headers": {
             "partai": "Partai",
@@ -749,7 +747,7 @@ def build_tls_scorecard_from_block(
     is_filtered: bool = False,
     filtered_df: pd.DataFrame | None = None,
 ) -> dict:
-    """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang, termasuk F-1 & F-2)."""
+    """Bangun 1 scorecard TLS terpisah untuk 1 blok (Stock Depickle s/d Gudang, termasuk F-1..F-7 & G-1)."""
     df = filtered_df if filtered_df is not None else block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
 
@@ -826,7 +824,7 @@ def build_tls_scorecard_from_block(
         "critical": critical_cnt,
         "status_cls": status_cls,
         "status_lbl": status_lbl,
-        "tls_label": "TLS Status" if block["has_tls"] else "Status Blok",
+        "tls_label": "TLS STATUS",
         "show_partai": include_partai,
         "headers": {
             "partai": col_partai or "Partai",
@@ -924,12 +922,10 @@ def render_page_overview_wip():
                     out = out[out["jenis"].str.strip().str.lower() == norm_exact(jns)]
                 return out
 
-            # Hitung opsi dinamis untuk masing-masing dropdown berdasarkan 2 filter lainnya
             opts_artikel = unique_exact_opts(filter_pool(pool_df, "Semua", cur_grd, cur_jns)["artikel"])
             opts_grade = unique_exact_opts(filter_pool(pool_df, cur_art, "Semua", cur_jns)["grade"])
             opts_jenis = unique_exact_opts(filter_pool(pool_df, cur_art, cur_grd, "Semua")["jenis"])
 
-            # Jika pilihan lama sudah tidak ada di daftar terbaru, reset otomatis ke "Semua"
             if cur_art not in opts_artikel:
                 st.session_state["ov_filter_artikel"] = "Semua"
                 cur_art = "Semua"
@@ -957,7 +953,7 @@ def render_page_overview_wip():
 
             is_ov_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
 
-            # 3 Scorecard awal dengan koordinat sel presisi (exact match saat difilter)
+            # 3 Scorecard awal dengan label "TLS STATUS"
             cards = [
                 load_tls_scorecard_summary(
                     raw_sheet, "N", "M", "O", "K", "N", "M", "Q",
@@ -976,7 +972,6 @@ def render_page_overview_wip():
                 ),
             ]
 
-            # Scorecard terpisah untuk masing-masing blok dari Stock Depickle s/d Gudang (termasuk F-1 & F-2)
             skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
             excluded_keywords = ("wip tc", "siap turun po retanning")
             ov_filter_pairs = [
@@ -985,21 +980,30 @@ def render_page_overview_wip():
                 (sel_jenis, {"jenis"}),
             ]
 
+            f_seq = 1
             for blk in blocks:
                 lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
                 if any(k in lbl_low for k in skip_keywords):
                     continue
                 is_excluded = any(k in lbl_low for k in excluded_keywords)
                 fdf_blk = apply_exact_filters(blk["df"], ov_filter_pairs)
-                cards.append(
-                    build_tls_scorecard_from_block(
-                        blk,
-                        include_partai=not is_excluded,
-                        sum_sqft_rows=not is_excluded,
-                        is_filtered=is_ov_filtered,
-                        filtered_df=fdf_blk,
-                    )
+                card = build_tls_scorecard_from_block(
+                    blk,
+                    include_partai=not is_excluded,
+                    sum_sqft_rows=not is_excluded,
+                    is_filtered=is_ov_filtered,
+                    filtered_df=fdf_blk,
                 )
+
+                # Penomoran ulang otomatis untuk F-1..F-7 dan G-1 untuk Gudang
+                stage_name = blk["name"].strip()
+                if "gudang" in lbl_low:
+                    card["title"] = f"G-1 — {stage_name}" if stage_name else "G-1 — GUDANG"
+                elif blk["code"].strip().upper().startswith("F-"):
+                    card["title"] = f"F-{f_seq} — {stage_name}" if stage_name else f"F-{f_seq}"
+                    f_seq += 1
+
+                cards.append(card)
 
             # Render 4 kolom per baris + garis shadow pemisah antar baris
             for i in range(0, len(cards), 4):
@@ -1180,7 +1184,7 @@ def render_page_1_page_view():
         {"title": "TC", "lot": sum(b["partai_cnt"] for b in sc6), "sqft": sum(b["sqft_sum"] for b in sc6), "sub": "WIP TC + Siap Turun PO Retanning"},
         {"title": "Retanning", "lot": sum(b["partai_cnt"] for b in sc7), "sqft": sum(b["sqft_sum"] for b in sc7), "sub": "Stock Retanning s/d Hanging"},
         {"title": "Dry Mechanic", "lot": sum(b["partai_cnt"] for b in sc8), "sqft": sum(b["sqft_sum"] for b in sc8), "sub": "Milling s/d Toggle"},
-        {"title": "Finishing", "lot": sum(b["partai_cnt"] for b in sc9), "sqft": sum(b["sqft_sum"] for b in sc9), "sub": "F-1, F-2 / General Check + Measuring"},
+        {"title": "Finishing", "lot": sum(b["partai_cnt"] for b in sc9), "sqft": sum(b["sqft_sum"] for b in sc9), "sub": "F-1..F-7 / General Check + Measuring"},
         {"title": "Gudang", "lot": sum(b["partai_cnt"] for b in sc10), "sqft": sum(b["sqft_sum"] for b in sc10), "sub": "Gudang"},
     ]
 
