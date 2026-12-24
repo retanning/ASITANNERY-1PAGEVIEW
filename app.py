@@ -29,6 +29,10 @@ GVIZ_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=o
 SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
+# URL Sheet 3: INPUT PICKLE DAN TC
+SHEET_INPUT_PTC = "INPUT PICKLE DAN TC"
+GVIZ_INPUT_PTC_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_INPUT_PTC)}"
+
 
 # --- HELPER GAMBAR LOKAL (BASE64 + CACHE) ---
 def find_local_image(filename: str) -> Path | None:
@@ -246,6 +250,130 @@ st.markdown(
         display: block;
         object-fit: cover;
         object-position: 50% 22%;
+    }}
+
+    /* --- SCORECARD CONTAINER (TAB RINGKASAN 1 PAGE) --- */
+    .sc-tls-card {{
+        border-radius: 10px;
+        padding: 12px 14px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+        border: 2px solid transparent;
+        margin-top: 6px;
+        margin-bottom: 10px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+    /* 1. Critical -> Merah */
+    .sc-tls-card.lvl-critical {{
+        background: linear-gradient(135deg, #B71C1C 0%, #D32F2F 100%);
+        border-color: #7F0000;
+        color: #FFFFFF;
+    }}
+    /* 2. Major -> Orange */
+    .sc-tls-card.lvl-major {{
+        background: linear-gradient(135deg, #D35400 0%, #E67E22 100%);
+        border-color: #A04000;
+        color: #FFFFFF;
+    }}
+    /* 3. Minor -> Kuning */
+    .sc-tls-card.lvl-minor {{
+        background: linear-gradient(135deg, #F1C40F 0%, #F4D03F 100%);
+        border-color: #B7950B;
+        color: #3E2723;
+    }}
+    /* 4. Safe -> Hijau */
+    .sc-tls-card.lvl-safe {{
+        background: linear-gradient(135deg, #1E7E34 0%, #28A745 100%);
+        border-color: #155724;
+        color: #FFFFFF;
+    }}
+
+    .sc-tls-header {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.35);
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+    }}
+    .sc-tls-card.lvl-minor .sc-tls-header {{
+        border-bottom-color: rgba(62, 39, 35, 0.25);
+    }}
+    .sc-tls-title {{
+        font-size: 13.5px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }}
+    .sc-tls-badge {{
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 12px;
+        background-color: rgba(255, 255, 255, 0.24);
+        text-transform: uppercase;
+    }}
+    .sc-tls-card.lvl-minor .sc-tls-badge {{
+        background-color: rgba(62, 39, 35, 0.14);
+    }}
+
+    .sc-tls-metrics {{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        text-align: center;
+        margin-bottom: 10px;
+    }}
+    .sc-tls-metric-box {{
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 7px;
+        padding: 7px 6px;
+    }}
+    .sc-tls-card.lvl-minor .sc-tls-metric-box {{
+        background-color: rgba(255, 255, 255, 0.45);
+    }}
+    .sc-tls-metric-lbl {{
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        opacity: 0.92;
+    }}
+    .sc-tls-metric-val {{
+        font-size: 18px;
+        font-weight: 900;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+    }}
+
+    .sc-tls-divider {{
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        opacity: 0.9;
+        margin-bottom: 5px;
+        text-align: center;
+    }}
+    .sc-tls-counts {{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        text-align: center;
+    }}
+    .sc-tls-pill {{
+        background-color: rgba(0, 0, 0, 0.18);
+        border-radius: 6px;
+        padding: 5px 4px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.25;
+    }}
+    .sc-tls-card.lvl-minor .sc-tls-pill {{
+        background-color: rgba(62, 39, 35, 0.10);
+    }}
+    .sc-tls-pill b {{
+        display: block;
+        font-size: 15px;
+        font-weight: 900;
     }}
 
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
@@ -919,6 +1047,89 @@ def format_int(val: float) -> str:
 # ==============================================================================
 # HALAMAN 0: OVERVIEW WIP
 # ==============================================================================
+@st.cache_data(ttl=60, show_spinner=False)
+def load_container_summary() -> dict:
+    raw = pd.read_csv(GVIZ_INPUT_PTC_URL, header=None, dtype=str).fillna("")
+    n_rows, n_cols = raw.shape
+
+    def safe_cell(r: int, c: int) -> str:
+        if r < n_rows and c < n_cols:
+            return str(raw.iat[r, c]).strip()
+        return ""
+
+    # D2 (baris 2, kolom D -> index 1, 3)
+    title_d2 = safe_cell(1, 3) or "Container"
+    # C4 (baris 4, kolom C -> index 3, 2)
+    total_lot = int(round(parse_num(safe_cell(3, 2))))
+    # E4 (baris 4, kolom E -> index 3, 4)
+    total_sqft = float(parse_num(safe_cell(3, 4)))
+
+    # A5 - A35 (index baris 4 s/d 34, kolom A -> index 0)
+    minor_cnt = 0
+    major_cnt = 0
+    critical_cnt = 0
+    for r in range(4, min(35, n_rows)):
+        val_up = safe_cell(r, 0).upper()
+        if "CRITICAL" in val_up:
+            critical_cnt += 1
+        elif "MAJOR" in val_up:
+            major_cnt += 1
+        elif "MINOR" in val_up:
+            minor_cnt += 1
+
+    # Logika prioritas warna: Critical > Major > Minor > Safe
+    if critical_cnt > 0:
+        status_cls = "lvl-critical"
+        status_lbl = "Critical Problem"
+    elif major_cnt > 0:
+        status_cls = "lvl-major"
+        status_lbl = "Major Problem"
+    elif minor_cnt > 0:
+        status_cls = "lvl-minor"
+        status_lbl = "Minor Problem"
+    else:
+        status_cls = "lvl-safe"
+        status_lbl = "Safe"
+
+    return {
+        "title": title_d2,
+        "total_lot": total_lot,
+        "total_sqft": total_sqft,
+        "minor": minor_cnt,
+        "major": major_cnt,
+        "critical": critical_cnt,
+        "status_cls": status_cls,
+        "status_lbl": status_lbl,
+    }
+
+
+def render_container_scorecard_html(info: dict) -> str:
+    return f"""
+    <div class="sc-tls-card {info['status_cls']}">
+        <div class="sc-tls-header">
+            <span class="sc-tls-title">{info['title']}</span>
+            <span class="sc-tls-badge">{info['status_lbl']}</span>
+        </div>
+        <div class="sc-tls-metrics">
+            <div class="sc-tls-metric-box">
+                <div class="sc-tls-metric-lbl">Total Lot</div>
+                <div class="sc-tls-metric-val">{format_int(info['total_lot'])}</div>
+            </div>
+            <div class="sc-tls-metric-box">
+                <div class="sc-tls-metric-lbl">Total Sqft</div>
+                <div class="sc-tls-metric-val">{format_sqft(info['total_sqft'])}</div>
+            </div>
+        </div>
+        <div class="sc-tls-divider">TLS (A5 – A35)</div>
+        <div class="sc-tls-counts">
+            <div class="sc-tls-pill">Minor<b>{info['minor']}</b></div>
+            <div class="sc-tls-pill">Major<b>{info['major']}</b></div>
+            <div class="sc-tls-pill">Critical<b>{info['critical']}</b></div>
+        </div>
+    </div>
+    """
+
+
 def render_page_overview_wip():
     if BANNER_IMG_URL:
         st.markdown(
@@ -933,7 +1144,13 @@ def render_page_overview_wip():
     tab_ringkasan, tab_historis_tls = st.tabs(["Ringkasan 1 Page", "Historis TLS"])
 
     with tab_ringkasan:
-        st.info("Isi tab **Ringkasan 1 Page** nanti di sini.")
+        try:
+            container_info = load_container_summary()
+            col_c1, col_c2, col_c3, col_c4 = st.columns(4)
+            with col_c1:
+                st.markdown(render_container_scorecard_html(container_info), unsafe_allow_html=True)
+        except Exception as e:
+            st.error(f"Gagal membaca sheet `{SHEET_INPUT_PTC}`: {e}")
 
     with tab_historis_tls:
         st.info("Isi tab **Historis TLS** nanti di sini.")
