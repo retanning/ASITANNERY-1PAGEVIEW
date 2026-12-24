@@ -707,75 +707,64 @@ st.markdown(
         margin: 0.45rem 0 0.75rem 0;
     }}
 
-    /* --- STYLING TABS OVERVIEW WIP (FIX PUTIH BOLD + JARAK LEGA + PEMISAH) --- */
+    /* --- STYLING TABS OVERVIEW WIP (GAYA CONTOH GAMBAR: BAR GELAP + TAB AKTIF PUTIH) --- */
     .stApp div[data-testid="stTabs"] div[data-baseweb="tab-list"],
     .stApp .stTabs div[role="tablist"] {{
-        background: linear-gradient(90deg, #2B0E0E 0%, #4A1414 100%) !important;
-        padding: 8px 12px !important;
-        border-radius: 10px !important;
-        border: 1px solid #6E2121 !important;
-        border-bottom: 3px solid #C94E4E !important;
+        background: linear-gradient(180deg, #424242 0%, #2C2C2C 100%) !important;
+        padding: 6px 10px 0px 10px !important;
+        border-radius: 6px !important;
+        border: none !important;
         display: flex !important;
-        align-items: center !important;
-        gap: 14px !important;
-        box-shadow: 0 4px 12px rgba(43, 14, 14, 0.25) !important;
+        align-items: flex-end !important;
+        gap: 6px !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
     }}
 
     .stApp div[data-testid="stTabs"] [role="tab"],
     .stApp .stTabs button[data-baseweb="tab"] {{
         background-color: transparent !important;
         color: #FFFFFF !important;
-        padding: 10px 26px !important;
+        padding: 10px 28px !important;
         margin: 0 !important;
         border: none !important;
-        border-radius: 7px !important;
+        border-radius: 7px 7px 0 0 !important;
         height: auto !important;
         min-height: 40px !important;
-        position: relative !important;
         transition: background-color 0.2s ease, color 0.2s ease !important;
     }}
 
-    /* Paksa teks di dalam tab (termasuk <p> bawaan Streamlit) jadi PUTIH & BOLD */
+    /* Teks tab tidak aktif -> PUTIH */
     .stApp div[data-testid="stTabs"] [role="tab"] p,
     .stApp div[data-testid="stTabs"] [role="tab"] span,
     .stApp div[data-testid="stTabs"] [role="tab"] div[data-testid="stMarkdownContainer"] p,
     .stApp .stTabs button[data-baseweb="tab"] p {{
         color: #FFFFFF !important;
-        font-weight: 800 !important;
+        font-weight: 700 !important;
         font-size: 13.5px !important;
         letter-spacing: 0.2px !important;
         margin: 0 !important;
         opacity: 1 !important;
     }}
 
-    /* Garis pemisah vertikal rapi di kanan Tab 1 */
-    .stApp div[data-testid="stTabs"] [role="tab"]:first-of-type::after {{
-        content: "" !important;
-        position: absolute !important;
-        right: -7px !important;
-        top: 20% !important;
-        height: 60% !important;
-        width: 1.5px !important;
-        background-color: rgba(255, 255, 255, 0.45) !important;
-    }}
-
-    /* Tab AKTIF: latar putih tipis + garis bawah krem (tanpa garis merah bawaan) */
-    .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
-    .stApp .stTabs button[data-baseweb="tab"][aria-selected="true"] {{
-        background-color: rgba(255, 255, 255, 0.16) !important;
-        box-shadow: inset 0 -3px 0 #F8FCAC !important;
-    }}
-
-    /* HOVER: kotak tab jadi PUTIH bersih, teks berubah GELAP agar terbaca */
+    /* Hover pada tab tidak aktif -> highlight tipis agar responsif */
     .stApp div[data-testid="stTabs"] [role="tab"]:hover,
     .stApp .stTabs button[data-baseweb="tab"]:hover {{
-        background-color: #FFFFFF !important;
+        background-color: rgba(255, 255, 255, 0.12) !important;
     }}
-    .stApp div[data-testid="stTabs"] [role="tab"]:hover p,
-    .stApp div[data-testid="stTabs"] [role="tab"]:hover span,
-    .stApp div[data-testid="stTabs"] [role="tab"]:hover div[data-testid="stMarkdownContainer"] p,
-    .stApp .stTabs button[data-baseweb="tab"]:hover p {{
-        color: #2B0E0E !important;
+
+    /* Tab AKTIF -> kotak PUTIH solid dengan sudut atas membulat & teks MERAH GELAP */
+    .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
+    .stApp .stTabs button[data-baseweb="tab"][aria-selected="true"] {{
+        background-color: #FFFFFF !important;
+        border-radius: 7px 7px 0 0 !important;
+        box-shadow: none !important;
+    }}
+    .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p,
+    .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] span,
+    .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] div[data-testid="stMarkdownContainer"] p,
+    .stApp .stTabs button[data-baseweb="tab"][aria-selected="true"] p {{
+        color: #8B1A1A !important;
+        font-weight: 800 !important;
     }}
 
     /* Hilangkan garis merah & abu-abu bawaan Streamlit */
