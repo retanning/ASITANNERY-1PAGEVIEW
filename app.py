@@ -707,8 +707,9 @@ st.markdown(
         margin: 0.45rem 0 0.75rem 0;
     }}
 
-    /* --- STYLING TABS OVERVIEW WIP (DARK MODERN + GLOW HOVER) --- */
-    div[data-baseweb="tab-list"] {{
+    /* --- STYLING TABS OVERVIEW WIP (DARK -> WHITE ON HOVER) --- */
+    [data-testid="stTabs"] [data-baseweb="tab-list"],
+    [data-testid="stTabs"] div[role="tablist"] {{
         background: linear-gradient(90deg, #2B0E0E 0%, #4A1414 100%) !important;
         padding: 6px 10px !important;
         border-radius: 10px !important;
@@ -717,40 +718,47 @@ st.markdown(
         gap: 8px !important;
         box-shadow: 0 4px 12px rgba(43, 14, 14, 0.25) !important;
     }}
-    button[data-baseweb="tab"] {{
-        background-color: rgba(255, 255, 255, 0.04) !important;
+    [data-testid="stTabs"] button[role="tab"],
+    [data-testid="stTabs"] [data-baseweb="tab"] {{
+        background-color: #3A1212 !important;
+        color: #F3EAEA !important;
         font-weight: 700 !important;
         font-size: 13px !important;
-        color: rgba(255, 255, 255, 0.78) !important;
         padding: 9px 20px !important;
         margin: 0 !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid #6E2121 !important;
         border-radius: 7px !important;
-        transition: all 0.22s ease !important;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
     }}
-    button[data-baseweb="tab"]:hover {{
-        background-color: #FFFDF5 !important;
-        color: #4A1414 !important;
-        border-color: #F8FCAC !important;
+    [data-testid="stTabs"] button[role="tab"] p,
+    [data-testid="stTabs"] [data-baseweb="tab"] p {{
+        color: inherit !important;
+        margin: 0 !important;
+    }}
+    [data-testid="stTabs"] button[role="tab"]:hover,
+    [data-testid="stTabs"] [data-baseweb="tab"]:hover {{
+        background-color: #FFFFFF !important;
+        color: #2B0E0E !important;
+        border-color: #FFFFFF !important;
         transform: translateY(-1px);
-        box-shadow: 0 4px 14px rgba(248, 252, 172, 0.35) !important;
+        box-shadow: 0 4px 14px rgba(255, 255, 255, 0.35) !important;
     }}
-    button[data-baseweb="tab"][aria-selected="true"] {{
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {{
         background-color: #F8FCAC !important;
         color: #4A1414 !important;
         border-color: #F8FCAC !important;
         font-weight: 800 !important;
         box-shadow: 0 3px 10px rgba(248, 252, 172, 0.28) !important;
     }}
-    button[data-baseweb="tab"][aria-selected="true"]:hover {{
+    [data-testid="stTabs"] button[role="tab"][aria-selected="true"]:hover,
+    [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]:hover {{
         background-color: #FFFFFF !important;
         color: #2B0E0E !important;
-        box-shadow: 0 5px 16px rgba(255, 255, 255, 0.45) !important;
+        border-color: #FFFFFF !important;
     }}
-    div[data-baseweb="tab-highlight"] {{
-        display: none !important;
-    }}
-    div[data-baseweb="tab-border"] {{
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+    [data-testid="stTabs"] [data-baseweb="tab-border"] {{
         display: none !important;
     }}
     </style>
