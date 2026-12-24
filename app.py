@@ -242,10 +242,10 @@ st.markdown(
     }}
     .overview-banner-box img {{
         width: 100%;
-        height: 180px;         /* Ubah angka ini (misal: 140px, 160px, 200px) */
+        height: 180px;
         display: block;
-        object-fit: cover;     /* Potong proporsional agar gambar tidak gepeng */
-        object-position: 50% 30%;
+        object-fit: cover;
+        object-position: 50% 22%;
     }}
 
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
@@ -707,33 +707,48 @@ st.markdown(
         margin: 0.45rem 0 0.75rem 0;
     }}
 
-    /* --- STYLING TABS OVERVIEW WIP (BARIS GELAP SEBAGAI PEMBATAS) --- */
+    /* --- STYLING TABS OVERVIEW WIP (DARK MODERN + GLOW HOVER) --- */
     div[data-baseweb="tab-list"] {{
-        background-color: #4A1414 !important;
-        padding: 0 12px !important;
-        border-radius: 8px 8px 0 0 !important;
+        background: linear-gradient(90deg, #2B0E0E 0%, #4A1414 100%) !important;
+        padding: 6px 10px !important;
+        border-radius: 10px !important;
+        border: 1px solid #6E2121 !important;
         border-bottom: 3px solid #C94E4E !important;
-        gap: 6px !important;
+        gap: 8px !important;
+        box-shadow: 0 4px 12px rgba(43, 14, 14, 0.25) !important;
     }}
     button[data-baseweb="tab"] {{
-        background-color: transparent !important;
+        background-color: rgba(255, 255, 255, 0.04) !important;
         font-weight: 700 !important;
         font-size: 13px !important;
-        color: rgba(255, 255, 255, 0.80) !important;
-        padding: 10px 18px !important;
+        color: rgba(255, 255, 255, 0.78) !important;
+        padding: 9px 20px !important;
         margin: 0 !important;
-        border: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 7px !important;
+        transition: all 0.22s ease !important;
     }}
     button[data-baseweb="tab"]:hover {{
-        color: #F8FCAC !important;
+        background-color: #FFFDF5 !important;
+        color: #4A1414 !important;
+        border-color: #F8FCAC !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(248, 252, 172, 0.35) !important;
     }}
     button[data-baseweb="tab"][aria-selected="true"] {{
-        color: #F8FCAC !important;
+        background-color: #F8FCAC !important;
+        color: #4A1414 !important;
+        border-color: #F8FCAC !important;
         font-weight: 800 !important;
+        box-shadow: 0 3px 10px rgba(248, 252, 172, 0.28) !important;
+    }}
+    button[data-baseweb="tab"][aria-selected="true"]:hover {{
+        background-color: #FFFFFF !important;
+        color: #2B0E0E !important;
+        box-shadow: 0 5px 16px rgba(255, 255, 255, 0.45) !important;
     }}
     div[data-baseweb="tab-highlight"] {{
-        background-color: #F8FCAC !important;
-        height: 3px !important;
+        display: none !important;
     }}
     div[data-baseweb="tab-border"] {{
         display: none !important;
@@ -762,7 +777,7 @@ st.markdown(
         min-height: 28px !important;
         min-width: 28px !important;
         padding: 0 !important;
-        margin-top: 14px !important;
+        margin-top: 4px !important;
         color: transparent !important;
         transition: transform 0.35s ease, opacity 0.2s ease, background-color 0.2s ease !important;
     }}
