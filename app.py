@@ -414,6 +414,71 @@ st.markdown(
         font-weight: 900;
     }}
 
+    /* Tombol kanan bawah tepat di bawah Scorecard Container */
+    .sc-card-action-wrap div.stButton > button {{
+        background-color: #FFFFFF !important;
+        color: #4A1414 !important;
+        border: 1.5px solid #C94E4E !important;
+        border-radius: 6px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        padding: 4px 10px !important;
+        min-height: 28px !important;
+        margin-top: -6px !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+    }}
+    .sc-card-action-wrap div.stButton > button:hover {{
+        background-color: #FFF2F2 !important;
+        border-color: #7A1C1C !important;
+    }}
+    table.tls-popup-table {{
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        margin-top: 6px;
+    }}
+    table.tls-popup-table th {{
+        background-color: #4A1414;
+        color: #F8FCAC;
+        padding: 6px 8px;
+        border: 1px solid #4A1414;
+        text-align: center;
+        font-weight: 800;
+    }}
+    table.tls-popup-table td {{
+        padding: 5px 8px;
+        border: 1px solid #DCE2E6;
+        text-align: center;
+        color: #2B1111;
+    }}
+    .badge-tls-critical {{
+        background-color: #C93B3B;
+        color: #FFFFFF;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        white-space: nowrap;
+    }}
+    .badge-tls-major {{
+        background-color: #D97724;
+        color: #FFFFFF;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        white-space: nowrap;
+    }}
+    .badge-tls-minor {{
+        background-color: #F4D03F;
+        color: #3E2723;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        white-space: nowrap;
+    }}
+
     /* --- FLOATING POP-UP CHATBOT MASKOT (POJOK KANAN BAWAH) --- */
     @keyframes mascot-float {{
         0% {{ transform: translateY(0px); }}
@@ -1098,6 +1163,12 @@ def load_container_summary() -> dict:
     # N1 (baris 1, kolom N -> index 0, 13)
     title_n1 = safe_cell(0, 13) or "Container"
 
+    # Header dari baris 2 (index 1)
+    hdr_artikel = safe_cell(1, 13) or "Artikel"   # N2
+    hdr_origin = safe_cell(1, 12) or "Origin"     # M2
+    hdr_jenis = safe_cell(1, 16) or "Jenis"       # Q2
+    hdr_sqft = safe_cell(1, 14) or "Sqft"         # O2
+
     # M3 (baris 3, kolom M -> index 2, 12)
     total_lot = int(round(parse_num(safe_cell(2, 12))))
 
@@ -1108,14 +1179,42 @@ def load_container_summary() -> dict:
     minor_cnt = 0
     major_cnt = 0
     critical_cnt = 0
+    problem_list = []
+
     for r in range(3, min(33, n_rows)):
-        val_up = safe_cell(r, 10).upper()
+        tls_raw = safe_cell(r, 10)
+        val_up = tls_raw.upper()
+
+        level = None
         if "CRITICAL" in val_up:
             critical_cnt += 1
+            level = "Critical Problem"
+            badge_cls = "badge-tls-critical"
+            priority = 1
         elif "MAJOR" in val_up:
             major_cnt += 1
+            level = "Major Problem"
+            badge_cls = "badge-tls-major"
+            priority = 2
         elif "MINOR" in val_up:
             minor_cnt += 1
+            level = "Minor Problem"
+            badge_cls = "badge-tls-minor"
+            priority = 3
+
+        if level:
+            problem_list.append({
+                "priority": priority,
+                "status": level,
+                "badge_cls": badge_cls,
+                "artikel": safe_cell(r, 13) or "-",  # N
+                "origin": safe_cell(r, 12) or "-",   # M
+                "jenis": safe_cell(r, 16) or "-",    # Q
+                "sqft": parse_num(safe_cell(r, 14)), # O
+            })
+
+    # Urutkan: Critical paling atas, lalu Major, lalu Minor
+    problem_list.sort(key=lambda x: x["priority"])
 
     # Logika prioritas warna: Critical > Major > Minor > Safe
     if critical_cnt > 0:
@@ -1140,6 +1239,13 @@ def load_container_summary() -> dict:
         "critical": critical_cnt,
         "status_cls": status_cls,
         "status_lbl": status_lbl,
+        "headers": {
+            "artikel": hdr_artikel,
+            "origin": hdr_origin,
+            "jenis": hdr_jenis,
+            "sqft": hdr_sqft,
+        },
+        "problem_list": problem_list,
     }
 
 
@@ -1170,6 +1276,51 @@ def render_container_scorecard_html(info: dict) -> str:
     """
 
 
+@st.dialog("List PO Problem • Container", width="large")
+def open_container_problem_dialog(info: dict):
+    items = info.get("problem_list", [])
+    hdr = info.get("headers", {})
+
+    st.caption(
+        f"Total terdeteksi: **{info['critical']} Critical** · "
+        f"**{info['major']} Major** · **{info['minor']} Minor** (Range K4 – K33)"
+    )
+
+    if not items:
+        st.success("Tidak ada Minor, Major, maupun Critical Problem di Container.")
+        return
+
+    rows_html = ""
+    for item in items:
+        rows_html += (
+            f"<tr>"
+            f"<td><span class='{item['badge_cls']}'>{item['status']}</span></td>"
+            f"<td style='text-align:left;'>{item['artikel']}</td>"
+            f"<td>{item['origin']}</td>"
+            f"<td>{item['jenis']}</td>"
+            f"<td style='text-align:right;font-variant-numeric:tabular-nums;'>{format_sqft(item['sqft'])}</td>"
+            f"</tr>"
+        )
+
+    table_html = f"""
+    <table class="tls-popup-table">
+        <thead>
+            <tr>
+                <th>Status TLS</th>
+                <th>{hdr.get('artikel', 'Artikel')}</th>
+                <th>{hdr.get('origin', 'Origin')}</th>
+                <th>{hdr.get('jenis', 'Jenis')}</th>
+                <th>{hdr.get('sqft', 'Sqft')}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {rows_html}
+        </tbody>
+    </table>
+    """
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
 def render_page_overview_wip():
     if BANNER_IMG_URL:
         st.markdown(
@@ -1189,6 +1340,12 @@ def render_page_overview_wip():
             col_c1, col_c2, col_c3, col_c4 = st.columns(4)
             with col_c1:
                 st.markdown(render_container_scorecard_html(container_info), unsafe_allow_html=True)
+                sp_l, sp_r = st.columns([1.2, 1.3])
+                with sp_r:
+                    st.markdown('<div class="sc-card-action-wrap">', unsafe_allow_html=True)
+                    if st.button("List PO Problem", key="btn_list_po_container", use_container_width=True):
+                        open_container_problem_dialog(container_info)
+                    st.markdown('</div>', unsafe_allow_html=True)
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
