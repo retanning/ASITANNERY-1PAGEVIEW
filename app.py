@@ -251,7 +251,7 @@ st.markdown(
     /* --- SCORECARD CONTAINER (GRADASI LEMBUT DENGAN PUTIH) --- */
     .sc-tls-card {{
         border-radius: 10px;
-        padding: 12px 14px;
+        padding: 12px 14px 10px 14px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         border: 1.5px solid #DCE2E6;
         border-top-width: 4px;
@@ -414,68 +414,104 @@ st.markdown(
         font-weight: 900;
     }}
 
-    /* Tombol kanan bawah tepat di bawah Scorecard Container */
-    .sc-card-action-wrap div.stButton > button {{
-        background-color: #FFFFFF !important;
-        color: #4A1414 !important;
-        border: 1.5px solid #C94E4E !important;
-        border-radius: 6px !important;
-        font-size: 11px !important;
-        font-weight: 800 !important;
-        padding: 4px 10px !important;
-        min-height: 28px !important;
-        margin-top: -6px !important;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+    /* --- DROPDOWN "LIST PO PROBLEM" DI DALAM SCORECARD --- */
+    details.sc-tls-details {{
+        margin-top: 8px;
+        border-top: 1px dashed rgba(0, 0, 0, 0.16);
+        padding-top: 6px;
     }}
-    .sc-card-action-wrap div.stButton > button:hover {{
-        background-color: #FFF2F2 !important;
-        border-color: #7A1C1C !important;
+    details.sc-tls-details summary {{
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        opacity: 0.9;
+        user-select: none;
+        padding: 2px 2px;
     }}
-    table.tls-popup-table {{
+    details.sc-tls-details summary::-webkit-details-marker {{
+        display: none;
+    }}
+    details.sc-tls-details summary:hover {{
+        opacity: 1;
+        text-decoration: underline;
+    }}
+    details.sc-tls-details .sc-tls-arrow {{
+        display: inline-block;
+        font-size: 10px;
+        line-height: 1;
+        transition: transform 0.2s ease;
+    }}
+    details.sc-tls-details[open] .sc-tls-arrow {{
+        transform: rotate(180deg);
+    }}
+    .sc-tls-inline-wrap {{
+        margin-top: 6px;
+        max-height: 220px;
+        overflow-y: auto;
+        overflow-x: auto;
+        background-color: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 6px;
+        padding: 4px;
+    }}
+    table.tls-inline-table {{
         width: 100%;
         border-collapse: collapse;
-        font-size: 12px;
-        margin-top: 6px;
+        font-size: 9.8px;
+        line-height: 1.25;
     }}
-    table.tls-popup-table th {{
+    table.tls-inline-table th {{
         background-color: #4A1414;
         color: #F8FCAC;
-        padding: 6px 8px;
+        padding: 4px 4px;
         border: 1px solid #4A1414;
         text-align: center;
         font-weight: 800;
+        white-space: nowrap;
     }}
-    table.tls-popup-table td {{
-        padding: 5px 8px;
+    table.tls-inline-table td {{
+        padding: 4px 4px;
         border: 1px solid #DCE2E6;
         text-align: center;
         color: #2B1111;
+    }}
+    .sc-tls-safe-note {{
+        font-size: 10px;
+        font-weight: 700;
+        text-align: center;
+        color: #1B4D2E;
+        padding: 6px 4px;
     }}
     .badge-tls-critical {{
         background-color: #C93B3B;
         color: #FFFFFF;
         font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 10px;
-        font-size: 10.5px;
+        padding: 1.5px 5px;
+        border-radius: 8px;
+        font-size: 8.8px;
         white-space: nowrap;
     }}
     .badge-tls-major {{
         background-color: #D97724;
         color: #FFFFFF;
         font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 10px;
-        font-size: 10.5px;
+        padding: 1.5px 5px;
+        border-radius: 8px;
+        font-size: 8.8px;
         white-space: nowrap;
     }}
     .badge-tls-minor {{
         background-color: #F4D03F;
         color: #3E2723;
         font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 10px;
-        font-size: 10.5px;
+        padding: 1.5px 5px;
+        border-radius: 8px;
+        font-size: 8.8px;
         white-space: nowrap;
     }}
 
@@ -1188,17 +1224,17 @@ def load_container_summary() -> dict:
         level = None
         if "CRITICAL" in val_up:
             critical_cnt += 1
-            level = "Critical Problem"
+            level = "Critical"
             badge_cls = "badge-tls-critical"
             priority = 1
         elif "MAJOR" in val_up:
             major_cnt += 1
-            level = "Major Problem"
+            level = "Major"
             badge_cls = "badge-tls-major"
             priority = 2
         elif "MINOR" in val_up:
             minor_cnt += 1
-            level = "Minor Problem"
+            level = "Minor"
             badge_cls = "badge-tls-minor"
             priority = 3
 
@@ -1250,6 +1286,38 @@ def load_container_summary() -> dict:
 
 
 def render_container_scorecard_html(info: dict) -> str:
+    items = info.get("problem_list", [])
+    hdr = info.get("headers", {})
+
+    if not items:
+        inline_list_html = (
+            '<div class="sc-tls-safe-note">Tidak ada Minor, Major, maupun Critical Problem.</div>'
+        )
+    else:
+        rows_html = ""
+        for item in items:
+            rows_html += (
+                f"<tr>"
+                f"<td><span class='{item['badge_cls']}'>{item['status']}</span></td>"
+                f"<td style='text-align:left;'>{item['artikel']}</td>"
+                f"<td>{item['origin']}</td>"
+                f"<td>{item['jenis']}</td>"
+                f"<td style='text-align:right;font-variant-numeric:tabular-nums;'>{format_sqft(item['sqft'])}</td>"
+                f"</tr>"
+            )
+        inline_list_html = (
+            f'<table class="tls-inline-table">'
+            f"<thead><tr>"
+            f"<th>TLS</th>"
+            f"<th>{hdr.get('artikel', 'Artikel')}</th>"
+            f"<th>{hdr.get('origin', 'Origin')}</th>"
+            f"<th>{hdr.get('jenis', 'Jenis')}</th>"
+            f"<th>{hdr.get('sqft', 'Sqft')}</th>"
+            f"</tr></thead>"
+            f"<tbody>{rows_html}</tbody>"
+            f"</table>"
+        )
+
     return f"""
     <div class="sc-tls-card {info['status_cls']}">
         <div class="sc-tls-header">
@@ -1272,53 +1340,14 @@ def render_container_scorecard_html(info: dict) -> str:
             <div class="sc-tls-pill">Major<b>{info['major']}</b></div>
             <div class="sc-tls-pill">Critical<b>{info['critical']}</b></div>
         </div>
+        <details class="sc-tls-details">
+            <summary><span class="sc-tls-arrow">▾</span><span>List PO Problem</span></summary>
+            <div class="sc-tls-inline-wrap">
+                {inline_list_html}
+            </div>
+        </details>
     </div>
     """
-
-
-@st.dialog("List PO Problem • Container", width="large")
-def open_container_problem_dialog(info: dict):
-    items = info.get("problem_list", [])
-    hdr = info.get("headers", {})
-
-    st.caption(
-        f"Total terdeteksi: **{info['critical']} Critical** · "
-        f"**{info['major']} Major** · **{info['minor']} Minor** (Range K4 – K33)"
-    )
-
-    if not items:
-        st.success("Tidak ada Minor, Major, maupun Critical Problem di Container.")
-        return
-
-    rows_html = ""
-    for item in items:
-        rows_html += (
-            f"<tr>"
-            f"<td><span class='{item['badge_cls']}'>{item['status']}</span></td>"
-            f"<td style='text-align:left;'>{item['artikel']}</td>"
-            f"<td>{item['origin']}</td>"
-            f"<td>{item['jenis']}</td>"
-            f"<td style='text-align:right;font-variant-numeric:tabular-nums;'>{format_sqft(item['sqft'])}</td>"
-            f"</tr>"
-        )
-
-    table_html = f"""
-    <table class="tls-popup-table">
-        <thead>
-            <tr>
-                <th>Status TLS</th>
-                <th>{hdr.get('artikel', 'Artikel')}</th>
-                <th>{hdr.get('origin', 'Origin')}</th>
-                <th>{hdr.get('jenis', 'Jenis')}</th>
-                <th>{hdr.get('sqft', 'Sqft')}</th>
-            </tr>
-        </thead>
-        <tbody>
-            {rows_html}
-        </tbody>
-    </table>
-    """
-    st.markdown(table_html, unsafe_allow_html=True)
 
 
 def render_page_overview_wip():
@@ -1340,12 +1369,6 @@ def render_page_overview_wip():
             col_c1, col_c2, col_c3, col_c4 = st.columns(4)
             with col_c1:
                 st.markdown(render_container_scorecard_html(container_info), unsafe_allow_html=True)
-                sp_l, sp_r = st.columns([1.2, 1.3])
-                with sp_r:
-                    st.markdown('<div class="sc-card-action-wrap">', unsafe_allow_html=True)
-                    if st.button("List PO Problem", key="btn_list_po_container", use_container_width=True):
-                        open_container_problem_dialog(container_info)
-                    st.markdown('</div>', unsafe_allow_html=True)
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
