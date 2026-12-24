@@ -1415,7 +1415,7 @@ def render_page_overview_wip():
                 title_col="X",
                 lot_col="W",
                 sqft_col="Y",
-                tls_col="U",           # U4:U33 (ubah jika kolom TLS Stock Pickle berbeda)
+                tls_col="U",           # U4:U33
                 artikel_col="X",
                 origin_col="W",
                 jenis_col="Z",
@@ -1425,11 +1425,28 @@ def render_page_overview_wip():
                 default_title="Stock Pickle",
             )
 
+            # Scorecard 3: Pickle Siap Turun
+            pickle_siap_turun_info = load_tls_scorecard_summary(
+                title_col="AG",
+                lot_col="AF",
+                sqft_col="AH",
+                tls_col="AD",          # AD4:AD33
+                artikel_col="AG",
+                origin_col="AF",
+                jenis_col="AI",
+                sqft_sum_range=False,  # Langsung dari sel AH3
+                row_start=4,
+                row_end=33,
+                default_title="Pickle Siap Turun",
+            )
+
             col_c1, col_c2, col_c3, col_c4 = st.columns(4)
             with col_c1:
                 st.markdown(render_tls_scorecard_html(container_info), unsafe_allow_html=True)
             with col_c2:
                 st.markdown(render_tls_scorecard_html(stock_pickle_info), unsafe_allow_html=True)
+            with col_c3:
+                st.markdown(render_tls_scorecard_html(pickle_siap_turun_info), unsafe_allow_html=True)
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
