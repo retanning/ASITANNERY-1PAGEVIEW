@@ -22,6 +22,9 @@ GID_1PV = "1131837077"
 EXPORT_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID_1PV}"
 GVIZ_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_1PV)}"
 
+SHEET_PO_TAN = "PO TANNING"
+GVIZ_PO_TAN_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_TAN)}"
+
 SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
@@ -149,7 +152,6 @@ st.markdown(
         margin-top: 4px;
         letter-spacing: 0.25px;
     }}
-    /* Beri jarak yang pas antara MENU NAVIGASI dan item pertama */
     .sb-nav-label {{
         display: block;
         font-size: 10px;
@@ -361,9 +363,58 @@ st.markdown(
     table.tls-inline-table th {{ background: #4A1414; color: #F8FCAC; padding: 4px; border: 1px solid #4A1414; text-align: center; font-weight: 800; white-space: nowrap; }}
     table.tls-inline-table td {{ padding: 4px; border: 1px solid #DCE2E6; text-align: center; color: #2B1111; }}
     .sc-tls-safe-note {{ font-size: 10px; font-weight: 700; text-align: center; color: #1B4D2E; padding: 6px 4px; }}
-    .badge-tls-critical {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 1.5px 5px; border-radius: 8px; font-size: 8.8px; white-space: nowrap; }}
-    .badge-tls-major {{ background: #D97724; color: #FFF; font-weight: 800; padding: 1.5px 5px; border-radius: 8px; font-size: 8.8px; white-space: nowrap; }}
-    .badge-tls-minor {{ background: #F4D03F; color: #3E2723; font-weight: 800; padding: 1.5px 5px; border-radius: 8px; font-size: 8.8px; white-space: nowrap; }}
+    .badge-tls-critical {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
+    .badge-tls-major {{ background: #D97724; color: #FFF; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
+    .badge-tls-minor {{ background: #F4D03F; color: #3E2723; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
+
+    /* Tabel Historis TLS */
+    .hist-table-wrap {{
+        width: 100%;
+        max-height: 620px;
+        overflow: auto;
+        border: 1.5px solid #123458;
+        border-radius: 8px;
+        background: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12);
+    }}
+    table.hist-tls-table {{
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.3;
+    }}
+    table.hist-tls-table thead th {{
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #123458;
+        color: #EDF7BD;
+        font-weight: 800;
+        padding: 8px 10px;
+        border: 1px solid #1F4975;
+        text-align: center;
+        white-space: nowrap;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.3px;
+    }}
+    table.hist-tls-table tbody td {{
+        padding: 6px 10px;
+        border: 1px solid #DCE2E6;
+        color: #1F2933;
+        vertical-align: middle;
+    }}
+    table.hist-tls-table tbody tr:nth-child(even) {{ background: #F7FAFC; }}
+    table.hist-tls-table tbody tr:hover {{ background: #EDF7BD; }}
+    .hist-nowrap {{ white-space: nowrap; text-align: center; }}
+    .hist-left {{ text-align: left; }}
+    .hist-count-info {{
+        font-size: 12px;
+        font-weight: 700;
+        color: #123458;
+        margin: 4px 0 8px 2px;
+    }}
 
     /* Floating Mascot Chatbot */
     @keyframes mascot-float {{ 0% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} 100% {{ transform: translateY(0); }} }}
@@ -558,6 +609,154 @@ def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[list[str] | s
         targets = {norm_exact(v) for v in selected}
         out = out[out[col].fillna("").astype(str).str.strip().str.lower().isin(targets)]
     return out
+
+
+# ==============================================================================
+# PARSER HISTORIS TLS (GABUNGAN PO TANNING + PO RETANNING)
+# ==============================================================================
+def detect_tls_level(text: str) -> str | None:
+    up = str(text).strip().upper()
+    if not up or up.startswith("#"):
+        return None
+    if "CRITICAL" in up:
+        return "Critical"
+    if "MAJOR" in up:
+        return "Major"
+    if "MINOR" in up:
+        return "Minor"
+    return None
+
+
+def tls_badge_html(tls_level: str) -> str:
+    lv = str(tls_level).strip().lower()
+    if lv == "critical":
+        return '<span class="badge-tls-critical">Critical</span>'
+    if lv == "major":
+        return '<span class="badge-tls-major">Major</span>'
+    if lv == "minor":
+        return '<span class="badge-tls-minor">Minor</span>'
+    return str(tls_level)
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
+    rows = []
+    errors = []
+
+    def safe_cell(df: pd.DataFrame, r: int, c: int) -> str:
+        if r < df.shape[0] and c < df.shape[1]:
+            val = str(df.iat[r, c]).strip()
+            return "" if val.lower() == "nan" else val
+        return ""
+
+    # 1) PO TANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, K15=Posisi, M15=TLS, N15=Remark
+    try:
+        raw_tan = pd.read_csv(GVIZ_PO_TAN_URL, header=None, dtype=str).fillna("")
+        c_po, c_warna, c_ori, c_grd = map(col_to_idx_0, ("D", "E", "F", "H"))
+        c_pos, c_tls, c_rem = map(col_to_idx_0, ("K", "M", "N"))
+        for r in range(14, raw_tan.shape[0]):
+            tls_raw = safe_cell(raw_tan, r, c_tls)
+            tls_level = detect_tls_level(tls_raw)
+            if not tls_level:
+                continue
+            no_po = safe_cell(raw_tan, r, c_po)
+            if not no_po:
+                continue
+            rows.append({
+                "No PO": no_po,
+                "Warna": safe_cell(raw_tan, r, c_warna),
+                "Origin": safe_cell(raw_tan, r, c_ori),
+                "Grade": safe_cell(raw_tan, r, c_grd),
+                "Posisi": safe_cell(raw_tan, r, c_pos),
+                "TLS": tls_level,
+                "Remark": safe_cell(raw_tan, r, c_rem),
+            })
+    except Exception as e:
+        errors.append(f"Gagal membaca sheet `{SHEET_PO_TAN}`: {e}")
+
+    # 2) PO RETANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, L15=Posisi, ET15:FE=TLS & Remark
+    try:
+        raw_ret = pd.read_csv(GVIZ_PO_RET_URL, header=None, dtype=str).fillna("")
+        c_po, c_warna, c_ori, c_grd, c_pos = map(col_to_idx_0, ("D", "E", "F", "H", "L"))
+        c_et = col_to_idx_0("ET")
+        c_fe = col_to_idx_0("FE")
+        for r in range(14, raw_ret.shape[0]):
+            no_po = safe_cell(raw_ret, r, c_po)
+            if not no_po:
+                continue
+            max_c = min(c_fe, raw_ret.shape[1] - 1)
+            if c_et > max_c:
+                continue
+
+            c = c_et
+            while c <= max_c:
+                val = safe_cell(raw_ret, r, c)
+                tls_level = detect_tls_level(val)
+                if tls_level:
+                    remark_parts = []
+                    # Cek sel berikutnya di rentang ET:FE sebagai Remark (jika bukan label TLS lain)
+                    if c + 1 <= max_c:
+                        next_val = safe_cell(raw_ret, r, c + 1)
+                        if next_val and not detect_tls_level(next_val):
+                            remark_parts.append(next_val)
+                            c += 1
+                    rows.append({
+                        "No PO": no_po,
+                        "Warna": safe_cell(raw_ret, r, c_warna),
+                        "Origin": safe_cell(raw_ret, r, c_ori),
+                        "Grade": safe_cell(raw_ret, r, c_grd),
+                        "Posisi": safe_cell(raw_ret, r, c_pos),
+                        "TLS": tls_level,
+                        "Remark": " | ".join(remark_parts) if remark_parts else "-",
+                    })
+                c += 1
+    except Exception as e:
+        errors.append(f"Gagal membaca sheet `{SHEET_PO_RET}`: {e}")
+
+    cols = ["No PO", "Warna", "Origin", "Grade", "Posisi", "TLS", "Remark"]
+    if not rows:
+        return pd.DataFrame(columns=cols), errors
+
+    df_out = pd.DataFrame(rows, columns=cols)
+    priority_map = {"Critical": 1, "Major": 2, "Minor": 3}
+    df_out["_pri"] = df_out["TLS"].map(priority_map).fillna(9)
+    df_out = df_out.sort_values(by=["_pri", "No PO"], kind="stable").drop(columns=["_pri"]).reset_index(drop=True)
+    return df_out, errors
+
+
+def render_historis_tls_table_html(df: pd.DataFrame) -> str:
+    if df.empty:
+        return '<div class="sc-tls-safe-note" style="padding:18px;font-size:12px;">Tidak ada data TLS Critical, Major, atau Minor Problem.</div>'
+
+    body_rows = ""
+    for _, row in df.iterrows():
+        remark_val = str(row["Remark"]).strip() if str(row["Remark"]).strip() else "-"
+        body_rows += (
+            f"<tr>"
+            f"<td class='hist-nowrap' style='font-weight:700;'>{row['No PO']}</td>"
+            f"<td class='hist-left'>{row['Warna']}</td>"
+            f"<td class='hist-nowrap'>{row['Origin']}</td>"
+            f"<td class='hist-nowrap'>{row['Grade']}</td>"
+            f"<td class='hist-nowrap'>{row['Posisi']}</td>"
+            f"<td class='hist-nowrap'>{tls_badge_html(row['TLS'])}</td>"
+            f"<td class='hist-left'>{remark_val}</td>"
+            f"</tr>"
+        )
+
+    return (
+        '<div class="hist-table-wrap"><table class="hist-tls-table">'
+        '<thead><tr>'
+        '<th>No PO</th>'
+        '<th>Warna</th>'
+        '<th>Origin</th>'
+        '<th>Grade</th>'
+        '<th>Posisi</th>'
+        '<th>TLS</th>'
+        '<th>Remark</th>'
+        '</tr></thead>'
+        f'<tbody>{body_rows}</tbody>'
+        '</table></div>'
+    )
 
 
 # ==============================================================================
@@ -1126,7 +1325,6 @@ def render_page_overview_wip():
             st.session_state["ov_filter_grade_ms"] = [v for v in cur_grd if v in opts_grade]
             st.session_state["ov_filter_jenis_ms"] = [v for v in cur_jns if v in opts_jenis]
 
-            # Baris atas: Multi-select filter ramping di kiri + Ringkasan Total KPI di kanan
             col_filter, col_kpi = st.columns([4.8, 7.2], vertical_alignment="center")
             with col_filter:
                 fc1, fc2, fc3, fc4 = st.columns([1.9, 1.0, 1.0, 0.7], vertical_alignment="bottom")
@@ -1258,7 +1456,17 @@ def render_page_overview_wip():
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
     with tab_historis_tls:
-        st.info("Isi tab **Historis TLS** nanti di sini.")
+        hist_df, hist_errors = load_historis_tls_data()
+        for err_msg in hist_errors:
+            st.warning(err_msg)
+
+        st.markdown(
+            f'<div class="hist-count-info">Total temuan TLS (Critical, Major, Minor) dari '
+            f'<code>{SHEET_PO_TAN}</code> &amp; <code>{SHEET_PO_RET}</code>: '
+            f'<b>{format_int(len(hist_df))}</b> baris</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(render_historis_tls_table_html(hist_df), unsafe_allow_html=True)
 
 
 # ==============================================================================
