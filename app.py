@@ -1518,7 +1518,7 @@ def render_page_overview_wip():
             st.warning(err_msg)
 
         # Kontrol filter & ceklis
-        hc1, hc2, hc3 = st.columns([3.0, 2.2, 0.7], vertical_alignment="bottom")
+        hc1, hc2, hc3, hc4 = st.columns([2.2, 1.8, 1.9, 0.7], vertical_alignment="bottom")
         with hc1:
             po_opts = unique_exact_opts_multi(hist_df["No PO"]) if not hist_df.empty else []
             if "hist_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hist_filter_po_ms"], list):
@@ -1528,17 +1528,29 @@ def render_page_overview_wip():
                 "Filter No PO",
                 po_opts,
                 key="hist_filter_po_ms",
-                placeholder="Semua No PO (bisa pilih lebih dari 2)",
+                placeholder="Semua No PO (bisa > 2)",
             )
         with hc2:
+            warna_opts = unique_exact_opts_multi(hist_df["Warna"]) if not hist_df.empty else []
+            if "hist_filter_warna_ms" not in st.session_state or not isinstance(st.session_state["hist_filter_warna_ms"], list):
+                st.session_state["hist_filter_warna_ms"] = []
+            st.session_state["hist_filter_warna_ms"] = [v for v in st.session_state["hist_filter_warna_ms"] if v in warna_opts]
+            sel_warna = st.multiselect(
+                "Filter Warna",
+                warna_opts,
+                key="hist_filter_warna_ms",
+                placeholder="Semua Warna (bisa > 2)",
+            )
+        with hc3:
             only_tls = st.checkbox(
                 "Hanya tampilkan PO dengan TLS (Critical / Major / Minor)",
                 value=True,
                 key="hist_only_tls_chk",
             )
-        with hc3:
+        with hc4:
             if st.button("Reset", key="hist_reset_filters", use_container_width=True):
                 st.session_state["hist_filter_po_ms"] = []
+                st.session_state["hist_filter_warna_ms"] = []
                 st.session_state["hist_only_tls_chk"] = True
                 st.rerun()
 
@@ -1548,6 +1560,9 @@ def render_page_overview_wip():
         if sel_po and not view_df.empty:
             po_targets = {norm_exact(v) for v in sel_po}
             view_df = view_df[view_df["No PO"].fillna("").astype(str).str.strip().str.lower().isin(po_targets)]
+        if sel_warna and not view_df.empty:
+            warna_targets = {norm_exact(v) for v in sel_warna}
+            view_df = view_df[view_df["Warna"].fillna("").astype(str).str.strip().str.lower().isin(warna_targets)]
 
         mode_label = "hanya PO dengan TLS" if only_tls else "semua PO (termasuk tanpa TLS)"
         st.markdown(
