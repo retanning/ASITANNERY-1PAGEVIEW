@@ -42,7 +42,7 @@ def get_refresh_icon_url(filename: str = "Refresh Symbol.png") -> str:
     return (
         "data:image/svg+xml;utf8,"
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
-        "stroke='%23000000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>"
+        "stroke='%23EDF7BD' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>"
         "<path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>"
     )
 
@@ -79,35 +79,170 @@ st.markdown(
     .block-container {{ padding: 0.9rem 1rem 1.5rem 1rem; max-width: 100%; }}
     [data-testid="stHorizontalBlock"] {{ gap: 0.6rem !important; }}
 
-    /* Sidebar */
-    section[data-testid="stSidebar"] {{ background-color: #F4F6F8 !important; border-right: 1px solid #DCE2E6; }}
-    section[data-testid="stSidebar"] > div:first-child {{ padding: 1.2rem 0.9rem 0 0.9rem; }}
-    .sb-header-title {{ font-size: 19px; font-weight: 800; color: #4A1414; margin: 0 0 18px 0; line-height: 1.2; }}
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{ display: flex !important; flex-direction: column !important; height: 100dvh !important; }}
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{ flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; padding-bottom: 14px !important; }}
+    /* ==========================================================
+       SIDEBAR GELAP MODERN (GAYA DASHBOARD WIP INVENTORY)
+       ========================================================== */
+    section[data-testid="stSidebar"] {{
+        background: linear-gradient(180deg, #0D2540 0%, #123458 55%, #0F2B49 100%) !important;
+        border-right: 1px solid rgba(133, 199, 154, 0.25) !important;
+        box-shadow: 2px 0 12px rgba(13, 37, 64, 0.22) !important;
+    }}
+    section[data-testid="stSidebar"] > div:first-child {{
+        padding: 1.35rem 1rem 0 1rem;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100dvh !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding-bottom: 14px !important;
+    }}
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
     section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; }}
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.45rem !important; }}
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{ margin-top: auto !important; width: 100% !important; }}
-    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{ border-top: 1.5px solid #DCE2E6 !important; padding: 10px 0 4px 0 !important; align-items: center !important; gap: 0.45rem !important; background-color: #F4F6F8 !important; }}
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{ background: transparent !important; color: #3A2525 !important; border: none !important; border-bottom: 1px solid #D0D7DE !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 600 !important; font-size: 13.5px !important; padding: 0.78rem 0.25rem !important; min-height: 46px !important; margin: 10px 0 6px 0 !important; text-align: left !important; justify-content: flex-start !important; width: 100% !important; }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+        gap: 0.55rem !important;
+    }}
+
+    /* Header / Brand Sidebar */
+    .sb-brand-wrap {{
+        padding: 0 0 14px 0;
+        margin: 0 0 16px 0;
+        border-bottom: 1px solid rgba(237, 247, 189, 0.20);
+    }}
+    .sb-header-title {{
+        font-size: 18px;
+        font-weight: 800;
+        color: #EDF7BD;
+        letter-spacing: 0.4px;
+        margin: 0;
+        line-height: 1.2;
+    }}
+    .sb-header-sub {{
+        font-size: 11px;
+        font-weight: 500;
+        color: #85C79A;
+        margin-top: 4px;
+        letter-spacing: 0.25px;
+    }}
+    .sb-nav-label {{
+        font-size: 10px;
+        font-weight: 700;
+        color: rgba(237, 247, 189, 0.58);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 2px 0 8px 2px;
+    }}
+
+    /* Tombol Menu Tidak Aktif (Bersih tanpa kotak default) */
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
+        background: transparent !important;
+        color: rgba(255, 255, 255, 0.84) !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        font-weight: 600 !important;
+        font-size: 13.5px !important;
+        padding: 0.78rem 0.35rem !important;
+        min-height: 46px !important;
+        margin: 8px 0 4px 0 !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        transition: all 0.2s ease !important;
+    }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] > div,
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{ text-align: left !important; width: 100% !important; margin: 0 !important; }}
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{ color: #C94E4E !important; border-bottom-color: #C94E4E !important; }}
-    .sb-active-card {{ border-bottom: 2.5px solid #C94E4E; padding: 0.78rem 0.25rem; min-height: 46px; margin: 0 0 14px 0; display: flex; justify-content: space-between; align-items: center; }}
-    .sb-active-text {{ font-size: 13.5px; font-weight: 800; color: #4A1414; }}
-    .sb-active-badge {{ background-color: #C94E4E; color: #FFF; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }}
-    .sb-footer-box {{ padding: 4px 2px; font-size: 11.5px; color: #5C3A3A; }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{
+        text-align: left !important;
+        width: 100% !important;
+        margin: 0 !important;
+        color: inherit !important;
+    }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
+        color: #EDF7BD !important;
+        border-bottom-color: #85C79A !important;
+        padding-left: 0.65rem !important;
+    }}
+
+    /* Item Menu Aktif */
+    .sb-active-card {{
+        border-left: 3.5px solid #85C79A;
+        border-bottom: 1.5px solid rgba(133, 199, 154, 0.45);
+        background: rgba(78, 141, 156, 0.22);
+        padding: 0.78rem 0.65rem;
+        min-height: 46px;
+        margin: 0 0 14px 0;
+        border-radius: 0 6px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }}
+    .sb-active-text {{
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #EDF7BD;
+    }}
+    .sb-active-badge {{
+        background-color: #85C79A;
+        color: #0D2540;
+        font-size: 9px;
+        font-weight: 900;
+        padding: 2px 7px;
+        border-radius: 4px;
+        letter-spacing: 0.3px;
+    }}
+
+    /* Footer Sidebar Terkunci di Bawah */
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
+        margin-top: auto !important;
+        width: 100% !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
+        border-top: 1px solid rgba(237, 247, 189, 0.20) !important;
+        padding: 12px 2px 6px 2px !important;
+        align-items: center !important;
+        gap: 0.45rem !important;
+        background: transparent !important;
+    }}
+    .sb-footer-box {{
+        padding: 2px 0;
+        font-size: 11.5px;
+        color: rgba(237, 247, 189, 0.88);
+        line-height: 1.3;
+    }}
+    .sb-footer-sub {{
+        display: block;
+        font-size: 10px;
+        color: #85C79A;
+        font-weight: 500;
+    }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
-        background: transparent url("{REFRESH_ICON_URL}") center/18px 18px no-repeat !important;
-        border: none !important; box-shadow: none !important; border-radius: 50% !important;
-        width: 28px !important; height: 28px !important; min-height: 28px !important; padding: 0 !important;
-        color: transparent !important; transition: transform 0.35s ease !important;
+        background: rgba(255, 255, 255, 0.08) url("{REFRESH_ICON_URL}") center/17px 17px no-repeat !important;
+        border: 1px solid rgba(133, 199, 154, 0.45) !important;
+        box-shadow: none !important;
+        border-radius: 50% !important;
+        width: 30px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 !important;
+        color: transparent !important;
+        transition: transform 0.35s ease, background-color 0.2s ease !important;
     }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover,
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{ background-color: rgba(0,0,0,0.06) !important; transform: rotate(180deg); }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{
+        background-color: rgba(133, 199, 154, 0.25) !important;
+        transform: rotate(180deg);
+    }}
 
     /* Banner Overview & Divider */
     .overview-banner-box {{ width: 100%; margin-bottom: 10px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(74,20,20,0.14); line-height: 0; }}
@@ -243,23 +378,6 @@ st.markdown(
     .cell-num {{ font-variant-numeric: tabular-nums; font-weight: 600; color: #4A1414; white-space: nowrap; }}
     .cell-center {{ color: #2B1111; white-space: nowrap; }}
     .cell-wrap {{ color: #2B1111; white-space: normal; word-break: break-word; font-size: 9.2px; }}
-
-    /* Tabel Historis PO Retanning (tetap tersedia jika dipanggil langsung) */
-    .hist-wrapper {{ width: 100%; max-height: 72vh; overflow: auto; border: 1.5px solid #4A1414; border-radius: 8px; background: #FFF; }}
-    table.hist-table {{ width: 100%; border-collapse: collapse; font-size: 10.5px; }}
-    table.hist-table th, table.hist-table td {{ border: 1px solid #4A1414; padding: 4px 6px; text-align: center; }}
-    table.hist-table thead th {{ position: sticky; z-index: 2; }}
-    table.hist-table thead tr:nth-child(1) th {{ top: 0; background: #4A1414; color: #F8FCAC; font-weight: 800; }}
-    table.hist-table thead tr:nth-child(2) th {{ top: 25px; background: #F8FCAC; color: #4A1414; font-weight: 800; }}
-    table.hist-table th.sticky-po, table.hist-table td.sticky-po {{ position: sticky; left: 0; z-index: 3; min-width: 135px; font-weight: 800; }}
-    table.hist-table thead th.sticky-po {{ z-index: 4; background: #C94E4E !important; color: #FFF !important; }}
-    table.hist-table tbody td.sticky-po {{ background: #FFFDF5; color: #4A1414; white-space: nowrap; }}
-    .hist-tls-critical, .hist-tls-major, .hist-tls-problem {{ background: #C94E4E !important; color: #FFF !important; font-weight: 800; }}
-    .hist-tls-minor {{ background: #F4D03F !important; color: #4A1414 !important; font-weight: 800; }}
-    .hist-tls-potential {{ background: #F39C12 !important; color: #FFF !important; font-weight: 800; }}
-    .hist-tls-ok {{ background: #B7DABB !important; color: #4A1414 !important; font-weight: 700; }}
-    .cell-remark {{ text-align: left !important; min-width: 140px; max-width: 240px; }}
-    .cell-empty {{ color: #C5B3B3; }}
     hr {{ border: none; border-top: 2px solid #B7DABB; margin: 0.45rem 0 0.75rem 0; }}
 
     /* Tabs Overview */
@@ -274,7 +392,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- NAVIGASI SIDEBAR ---
+# --- NAVIGASI SIDEBAR (GAYA DASHBOARD WIP INVENTORY) ---
 if "active_page" not in st.session_state or st.session_state["active_page"] not in {"Overview WIP", "1 Page View"}:
     st.session_state["active_page"] = "Overview WIP"
 
@@ -284,7 +402,16 @@ PAGES = [
 ]
 
 with st.sidebar:
-    st.markdown('<div class="sb-header-title">ASI TANNERY WIP MONITORING</div>', unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="sb-brand-wrap">
+            <div class="sb-header-title">ASI TANNERY</div>
+            <div class="sb-header-sub">WIP &amp; Inventory Monitoring</div>
+        </div>
+        <div class="sb-nav-label">Menu Navigasi</div>
+        """,
+        unsafe_allow_html=True,
+    )
     for page_key, page_label in PAGES:
         if st.session_state["active_page"] == page_key:
             st.markdown(
@@ -298,7 +425,11 @@ with st.sidebar:
 
     sb_col_info, sb_col_btn = st.columns([4.2, 1.0], vertical_alignment="center")
     with sb_col_info:
-        st.markdown('<div class="sb-footer-box"><b>ASI Tannery WIP Data</b></div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="sb-footer-box"><b>ASI Tannery WIP Data</b>'
+            '<span class="sb-footer-sub">Real-time Google Sheets</span></div>',
+            unsafe_allow_html=True,
+        )
     with sb_col_btn:
         if st.button(" ", key="btn_refresh_icon", help="Refresh Semua Data", type="primary"):
             st.cache_data.clear()
@@ -337,14 +468,6 @@ def col_to_idx_0(col_letter: str) -> int:
     for ch in col_letter.strip().upper():
         idx = idx * 26 + (ord(ch) - ord("A") + 1)
     return idx - 1
-
-
-def idx_to_col_letter(idx: int) -> str:
-    n, chars = idx + 1, []
-    while n > 0:
-        n, rem = divmod(n - 1, 26)
-        chars.append(chr(65 + rem))
-    return "".join(reversed(chars))
 
 
 def norm_exact(val) -> str:
