@@ -367,7 +367,7 @@ st.markdown(
     .badge-tls-major {{ background: #D97724; color: #FFF; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
     .badge-tls-minor {{ background: #F4D03F; color: #3E2723; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
 
-    /* Tabel Historis TLS */
+    /* Tabel Historis TLS + Freeze Kolom No PO & Warna */
     .hist-table-wrap {{
         width: 100%;
         max-height: 620px;
@@ -378,8 +378,10 @@ st.markdown(
         box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12);
     }}
     table.hist-tls-table {{
-        width: 100%;
-        border-collapse: collapse;
+        width: max-content;
+        min-width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
         font-family: 'Segoe UI', Arial, sans-serif;
         font-size: 11.5px;
         line-height: 1.3;
@@ -387,12 +389,13 @@ st.markdown(
     table.hist-tls-table thead th {{
         position: sticky;
         top: 0;
-        z-index: 2;
+        z-index: 3;
         background: #123458;
         color: #EDF7BD;
         font-weight: 800;
         padding: 8px 9px;
-        border: 1px solid #1F4975;
+        border-right: 1px solid #1F4975;
+        border-bottom: 1.5px solid #1F4975;
         text-align: center;
         white-space: nowrap;
         text-transform: uppercase;
@@ -401,14 +404,48 @@ st.markdown(
     }}
     table.hist-tls-table tbody td {{
         padding: 5px 8px;
-        border: 1px solid #DCE2E6;
+        border-right: 1px solid #DCE2E6;
+        border-bottom: 1px solid #DCE2E6;
         color: #1F2933;
         vertical-align: middle;
+        background: #FFFFFF;
     }}
-    table.hist-tls-table tbody tr:nth-child(even) {{ background: #F7FAFC; }}
-    table.hist-tls-table tbody tr:hover {{ background: #EDF7BD; }}
+    table.hist-tls-table tbody tr:nth-child(even) td {{ background: #F7FAFC; }}
+    table.hist-tls-table tbody tr:hover td {{ background: #EDF7BD; }}
+
+    /* Freeze No PO (kiri: 0px) */
+    table.hist-tls-table th.hist-sticky-1,
+    table.hist-tls-table td.hist-sticky-1 {{
+        position: sticky;
+        left: 0;
+        width: 130px;
+        min-width: 130px;
+        max-width: 130px;
+        z-index: 2;
+        white-space: nowrap;
+        text-align: center;
+        font-weight: 700;
+    }}
+    /* Freeze Warna (kiri: 130px) */
+    table.hist-tls-table th.hist-sticky-2,
+    table.hist-tls-table td.hist-sticky-2 {{
+        position: sticky;
+        left: 130px;
+        width: 165px;
+        min-width: 165px;
+        max-width: 165px;
+        z-index: 2;
+        text-align: left;
+        box-shadow: 3px 0 6px -2px rgba(18, 52, 88, 0.22);
+    }}
+    table.hist-tls-table thead th.hist-sticky-1,
+    table.hist-tls-table thead th.hist-sticky-2 {{
+        z-index: 5;
+        background: #123458;
+    }}
+
     .hist-nowrap {{ white-space: nowrap; text-align: center; }}
-    .hist-left {{ text-align: left; min-width: 120px; }}
+    .hist-left {{ text-align: left; min-width: 135px; }}
     .hist-count-info {{
         font-size: 12px;
         font-weight: 700;
@@ -614,6 +651,20 @@ def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[list[str] | s
 # ==============================================================================
 # PARSER HISTORIS TLS (GABUNGAN PO TANNING + PO RETANNING)
 # ==============================================================================
+RET_TLS_COLUMN_SPECS = [
+    ("ret_shav_tan_tls", "TLS SHAVING TANNING (PO. A)"),
+    ("ret_shav_tan_rem", "REMARK"),
+    ("ret_depickle_tls", "TLS DEPICKLE (PO. A)"),
+    ("ret_depickle_rem", "REMARK"),
+    ("ret_shav_ret_tls", "TLS SHAVING RETANNING"),
+    ("ret_shav_ret_rem", "REMARK"),
+    ("ret_retan_tls", "TLS RETANNING"),
+    ("ret_retan_rem", "REMARK"),
+    ("ret_finish_tls", "TLS FINISHING"),
+    ("ret_finish_rem", "REMARK FINISHING"),
+]
+
+
 def detect_tls_level(text: str) -> str | None:
     up = str(text).strip().upper()
     if not up or up.startswith("#"):
@@ -639,16 +690,9 @@ def tls_badge_html(tls_level: str) -> str:
 
 
 @st.cache_data(ttl=60, show_spinner=False)
-def load_historis_tls_data() -> tuple[pd.DataFrame, list[str], list[str]]:
-    """Menggabungkan PO TANNING dan PO RETANNING.
-
-    Returns:
-        df_out: DataFrame gabungan semua PO (kolom base + TLS Tanning + Remark + header ET10:FE10).
-        ret_headers: Daftar nama kolom dinamis dari PO RETANNING row 10 (ET10:FE10).
-        errors: Daftar pesan error jika salah satu sheet gagal dibaca.
-    """
+def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
+    """Menggabungkan PO TANNING dan PO RETANNING menggunakan kolom tetap."""
     errors: list[str] = []
-    ret_col_specs: list[tuple[int, str]] = []  # (col_idx, display_name)
     raw_tan = pd.DataFrame()
     raw_ret = pd.DataFrame()
 
@@ -658,46 +702,19 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str], list[str]]:
             return "" if val.lower() == "nan" else val
         return ""
 
-    # Load PO TANNING
     try:
         raw_tan = pd.read_csv(GVIZ_PO_TAN_URL, header=None, dtype=str).fillna("")
     except Exception as e:
         errors.append(f"Gagal membaca sheet `{SHEET_PO_TAN}`: {e}")
 
-    # Load PO RETANNING & baca header Row 10 (index 9) pada rentang ET:FE
     try:
         raw_ret = pd.read_csv(GVIZ_PO_RET_URL, header=None, dtype=str).fillna("")
-        c_et = col_to_idx_0("ET")
-        c_fe = col_to_idx_0("FE")
-        max_c = min(c_fe, raw_ret.shape[1] - 1)
-        if c_et <= max_c:
-            last_stage_name = ""
-            used_names: dict[str, int] = {}
-            for c in range(c_et, max_c + 1):
-                h_raw = safe_cell(raw_ret, 9, c)  # Row 10 = index 9
-                if h_raw:
-                    # Jika header bernilai generic "Remark", tempelkan nama tahap sebelumnya
-                    if h_raw.lower() in {"remark", "remarks", "ket", "keterangan"} and last_stage_name:
-                        col_name = f"Remark {last_stage_name}"
-                    else:
-                        col_name = h_raw
-                        last_stage_name = h_raw
-                else:
-                    col_name = f"Remark {last_stage_name}" if last_stage_name else f"Col {c + 1}"
-
-                if col_name in used_names:
-                    used_names[col_name] += 1
-                    col_name = f"{col_name} ({used_names[col_name]})"
-                else:
-                    used_names[col_name] = 1
-
-                ret_col_specs.append((c, col_name))
     except Exception as e:
         errors.append(f"Gagal membaca sheet `{SHEET_PO_RET}`: {e}")
 
-    ret_headers = [name for _, name in ret_col_specs]
-    base_cols = ["No PO", "Warna", "Origin", "Grade", "Posisi", "TLS Tanning", "Remark"]
-    all_cols = base_cols + ret_headers
+    ret_keys = [k for k, _ in RET_TLS_COLUMN_SPECS]
+    base_keys = ["No PO", "Warna", "Origin", "Grade", "Posisi", "TLS Tanning", "Remark"]
+    all_keys = base_keys + ret_keys
 
     rows: list[dict] = []
 
@@ -711,7 +728,6 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str], list[str]]:
                 continue
             tls_val = safe_cell(raw_tan, r, c_tls)
             rem_val = safe_cell(raw_tan, r, c_rem)
-            has_tls_prob = detect_tls_level(tls_val) is not None
             rec = {
                 "No PO": no_po,
                 "Warna": safe_cell(raw_tan, r, c_warna),
@@ -720,15 +736,16 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str], list[str]]:
                 "Posisi": safe_cell(raw_tan, r, c_pos),
                 "TLS Tanning": tls_val,
                 "Remark": rem_val,
-                "_has_tls": has_tls_prob,
+                "_has_tls": detect_tls_level(tls_val) is not None,
             }
-            for rh in ret_headers:
-                rec[rh] = ""
+            for rk in ret_keys:
+                rec[rk] = ""
             rows.append(rec)
 
-    # 2) PO RETANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, L15=Posisi, ET15:FE=Shaving s/d Finishing
+    # 2) PO RETANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, L15=Posisi, ET15..FC15 (5 pasang kolom)
     if not raw_ret.empty:
         c_po, c_warna, c_ori, c_grd, c_pos = map(col_to_idx_0, ("D", "E", "F", "H", "L"))
+        c_et = col_to_idx_0("ET")
         for r in range(14, raw_ret.shape[0]):
             no_po = safe_cell(raw_ret, r, c_po)
             if not no_po:
@@ -743,40 +760,51 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str], list[str]]:
                 "TLS Tanning": "",
                 "Remark": "",
             }
-            for c_idx, rh in ret_col_specs:
-                cell_val = safe_cell(raw_ret, r, c_idx)
-                rec[rh] = cell_val
+            for offset, (rk, _) in enumerate(RET_TLS_COLUMN_SPECS):
+                cell_val = safe_cell(raw_ret, r, c_et + offset)
+                rec[rk] = cell_val
                 if detect_tls_level(cell_val) is not None:
                     has_tls_prob = True
             rec["_has_tls"] = has_tls_prob
             rows.append(rec)
 
     if not rows:
-        return pd.DataFrame(columns=all_cols + ["_has_tls"]), ret_headers, errors
+        return pd.DataFrame(columns=all_keys + ["_has_tls"]), errors
 
-    df_out = pd.DataFrame(rows, columns=all_cols + ["_has_tls"])
-    return df_out, ret_headers, errors
+    return pd.DataFrame(rows, columns=all_keys + ["_has_tls"]), errors
 
 
-def render_historis_tls_table_html(df: pd.DataFrame, display_cols: list[str]) -> str:
+def render_historis_tls_table_html(df: pd.DataFrame) -> str:
     if df.empty:
         return '<div class="sc-tls-safe-note" style="padding:18px;font-size:12px;">Tidak ada data yang sesuai dengan filter.</div>'
 
-    thead_html = "".join(f"<th>{col}</th>" for col in display_cols)
+    col_specs = [
+        ("No PO", "No PO", "hist-sticky-1"),
+        ("Warna", "Warna", "hist-sticky-2"),
+        ("Origin", "Origin", "hist-nowrap"),
+        ("Grade", "Grade", "hist-nowrap"),
+        ("Posisi", "Posisi", "hist-nowrap"),
+        ("TLS Tanning", "TLS Tanning", "hist-nowrap"),
+        ("Remark", "Remark", "hist-left"),
+    ] + [(k, lbl, "hist-nowrap" if k.endswith("_tls") else "hist-left") for k, lbl in RET_TLS_COLUMN_SPECS]
+
+    thead_html = ""
+    for key, label, cls in col_specs:
+        th_cls = cls if cls in {"hist-sticky-1", "hist-sticky-2"} else ""
+        thead_html += f"<th class='{th_cls}'>{label}</th>" if th_cls else f"<th>{label}</th>"
+
     body_rows = ""
     for _, row in df.iterrows():
         tds = ""
-        for col in display_cols:
-            raw_val = str(row[col]).strip() if pd.notna(row[col]) else ""
+        for key, label, cls in col_specs:
+            raw_val = str(row[key]).strip() if pd.notna(row[key]) else ""
             tls_lv = detect_tls_level(raw_val)
-            if col == "No PO":
-                tds += f"<td class='hist-nowrap' style='font-weight:700;'>{raw_val}</td>"
+            if cls in {"hist-sticky-1", "hist-sticky-2"}:
+                tds += f"<td class='{cls}'>{raw_val}</td>"
             elif tls_lv is not None:
                 tds += f"<td class='hist-nowrap'>{tls_badge_html(tls_lv)}</td>"
-            elif col in {"Origin", "Grade", "Posisi"}:
-                tds += f"<td class='hist-nowrap'>{raw_val}</td>"
             else:
-                tds += f"<td class='hist-left'>{raw_val}</td>"
+                tds += f"<td class='{cls}'>{raw_val}</td>"
         body_rows += f"<tr>{tds}</tr>"
 
     return (
@@ -1484,7 +1512,7 @@ def render_page_overview_wip():
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
     with tab_historis_tls:
-        hist_df, ret_headers, hist_errors = load_historis_tls_data()
+        hist_df, hist_errors = load_historis_tls_data()
         for err_msg in hist_errors:
             st.warning(err_msg)
 
@@ -1520,15 +1548,13 @@ def render_page_overview_wip():
             po_targets = {norm_exact(v) for v in sel_po}
             view_df = view_df[view_df["No PO"].fillna("").astype(str).str.strip().str.lower().isin(po_targets)]
 
-        display_cols = ["No PO", "Warna", "Origin", "Grade", "Posisi", "TLS Tanning", "Remark"] + ret_headers
-
         mode_label = "hanya PO dengan TLS" if only_tls else "semua PO (termasuk tanpa TLS)"
         st.markdown(
             f'<div class="hist-count-info">Menampilkan <b>{format_int(len(view_df))}</b> baris PO '
             f'({mode_label}) dari <code>{SHEET_PO_TAN}</code> &amp; <code>{SHEET_PO_RET}</code></div>',
             unsafe_allow_html=True,
         )
-        st.markdown(render_historis_tls_table_html(view_df, display_cols), unsafe_allow_html=True)
+        st.markdown(render_historis_tls_table_html(view_df), unsafe_allow_html=True)
 
 
 # ==============================================================================
