@@ -36,6 +36,33 @@ EXPORT_TLS_HF_URL = (
     f"/export?format=csv&gid={TLS_HF_GID}"
 )
 
+# --- SUMBER DATA MASTER TRACEABILITY PO (ON-DEMAND LOOKUP) ---
+MASTER_PO_RET_SHEET_ID = "1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0"
+MASTER_PO_RET_SHEET = "PO RETANNING"
+GVIZ_MASTER_PO_RET_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_PO_RET_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_PO_RET_SHEET)}"
+)
+
+MASTER_TCWB_SHEET_ID = "1XVpCzIJxETOCgQDylW88Cq9UtVZlfp8QRxRF5_h-GOY"
+MASTER_TCWB_SHEET_TC = "TC"
+MASTER_TCWB_SHEET_WB = "WB"
+GVIZ_MASTER_TC_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
+)
+GVIZ_MASTER_WB_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
+)
+
+MASTER_WIP_TAN_SHEET_ID = "1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g"
+MASTER_WIP_TAN_SHEET = "REKAP PO TANNING"
+GVIZ_MASTER_WIP_TAN_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_WIP_TAN_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_WIP_TAN_SHEET)}"
+)
+
 
 # --- HELPER GAMBAR LOKAL ---
 def find_local_image(filename: str) -> Path | None:
@@ -377,15 +404,20 @@ st.markdown(
     .badge-tls-green {{ background: #2E8B57; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
     .badge-tls-orange {{ background: #D97724; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
     .badge-tls-red {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
-    .tls-hf-dot {{ width: 16px; height: 16px; border-radius: 50%; display: inline-block; vertical-align: middle; box-shadow: 0 1px 3px rgba(0,0,0,0.28); }}
-    .tls-hf-dot-green {{ background: #2E8B57; }}
-    .tls-hf-dot-orange {{ background: #D97724; }}
-    .tls-hf-dot-red {{ background: #C93B3B; }}
 
     /* Tabel Historis TLS + Freeze Kolom No PO & Warna */
     .hist-table-wrap {{
         width: 100%;
         max-height: 620px;
+        overflow: auto;
+        border: 1.5px solid #123458;
+        border-radius: 8px;
+        background: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12);
+    }}
+    .hist-table-wrap-10 {{
+        width: 100%;
+        max-height: 335px;
         overflow: auto;
         border: 1.5px solid #123458;
         border-radius: 8px;
@@ -467,6 +499,39 @@ st.markdown(
         font-weight: 700;
         color: #123458;
         margin: 4px 0 8px 2px;
+    }}
+
+    /* Traceability Panel */
+    .trace-section-title {{
+        font-size: 13px;
+        font-weight: 800;
+        color: #123458;
+        border-left: 4px solid #4E8D9C;
+        padding: 4px 10px;
+        margin: 14px 0 6px 0;
+        background: linear-gradient(90deg, rgba(237,247,189,0.55) 0%, transparent 100%);
+        border-radius: 0 6px 6px 0;
+    }}
+    .trace-safe-banner {{
+        background: linear-gradient(135deg, #F1FAF4 0%, #C9E8D3 100%);
+        border: 1.5px solid #2E8B57;
+        color: #1B4D2E;
+        font-weight: 800;
+        font-size: 13px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        text-align: center;
+        margin-top: 6px;
+    }}
+    .trace-empty-banner {{
+        background: #F7FAFC;
+        border: 1px dashed #9FB3C8;
+        color: #486581;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        text-align: center;
     }}
 
     /* Floating Mascot Chatbot */
@@ -839,20 +904,6 @@ def render_historis_tls_table_html(df: pd.DataFrame) -> str:
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
-    """
-    Membaca spreadsheet TLS Hasil Finish (gid=1415415438):
-    - No PO (B10:B)
-    - Warna (G10:G)
-    - Origin (F10:F)
-    - Jenis (E10:E)
-    - Grade Finish (H10:H)
-    - Thickness (I10:I)
-    - Size (J10:J)
-    - Grade Pickle (D10:D)
-    - Lembar (K10:K)
-    - Sqft (O10:O, sejajar baris 10 No PO)
-    - TLS Checkbox: P=Hijau, Q=Orange, R=Merah
-    """
     cols = [
         "No PO", "Warna", "Origin", "Jenis", "Grade Finish",
         "Thickness", "Size", "Grade Pickle", "Lembar", "Sqft",
@@ -984,11 +1035,212 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
         )
 
     return (
-        '<div class="hist-table-wrap"><table class="hist-tls-table">'
+        '<div class="hist-table-wrap-10"><table class="hist-tls-table">'
         f'<thead><tr>{thead_html}</tr></thead>'
         f'<tbody>{body_rows}</tbody>'
         '</table></div>'
     )
+
+
+# ==============================================================================
+# ON-DEMAND MASTER DATA LOOKUP (TRACEABILITY 4 TABEL)
+# ==============================================================================
+@st.cache_data(ttl=300, show_spinner=False)
+def load_csv_raw_cached(url: str) -> pd.DataFrame:
+    return pd.read_csv(url, header=None, dtype=str).fillna("")
+
+
+def render_simple_trace_table_html(headers: list[str], rows: list[list[str]], max_height: int = 260) -> str:
+    if not rows:
+        return '<div class="trace-empty-banner">-</div>'
+    th_html = "".join(f"<th>{h}</th>" for h in headers)
+    tr_html = ""
+    for r in rows:
+        tds = "".join(f"<td class='hist-nowrap'>{val if str(val).strip() else '-'}</td>" for val in r)
+        tr_html += f"<tr>{tds}</tr>"
+    return (
+        f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="hist-tls-table">'
+        f'<thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>'
+    )
+
+
+def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str | None]:
+    """
+    Spreadsheet PO Retanning - sheet PO RETANNING
+    Kolom: Artikel (I6:I), Origin (J6:J), Grade Finish (S6:S), Thickness (P6:P), Size (Q6:Q)
+    """
+    try:
+        raw = load_csv_raw_cached(GVIZ_MASTER_PO_RET_URL)
+    except Exception as e:
+        return [], f"Gagal membaca Master PO Retanning (`{MASTER_PO_RET_SHEET}`): {e}"
+
+    target = norm_exact(selected_po)
+    c_i, c_j, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "P", "Q", "S"))
+
+    def safe(r: int, c: int) -> str:
+        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
+
+    rows = []
+    # Baris 6 Excel = index 5
+    for r in range(5, raw.shape[0]):
+        row_matches = False
+        # Cek kolom D dulu (umum di PO RETANNING), lalu kolom B/C/A/E jika berbeda
+        for c_scan in (col_to_idx_0("D"), col_to_idx_0("B"), col_to_idx_0("C"), col_to_idx_0("A"), col_to_idx_0("E")):
+            if norm_exact(safe(r, c_scan)) == target:
+                row_matches = True
+                break
+        if row_matches:
+            rows.append([
+                selected_po,
+                safe(r, c_i),
+                safe(r, c_j),
+                safe(r, c_s),
+                safe(r, c_p),
+                safe(r, c_q),
+            ])
+    return rows, None
+
+
+def lookup_tabel_2_tc_wb(selected_po: str) -> tuple[list[str], list[list[str]], list[str], str]:
+    """
+    Rincian PO TC/WB:
+    - No PO depan 'B' -> sheet WB
+    - No PO depan 'C' -> sheet TC
+    - No PO depan 'A' / tidak ada -> strip ('-')
+    Mengembalikan: (headers, rows_data, daftar_lot_asal, pesan_info)
+    """
+    po_clean = selected_po.strip()
+    prefix = po_clean[0].upper() if po_clean else ""
+    if prefix == "B":
+        url, sheet_name = GVIZ_MASTER_WB_URL, MASTER_TCWB_SHEET_WB
+    elif prefix == "C":
+        url, sheet_name = GVIZ_MASTER_TC_URL, MASTER_TCWB_SHEET_TC
+    else:
+        return [], [], [], "-"
+
+    try:
+        raw = load_csv_raw_cached(url)
+    except Exception as e:
+        return [], [], [], f"Gagal membaca sheet `{sheet_name}`: {e}"
+
+    if raw.empty:
+        return [], [], [], "-"
+
+    target = norm_exact(po_clean)
+    matched_indices = []
+    for r in range(raw.shape[0]):
+        row_vals = [str(raw.iat[r, c]).strip() for c in range(raw.shape[1])]
+        if any(norm_exact(v) == target for v in row_vals if v):
+            matched_indices.append(r)
+
+    if not matched_indices:
+        return [], [], [], "-"
+
+    # Tentukan baris header (cari baris sebelum data pertama yang punya label teks)
+    header_row = 0
+    for r_scan in range(min(10, matched_indices[0])):
+        non_empty = sum(1 for c in range(raw.shape[1]) if str(raw.iat[r_scan, c]).strip())
+        if non_empty >= 3:
+            header_row = r_scan
+            break
+
+    # Ambil hanya kolom yang berisi data di baris yang cocok
+    active_cols = [
+        c for c in range(raw.shape[1])
+        if any(str(raw.iat[r, c]).strip() for r in matched_indices)
+    ]
+    headers = [
+        str(raw.iat[header_row, c]).strip() or f"Kolom {c + 1}"
+        for c in active_cols
+    ]
+    rows_out = [
+        [str(raw.iat[r, c]).strip() for c in active_cols]
+        for r in matched_indices
+    ]
+
+    # Ekstrak kandidat No PO / Lot asal dari baris yang ditemukan (selain PO yang dicari)
+    po_pattern = re.compile(r"^[A-Z]{1,3}[\.\-\s]?\d+[A-Z0-9\.\-/]*$", re.I)
+    lot_candidates = []
+    seen = {target}
+    for row_vals in rows_out:
+        for val in row_vals:
+            v_clean = val.strip()
+            v_norm = norm_exact(v_clean)
+            if v_clean and v_norm not in seen and po_pattern.match(v_clean):
+                seen.add(v_norm)
+                lot_candidates.append(v_clean)
+
+    return headers, rows_out, lot_candidates, f"Sheet `{sheet_name}`"
+
+
+def lookup_tabel_3_rekap_tanning(lot_candidates: list[str]) -> tuple[list[list[str]], list[str], str | None]:
+    """
+    WIP Tanning - sheet REKAP PO TANNING
+    XLOOKUP nilai dari Tabel 2 ke kolom G4:G untuk ambil:
+    Warna (N4:N), Origin (M4:M), Grade Pickle (R4:R), Thickness Pickle (P4:P), Size Pickle (Q4:Q)
+    """
+    if not lot_candidates:
+        return [], [], None
+
+    try:
+        raw = load_csv_raw_cached(GVIZ_MASTER_WIP_TAN_URL)
+    except Exception as e:
+        return [], [], f"Gagal membaca Master WIP Tanning (`{MASTER_WIP_TAN_SHEET}`): {e}"
+
+    def safe(r: int, c: int) -> str:
+        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
+
+    c_g, c_m, c_n, c_p, c_q, c_r = map(col_to_idx_0, ("G", "M", "N", "P", "Q", "R"))
+    targets = {norm_exact(v) for v in lot_candidates if v.strip()}
+
+    rows_out = []
+    found_pos = []
+    # Baris 4 Excel = index 3
+    for r in range(3, raw.shape[0]):
+        key_val = safe(r, c_g)
+        if key_val and norm_exact(key_val) in targets:
+            rows_out.append([
+                key_val,
+                safe(r, c_n),  # Warna
+                safe(r, c_m),  # Origin
+                safe(r, c_r),  # Grade Pickle
+                safe(r, c_p),  # Thickness Pickle
+                safe(r, c_q),  # Size Pickle
+            ])
+            if key_val not in found_pos:
+                found_pos.append(key_val)
+    return rows_out, found_pos, None
+
+
+def lookup_tabel_4_tls_journey(po_list: list[str], hist_df: pd.DataFrame) -> list[list[str]]:
+    """
+    Mencari semua TLS & Remark dari Historis TLS untuk No PO dari Tabel 1 dan Tabel 3.
+    """
+    if hist_df.empty or not po_list:
+        return []
+
+    targets = {norm_exact(p) for p in po_list if str(p).strip()}
+    matched_df = hist_df[hist_df["No PO"].fillna("").astype(str).str.strip().str.lower().isin(targets)]
+    if matched_df.empty:
+        return []
+
+    rows_out = []
+    tls_pairs = [("TLS Tanning", "TLS Tanning", "Remark")] + [
+        (lbl, tls_k, tls_k.replace("_tls", "_rem"))
+        for tls_k, lbl, _ in RET_TLS_COLUMN_SPECS
+        if tls_k.endswith("_tls")
+    ]
+
+    for _, row in matched_df.iterrows():
+        po_val = str(row.get("No PO", "")).strip()
+        posisi = str(row.get("Posisi", "")).strip()
+        for stage_lbl, tls_col, rem_col in tls_pairs:
+            tls_raw = str(row.get(tls_col, "")).strip() if tls_col in row.index else ""
+            lv = detect_tls_level(tls_raw)
+            if lv is not None:
+                rem_raw = str(row.get(rem_col, "")).strip() if rem_col in row.index else ""
+                rows_out.append([po_val, posisi or "-", stage_lbl, tls_badge_html(lv), rem_raw or "-"])
+    return rows_out
 
 
 # ==============================================================================
@@ -1527,6 +1779,8 @@ def render_page_overview_wip():
         "TLS Hasil Finish",
     ])
 
+    hist_df, hist_errors = load_historis_tls_data()
+
     with tab_ringkasan:
         try:
             blocks, raw_sheet = load_and_parse_1pv()
@@ -1692,7 +1946,6 @@ def render_page_overview_wip():
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
     with tab_historis_tls:
-        hist_df, hist_errors = load_historis_tls_data()
         for err_msg in hist_errors:
             st.warning(err_msg)
 
@@ -1833,13 +2086,95 @@ def render_page_overview_wip():
         cnt_orange = int(hf_view["TLS_Orange"].sum()) if not hf_view.empty else 0
         cnt_merah = int(hf_view["TLS_Merah"].sum()) if not hf_view.empty else 0
         st.markdown(
-            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO • '
+            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO (scroll untuk lihat semua, tampilan 10 baris) • '
             f'<span class="badge-tls-green">Hijau: {format_int(cnt_hijau)}</span> '
             f'<span class="badge-tls-orange">Orange: {format_int(cnt_orange)}</span> '
             f'<span class="badge-tls-red">Merah: {format_int(cnt_merah)}</span></div>',
             unsafe_allow_html=True,
         )
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
+
+        # ======================================================================
+        # PANEL TRACEABILITY PO (SINGLE-SELECT DARI DATA TLS)
+        # ======================================================================
+        st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
+        tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
+        with tr_col1:
+            single_po_opts = [""] + unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else [""]
+            trace_po = st.selectbox(
+                "Traceability PO (Pilih 1 No PO dari TLS)",
+                single_po_opts,
+                format_func=lambda x: "-- Pilih 1 No PO --" if x == "" else x,
+                key="hf_trace_single_po",
+            )
+        with tr_col2:
+            if not trace_po:
+                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (PO Retanning → TC/WB → Rekap PO Tanning → TLS).")
+
+        if trace_po:
+            # --- TABEL 1: PO RETANNING ---
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
+                unsafe_allow_html=True,
+            )
+            t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
+            if t1_err:
+                st.warning(t1_err)
+            st.markdown(
+                render_simple_trace_table_html(
+                    ["No PO", "Artikel", "Origin", "Grade Finish", "Thickness", "Size"],
+                    t1_rows,
+                ),
+                unsafe_allow_html=True,
+            )
+
+            # --- TABEL 2: RINCIAN PO TC/WB ---
+            t2_headers, t2_rows, lot_candidates, t2_note = lookup_tabel_2_tc_wb(trace_po)
+            t2_title_extra = f" • {t2_note}" if t2_note and t2_note != "-" else ""
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 2 — Rincian PO TC/WB{t2_title_extra}</div>',
+                unsafe_allow_html=True,
+            )
+            if t2_note.startswith("Gagal"):
+                st.warning(t2_note)
+            if t2_rows:
+                st.markdown(render_simple_trace_table_html(t2_headers, t2_rows), unsafe_allow_html=True)
+            else:
+                st.markdown('<div class="trace-empty-banner">-</div>', unsafe_allow_html=True)
+
+            # --- TABEL 3: WIP TANNING (REKAP PO TANNING) ---
+            st.markdown(
+                '<div class="trace-section-title">Tabel 3 — Rekap PO Tanning (Lookup Lot Asal dari Tabel 2)</div>',
+                unsafe_allow_html=True,
+            )
+            t3_rows, t3_pos, t3_err = lookup_tabel_3_rekap_tanning(lot_candidates)
+            if t3_err:
+                st.warning(t3_err)
+            st.markdown(
+                render_simple_trace_table_html(
+                    ["No PO / Lot", "Warna", "Origin", "Grade Pickle", "Thickness Pickle", "Size Pickle"],
+                    t3_rows,
+                ),
+                unsafe_allow_html=True,
+            )
+
+            # --- TABEL 4: TLS PERJALANAN PO ---
+            all_journey_pos = list(dict.fromkeys([trace_po] + t3_pos))
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 4 — TLS Perjalanan PO ({", ".join(all_journey_pos)})</div>',
+                unsafe_allow_html=True,
+            )
+            t4_rows = lookup_tabel_4_tls_journey(all_journey_pos, hist_df)
+            if t4_rows:
+                st.markdown(
+                    render_simple_trace_table_html(
+                        ["No PO", "Posisi", "Tahap TLS", "Status TLS", "Remark"],
+                        t4_rows,
+                    ),
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown('<div class="trace-safe-banner">Perjalanan PO Safe</div>', unsafe_allow_html=True)
 
 
 # ==============================================================================
