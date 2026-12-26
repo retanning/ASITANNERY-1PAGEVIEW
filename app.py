@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(
-    page_title="ASI Tannery - 1 Page View & Historis PO Retanning",
+    page_title="ASI Tannery - 1 Page View Monitoring",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -88,14 +88,14 @@ st.markdown(
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
     section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; }}
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.2rem !important; }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.45rem !important; }}
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{ margin-top: auto !important; width: 100% !important; }}
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{ border-top: 1.5px solid #DCE2E6 !important; padding: 10px 0 4px 0 !important; align-items: center !important; gap: 0.45rem !important; background-color: #F4F6F8 !important; }}
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{ background: transparent !important; color: #3A2525 !important; border: none !important; border-bottom: 1px solid #D0D7DE !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 600 !important; font-size: 13.5px !important; padding: 0.72rem 0.2rem !important; min-height: 44px !important; margin: 0 0 4px 0 !important; text-align: left !important; justify-content: flex-start !important; width: 100% !important; }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{ background: transparent !important; color: #3A2525 !important; border: none !important; border-bottom: 1px solid #D0D7DE !important; border-radius: 0 !important; box-shadow: none !important; font-weight: 600 !important; font-size: 13.5px !important; padding: 0.78rem 0.25rem !important; min-height: 46px !important; margin: 10px 0 6px 0 !important; text-align: left !important; justify-content: flex-start !important; width: 100% !important; }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] > div,
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{ text-align: left !important; width: 100% !important; margin: 0 !important; }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{ color: #C94E4E !important; border-bottom-color: #C94E4E !important; }}
-    .sb-active-card {{ border-bottom: 2px solid #C94E4E; padding: 0.72rem 0.2rem; min-height: 44px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }}
+    .sb-active-card {{ border-bottom: 2.5px solid #C94E4E; padding: 0.78rem 0.25rem; min-height: 46px; margin: 0 0 14px 0; display: flex; justify-content: space-between; align-items: center; }}
     .sb-active-text {{ font-size: 13.5px; font-weight: 800; color: #4A1414; }}
     .sb-active-badge {{ background-color: #C94E4E; color: #FFF; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }}
     .sb-footer-box {{ padding: 4px 2px; font-size: 11.5px; color: #5C3A3A; }}
@@ -244,7 +244,7 @@ st.markdown(
     .cell-center {{ color: #2B1111; white-space: nowrap; }}
     .cell-wrap {{ color: #2B1111; white-space: normal; word-break: break-word; font-size: 9.2px; }}
 
-    /* Tabel Historis PO Retanning */
+    /* Tabel Historis PO Retanning (tetap tersedia jika dipanggil langsung) */
     .hist-wrapper {{ width: 100%; max-height: 72vh; overflow: auto; border: 1.5px solid #4A1414; border-radius: 8px; background: #FFF; }}
     table.hist-table {{ width: 100%; border-collapse: collapse; font-size: 10.5px; }}
     table.hist-table th, table.hist-table td {{ border: 1px solid #4A1414; padding: 4px 6px; text-align: center; }}
@@ -275,13 +275,12 @@ st.markdown(
 )
 
 # --- NAVIGASI SIDEBAR ---
-if "active_page" not in st.session_state:
+if "active_page" not in st.session_state or st.session_state["active_page"] not in {"Overview WIP", "1 Page View"}:
     st.session_state["active_page"] = "Overview WIP"
 
 PAGES = [
     ("Overview WIP", "Overview WIP"),
     ("1 Page View", "1 Page View"),
-    ("Historis PO Retanning", "Historis PO Retanning"),
 ]
 
 with st.sidebar:
@@ -373,18 +372,20 @@ def get_unique_opts_ci(df: pd.DataFrame, candidates: set) -> list:
     return ["Semua"] + sorted(vals.values(), key=lambda x: x.lower())
 
 
-def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[str, set]]) -> pd.DataFrame:
+def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[list[str] | str, set]]) -> pd.DataFrame:
     if df.empty:
         return df
     out = df.copy()
     for val, cands in filter_pairs:
-        if val == "Semua":
+        selected = [val] if isinstance(val, str) else list(val)
+        selected = [v for v in selected if v and v != "Semua"]
+        if not selected:
             continue
         col = find_col_ci(out, cands)
         if col is None:
             return out.iloc[0:0]
-        target = norm_exact(val)
-        out = out[out[col].fillna("").astype(str).str.strip().str.lower() == target]
+        targets = {norm_exact(v) for v in selected}
+        out = out[out[col].fillna("").astype(str).str.strip().str.lower().isin(targets)]
     return out
 
 
@@ -582,7 +583,7 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (FILTER RAMPING KIRI + TOTAL KPI KANAN)
+# HALAMAN 0: OVERVIEW WIP (MULTI-SELECT FILTER KIRI + TOTAL KPI KANAN)
 # ==============================================================================
 def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> pd.DataFrame:
     rows = []
@@ -637,12 +638,12 @@ def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> p
     return pd.DataFrame(rows)
 
 
-def unique_exact_opts(series: pd.Series) -> list[str]:
+def unique_exact_opts_multi(series: pd.Series) -> list[str]:
     seen = {}
     for v in series.fillna("").astype(str).str.strip().unique():
         if v and v.lower() != "nan" and not v.startswith("#"):
             seen.setdefault(v.lower(), v)
-    return ["Semua"] + sorted(seen.values(), key=lambda x: x.lower())
+    return sorted(seen.values(), key=lambda x: x.lower())
 
 
 def load_tls_scorecard_summary(
@@ -651,8 +652,14 @@ def load_tls_scorecard_summary(
     artikel_col: str, origin_col: str, jenis_col: str,
     sqft_sum_range: bool = False, row_start: int = 4, row_end: int = 33,
     default_title: str = "Scorecard",
-    sel_artikel: str = "Semua", sel_grade: str = "Semua", sel_jenis: str = "Semua",
+    sel_artikel: list[str] | None = None,
+    sel_grade: list[str] | None = None,
+    sel_jenis: list[str] | None = None,
 ) -> dict:
+    sel_artikel = sel_artikel or []
+    sel_grade = sel_grade or []
+    sel_jenis = sel_jenis or []
+
     n_rows, n_cols = raw.shape
 
     def safe_cell(r: int, c: int) -> str:
@@ -668,10 +675,10 @@ def load_tls_scorecard_summary(
             c_grade = c_scan
             break
 
-    is_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
-    t_art = norm_exact(sel_artikel)
-    t_grd = norm_exact(sel_grade)
-    t_jns = norm_exact(sel_jenis)
+    is_filtered = bool(sel_artikel or sel_grade or sel_jenis)
+    t_art = {norm_exact(v) for v in sel_artikel}
+    t_grd = {norm_exact(v) for v in sel_grade}
+    t_jns = {norm_exact(v) for v in sel_jenis}
 
     minor_cnt = major_cnt = critical_cnt = 0
     filtered_lot = 0
@@ -690,12 +697,12 @@ def load_tls_scorecard_summary(
         if not any((art_val, ori_val, jns_val, lot_raw, safe_cell(r, c_sqft), tls_val)):
             continue
 
-        if sel_artikel != "Semua" and norm_exact(art_val) != t_art:
+        if t_art and norm_exact(art_val) not in t_art:
             continue
-        if sel_jenis != "Semua" and norm_exact(jns_val) != t_jns:
+        if t_jns and norm_exact(jns_val) not in t_jns:
             continue
-        if sel_grade != "Semua":
-            if c_grade is None or norm_exact(grd_val) != t_grd:
+        if t_grd:
+            if c_grade is None or norm_exact(grd_val) not in t_grd:
                 continue
 
         if is_filtered:
@@ -919,56 +926,68 @@ def render_page_overview_wip():
             blocks, raw_sheet = load_and_parse_1pv()
             pool_df = build_overview_filter_pool(raw_sheet, blocks)
 
-            for k in ("ov_filter_artikel", "ov_filter_grade", "ov_filter_jenis"):
-                if k not in st.session_state:
-                    st.session_state[k] = "Semua"
+            for k in ("ov_filter_artikel_ms", "ov_filter_grade_ms", "ov_filter_jenis_ms"):
+                if k not in st.session_state or not isinstance(st.session_state[k], list):
+                    st.session_state[k] = []
 
-            cur_art = st.session_state["ov_filter_artikel"]
-            cur_grd = st.session_state["ov_filter_grade"]
-            cur_jns = st.session_state["ov_filter_jenis"]
+            cur_art = list(st.session_state["ov_filter_artikel_ms"])
+            cur_grd = list(st.session_state["ov_filter_grade_ms"])
+            cur_jns = list(st.session_state["ov_filter_jenis_ms"])
 
-            def filter_pool(df_in: pd.DataFrame, art: str, grd: str, jns: str) -> pd.DataFrame:
+            def filter_pool_multi(df_in: pd.DataFrame, art: list[str], grd: list[str], jns: list[str]) -> pd.DataFrame:
                 out = df_in
-                if art != "Semua" and not out.empty:
-                    out = out[out["artikel"].str.strip().str.lower() == norm_exact(art)]
-                if grd != "Semua" and not out.empty:
-                    out = out[out["grade"].str.strip().str.lower() == norm_exact(grd)]
-                if jns != "Semua" and not out.empty:
-                    out = out[out["jenis"].str.strip().str.lower() == norm_exact(jns)]
+                if art and not out.empty:
+                    t_art = {norm_exact(v) for v in art}
+                    out = out[out["artikel"].str.strip().str.lower().isin(t_art)]
+                if grd and not out.empty:
+                    t_grd = {norm_exact(v) for v in grd}
+                    out = out[out["grade"].str.strip().str.lower().isin(t_grd)]
+                if jns and not out.empty:
+                    t_jns = {norm_exact(v) for v in jns}
+                    out = out[out["jenis"].str.strip().str.lower().isin(t_jns)]
                 return out
 
-            opts_artikel = unique_exact_opts(filter_pool(pool_df, "Semua", cur_grd, cur_jns)["artikel"])
-            opts_grade = unique_exact_opts(filter_pool(pool_df, cur_art, "Semua", cur_jns)["grade"])
-            opts_jenis = unique_exact_opts(filter_pool(pool_df, cur_art, cur_grd, "Semua")["jenis"])
+            opts_artikel = unique_exact_opts_multi(filter_pool_multi(pool_df, [], cur_grd, cur_jns)["artikel"])
+            opts_grade = unique_exact_opts_multi(filter_pool_multi(pool_df, cur_art, [], cur_jns)["grade"])
+            opts_jenis = unique_exact_opts_multi(filter_pool_multi(pool_df, cur_art, cur_grd, [])["jenis"])
 
-            if cur_art not in opts_artikel:
-                st.session_state["ov_filter_artikel"] = "Semua"
-                cur_art = "Semua"
-            if cur_grd not in opts_grade:
-                st.session_state["ov_filter_grade"] = "Semua"
-                cur_grd = "Semua"
-            if cur_jns not in opts_jenis:
-                st.session_state["ov_filter_jenis"] = "Semua"
-                cur_jns = "Semua"
+            st.session_state["ov_filter_artikel_ms"] = [v for v in cur_art if v in opts_artikel]
+            st.session_state["ov_filter_grade_ms"] = [v for v in cur_grd if v in opts_grade]
+            st.session_state["ov_filter_jenis_ms"] = [v for v in cur_jns if v in opts_jenis]
 
-            # Baris atas: Filter ramping di kiri + Ringkasan Total PO, Sqft, Minor, Major, Critical di kanan
-            col_filter, col_kpi = st.columns([4.4, 7.6], vertical_alignment="center")
+            # Baris atas: Multi-select filter ramping di kiri + Ringkasan Total KPI di kanan
+            col_filter, col_kpi = st.columns([4.8, 7.2], vertical_alignment="center")
             with col_filter:
-                fc1, fc2, fc3, fc4 = st.columns([1.8, 1.0, 1.0, 0.7], vertical_alignment="bottom")
+                fc1, fc2, fc3, fc4 = st.columns([1.9, 1.0, 1.0, 0.7], vertical_alignment="bottom")
                 with fc1:
-                    sel_artikel = st.selectbox("Artikel (C6)", opts_artikel, key="ov_filter_artikel")
+                    sel_artikel = st.multiselect(
+                        "Artikel (C6)",
+                        opts_artikel,
+                        key="ov_filter_artikel_ms",
+                        placeholder="Semua Artikel",
+                    )
                 with fc2:
-                    sel_grade = st.selectbox("Grade (C7)", opts_grade, key="ov_filter_grade")
+                    sel_grade = st.multiselect(
+                        "Grade (C7)",
+                        opts_grade,
+                        key="ov_filter_grade_ms",
+                        placeholder="Semua Grade",
+                    )
                 with fc3:
-                    sel_jenis = st.selectbox("Jenis (C8)", opts_jenis, key="ov_filter_jenis")
+                    sel_jenis = st.multiselect(
+                        "Jenis (C8)",
+                        opts_jenis,
+                        key="ov_filter_jenis_ms",
+                        placeholder="Semua Jenis",
+                    )
                 with fc4:
                     if st.button("Reset", key="ov_reset_filters", use_container_width=True):
-                        st.session_state["ov_filter_artikel"] = "Semua"
-                        st.session_state["ov_filter_grade"] = "Semua"
-                        st.session_state["ov_filter_jenis"] = "Semua"
+                        st.session_state["ov_filter_artikel_ms"] = []
+                        st.session_state["ov_filter_grade_ms"] = []
+                        st.session_state["ov_filter_jenis_ms"] = []
                         st.rerun()
 
-            is_ov_filtered = not (sel_artikel == "Semua" and sel_grade == "Semua" and sel_jenis == "Semua")
+            is_ov_filtered = bool(sel_artikel or sel_grade or sel_jenis)
 
             cards = [
                 load_tls_scorecard_summary(
@@ -1256,133 +1275,6 @@ def render_page_1_page_view():
 
 
 # ==============================================================================
-# HALAMAN 2: HISTORIS PO RETANNING
-# ==============================================================================
-def is_valid_cell(val: str) -> bool:
-    s = str(val).strip()
-    return bool(s and s not in {"-", "–", "—", "0", "nan", "None"} and not s.startswith("#"))
-
-
-@st.cache_data(ttl=60)
-def load_po_retanning_history():
-    raw = pd.read_csv(GVIZ_PO_RET_URL, header=None, dtype=str).fillna("")
-    n_rows, n_cols = raw.shape
-    et_idx, fe_idx = col_to_idx_0("ET"), min(col_to_idx_0("FE"), n_cols - 1)
-    if n_rows < 10 or et_idx >= n_cols:
-        return pd.DataFrame(), [], None
-
-    po_keywords = {"nomor po", "no. po", "no po", "po", "no.po"}
-    po_col_idx = next((c for r in range(min(9, n_rows)) for c in range(et_idx) if str(raw.iat[r, c]).strip().lower() in po_keywords), 0)
-
-    header_rows = [[str(raw.iat[r, c]).strip() for c in range(et_idx, fe_idx + 1)] for r in range(min(9, n_rows))]
-    header_rows = [h for h in header_rows if any(h)]
-    n_et_fe = fe_idx - et_idx + 1
-    raw_group = header_rows[-2] if len(header_rows) >= 2 else [""] * n_et_fe
-    raw_sub = header_rows[-1] if header_rows else [idx_to_col_letter(c) for c in range(et_idx, fe_idx + 1)]
-
-    group_headers, last_grp = [], ""
-    for g in raw_group:
-        if g: last_grp = g
-        group_headers.append(last_grp or "UMUM")
-
-    col_meta = []
-    for offset in range(n_et_fe):
-        c_idx = et_idx + offset
-        col_let, grp_name = idx_to_col_letter(c_idx), group_headers[offset]
-        sub_name = raw_sub[offset] or col_let
-        col_meta.append({
-            "col_idx": c_idx, "col_letter": col_let, "group": grp_name, "sub": sub_name,
-            "key": f"{col_let}__{grp_name}__{sub_name}",
-            "is_tls": any(k in sub_name.lower() for k in ("tls", "light", "status")),
-        })
-
-    records = []
-    for r in range(9, n_rows):
-        no_po = str(raw.iat[r, po_col_idx]).strip()
-        if not is_valid_cell(no_po) or no_po.lower() in (po_keywords | {"total", "subtotal", "grand total"}):
-            continue
-        vals, filled, has_prob, has_pot = {}, [], False, False
-        for m in col_meta:
-            v = str(raw.iat[r, m["col_idx"]]).strip()
-            vals[m["key"]] = v
-            if is_valid_cell(v):
-                filled.append(f"{m['group']} ({m['sub']})")
-                if "PROBLEM" in v.upper(): has_prob = True
-                if "POTENTIAL" in v.upper(): has_pot = True
-        if filled:
-            records.append({"Row_Sheet": r + 1, "Nomor PO": no_po, "_filled_count": len(filled), "_filled_summary": ", ".join(filled), "_has_problem": has_prob, "_has_potential": has_pot, **vals})
-    return pd.DataFrame(records), col_meta, idx_to_col_letter(po_col_idx)
-
-
-def render_page_historis_po():
-    st.markdown('<div class="dash-banner"><div class="dash-banner-title">DATA HISTORIS — PO RETANNING (KOLOM ET – FE)</div><div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • TLS & Remarks Masing-Masing Bagian</div></div>', unsafe_allow_html=True)
-    try:
-        df_hist, col_meta, po_col_letter = load_po_retanning_history()
-    except Exception as e:
-        st.error(f"Gagal membaca sheet `PO RETANNING`: {e}"); st.stop()
-    if df_hist.empty:
-        st.info("Belum ditemukan Nomor PO historis."); st.stop()
-
-    all_groups = sorted({m["group"] for m in col_meta if m["group"]})
-    fc1, fc2, fc3, fc4 = st.columns([2.2, 1.5, 1.4, 1.3])
-    with fc1: search_po = st.text_input("Cari Nomor PO / Remarks", placeholder="Ketik Nomor PO atau catatan...")
-    with fc2: sel_bagian = st.selectbox("Filter Bagian (ET – FE)", ["Semua Bagian"] + all_groups)
-    with fc3: sel_tls = st.selectbox("Filter Status TLS", ["Semua Status", "PROBLEM", "POTENTIAL", "Selain Problem/Potential"])
-    with fc4: st.write(""); st.write(""); only_filled = st.checkbox("Hanya PO terisi di Bagian ini", value=True)
-
-    visible_meta = col_meta if sel_bagian == "Semua Bagian" else [m for m in col_meta if m["group"] == sel_bagian]
-    fdf = df_hist.copy()
-    if search_po.strip():
-        q = search_po.strip().lower()
-        mask = fdf["Nomor PO"].str.lower().str.contains(q, na=False)
-        for m in visible_meta: mask |= fdf[m["key"]].astype(str).str.lower().str.contains(q, na=False)
-        fdf = fdf[mask]
-    if sel_tls == "PROBLEM": fdf = fdf[fdf["_has_problem"]]
-    elif sel_tls == "POTENTIAL": fdf = fdf[fdf["_has_potential"]]
-    elif sel_tls == "Selain Problem/Potential": fdf = fdf[(~fdf["_has_problem"]) & (~fdf["_has_potential"])]
-    if sel_bagian != "Semua Bagian" and only_filled and not fdf.empty:
-        mask = pd.Series(False, index=fdf.index)
-        for m in visible_meta: mask |= fdf[m["key"]].apply(is_valid_cell)
-        fdf = fdf[mask]
-
-    s1, s2, s3, s4 = st.columns(4)
-    for col, title, val, sub, color in (
-        (s1, "Total Nomor PO Historis", f"{format_int(len(fdf))} PO", f"Kolom {po_col_letter}", "#4A1414"),
-        (s2, "PO Status PROBLEM", f"{format_int(int(fdf['_has_problem'].sum()) if not fdf.empty else 0)} PO", "Kolom TLS", "#C94E4E"),
-        (s3, "PO Status POTENTIAL", f"{format_int(int(fdf['_has_potential'].sum()) if not fdf.empty else 0)} PO", "Kolom TLS", "#F39C12"),
-        (s4, "Total Catatan Terisi", format_int(int(fdf["_filled_count"].sum()) if not fdf.empty else 0), "ET – FE", "#B7DABB"),
-    ):
-        with col:
-            st.markdown(f'<div class="sc-stage-box" style="border-top-color:{color};"><div class="sc-stage-title">{title}</div><div class="sc-stage-sqft" style="font-size:19px;">{val}</div><div class="sc-stage-sub">{sub}</div></div>', unsafe_allow_html=True)
-
-    st.markdown("<hr>", unsafe_allow_html=True)
-    if fdf.empty:
-        st.warning("Tidak ada Nomor PO historis yang sesuai filter.")
-    else:
-        spans = []
-        for m in visible_meta:
-            if spans and spans[-1][0] == m["group"]: spans[-1][1] += 1
-            else: spans.append([m["group"], 1])
-        html = '<div class="hist-wrapper"><table class="hist-table"><thead><tr><th class="sticky-po" rowspan="2">NOMOR PO</th>'
-        html += "".join(f'<th colspan="{sp}">{g}</th>' for g, sp in spans) + "</tr><tr>"
-        html += "".join(f'<th title="Kolom {m["col_letter"]}">{m["sub"]}</th>' for m in visible_meta) + "</tr></thead><tbody>"
-        for _, row in fdf.iterrows():
-            html += f'<tr><td class="sticky-po" title="Baris {row["Row_Sheet"]}">{row["Nomor PO"]}</td>'
-            for m in visible_meta:
-                v = str(row.get(m["key"], "")).strip()
-                if not is_valid_cell(v): html += '<td class="cell-empty">-</td>'
-                elif "CRITICAL" in v.upper(): html += f'<td class="hist-tls-critical">{v}</td>'
-                elif "MAJOR" in v.upper(): html += f'<td class="hist-tls-major">{v}</td>'
-                elif "MINOR" in v.upper(): html += f'<td class="hist-tls-minor">{v}</td>'
-                elif "PROBLEM" in v.upper(): html += f'<td class="hist-tls-problem">{v}</td>'
-                elif "POTENTIAL" in v.upper(): html += f'<td class="hist-tls-potential">{v}</td>'
-                elif m["is_tls"]: html += f'<td class="hist-tls-ok">{v}</td>'
-                else: html += f'<td class="cell-remark">{v}</td>'
-            html += "</tr>"
-        st.markdown(html + "</tbody></table></div>", unsafe_allow_html=True)
-
-
-# ==============================================================================
 # FLOATING CHATBOT: DOMBING & CHAT USER
 # ==============================================================================
 DEPT_EMAIL_MAP = {
@@ -1621,10 +1513,8 @@ def render_floating_chatbot():
 # --- ROUTING ---
 if selected_page == "Overview WIP":
     render_page_overview_wip()
-elif selected_page == "1 Page View":
-    render_page_1_page_view()
 else:
-    render_page_historis_po()
+    render_page_1_page_view()
 
 render_floating_chatbot()
 _target = st.session_state.pop("open_dialog_now", None)
