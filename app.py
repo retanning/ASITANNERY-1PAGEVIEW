@@ -37,11 +37,12 @@ EXPORT_TLS_HF_URL = (
 )
 
 # --- SUMBER DATA MASTER TRACEABILITY PO (ON-DEMAND LOOKUP) ---
-MASTER_PO_RET_SHEET_ID = "1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0"
+MASTER_PO_RET_SHEET_ID = "1XVpCzIJxETOCgQDylW88Cq9UtVZlfp8QRxRF5_h-GOY"
+MASTER_PO_RET_GID = "397593779"
 MASTER_PO_RET_SHEET = "PO RETANNING"
 GVIZ_MASTER_PO_RET_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_PO_RET_SHEET_ID}"
-    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_PO_RET_SHEET)}"
+    f"/export?format=csv&gid={MASTER_PO_RET_GID}"
 )
 
 MASTER_TCWB_SHEET_ID = "1XVpCzIJxETOCgQDylW88Cq9UtVZlfp8QRxRF5_h-GOY"
@@ -1066,8 +1067,8 @@ def render_simple_trace_table_html(headers: list[str], rows: list[list[str]], ma
 
 def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str | None]:
     """
-    Spreadsheet PO Retanning - sheet PO RETANNING
-    Kolom: Artikel (I6:I), Origin (J6:J), Grade Finish (S6:S), Thickness (P6:P), Size (Q6:Q)
+    Spreadsheet PO Retanning (gid=397593779) - sheet PO RETANNING
+    Kolom: Artikel (I), Origin (J), Jenis (N), Grade Finish (S), Thickness (P), Size (Q)
     """
     try:
         raw = load_csv_raw_cached(GVIZ_MASTER_PO_RET_URL)
@@ -1075,7 +1076,7 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
         return [], f"Gagal membaca Master PO Retanning (`{MASTER_PO_RET_SHEET}`): {e}"
 
     target = norm_exact(selected_po)
-    c_i, c_j, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "P", "Q", "S"))
+    c_i, c_j, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "N", "P", "Q", "S"))
 
     def safe(r: int, c: int) -> str:
         return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
@@ -1084,7 +1085,6 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
     # Baris 6 Excel = index 5
     for r in range(5, raw.shape[0]):
         row_matches = False
-        # Cek kolom D dulu (umum di PO RETANNING), lalu kolom B/C/A/E jika berbeda
         for c_scan in (col_to_idx_0("D"), col_to_idx_0("B"), col_to_idx_0("C"), col_to_idx_0("A"), col_to_idx_0("E")):
             if norm_exact(safe(r, c_scan)) == target:
                 row_matches = True
@@ -1092,11 +1092,12 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
         if row_matches:
             rows.append([
                 selected_po,
-                safe(r, c_i),
-                safe(r, c_j),
-                safe(r, c_s),
-                safe(r, c_p),
-                safe(r, c_q),
+                safe(r, c_i),  # Artikel
+                safe(r, c_j),  # Origin
+                safe(r, c_n),  # Jenis
+                safe(r, c_s),  # Grade Finish
+                safe(r, c_p),  # Thickness
+                safe(r, c_q),  # Size
             ])
     return rows, None
 
@@ -1136,7 +1137,6 @@ def lookup_tabel_2_tc_wb(selected_po: str) -> tuple[list[str], list[list[str]], 
     if not matched_indices:
         return [], [], [], "-"
 
-    # Tentukan baris header (cari baris sebelum data pertama yang punya label teks)
     header_row = 0
     for r_scan in range(min(10, matched_indices[0])):
         non_empty = sum(1 for c in range(raw.shape[1]) if str(raw.iat[r_scan, c]).strip())
@@ -1144,7 +1144,6 @@ def lookup_tabel_2_tc_wb(selected_po: str) -> tuple[list[str], list[list[str]], 
             header_row = r_scan
             break
 
-    # Ambil hanya kolom yang berisi data di baris yang cocok
     active_cols = [
         c for c in range(raw.shape[1])
         if any(str(raw.iat[r, c]).strip() for r in matched_indices)
@@ -1158,7 +1157,6 @@ def lookup_tabel_2_tc_wb(selected_po: str) -> tuple[list[str], list[list[str]], 
         for r in matched_indices
     ]
 
-    # Ekstrak kandidat No PO / Lot asal dari baris yang ditemukan (selain PO yang dicari)
     po_pattern = re.compile(r"^[A-Z]{1,3}[\.\-\s]?\d+[A-Z0-9\.\-/]*$", re.I)
     lot_candidates = []
     seen = {target}
@@ -2122,7 +2120,7 @@ def render_page_overview_wip():
                 st.warning(t1_err)
             st.markdown(
                 render_simple_trace_table_html(
-                    ["No PO", "Artikel", "Origin", "Grade Finish", "Thickness", "Size"],
+                    ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
                     t1_rows,
                 ),
                 unsafe_allow_html=True,
