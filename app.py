@@ -28,6 +28,14 @@ GVIZ_PO_TAN_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tq
 SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
+# --- SUMBER DATA TAB TLS HASIL FINISH ---
+TLS_HF_SHEET_ID = "1G9YDvp1y2ZTsYpy1kutTuJH32X-Hn0aPo_g49PmcO1w"
+TLS_HF_GID = "1415415438"
+EXPORT_TLS_HF_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TLS_HF_SHEET_ID}"
+    f"/export?format=csv&gid={TLS_HF_GID}"
+)
+
 
 # --- HELPER GAMBAR LOKAL ---
 def find_local_image(filename: str) -> Path | None:
@@ -164,7 +172,7 @@ st.markdown(
         padding: 0 !important;
     }}
 
-    /* Tombol Menu Tidak Aktif (Rata Kiri, Jarak Rapat & Bersih) */
+    /* Tombol Menu Tidak Aktif */
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
         background: transparent !important;
         color: rgba(255, 255, 255, 0.86) !important;
@@ -201,7 +209,7 @@ st.markdown(
         padding-left: 0.9rem !important;
     }}
 
-    /* Item Menu Aktif (Rata Kiri, Tanpa Badge AKTIF, Jarak Rapat & Tidak Mepet Label) */
+    /* Item Menu Aktif */
     .sb-active-card {{
         border-left: 3.5px solid #85C79A;
         border-bottom: 1.5px solid rgba(133, 199, 154, 0.45);
@@ -222,7 +230,7 @@ st.markdown(
         text-align: left;
     }}
 
-    /* Footer Sidebar Terkunci di Bawah & Sejajar Tengah */
+    /* Footer Sidebar Terkunci di Bawah */
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
         margin-top: auto !important;
         width: 100% !important;
@@ -300,7 +308,7 @@ st.markdown(
     .overview-banner-box img {{ width: 100%; height: 180px; display: block; object-fit: cover; object-position: 50% 22%; }}
     .sc-row-divider {{ height: 1px; width: 100%; border: none; background: linear-gradient(90deg, transparent 0%, #B8C2CC 15%, #B8C2CC 85%, transparent 100%); box-shadow: 0 2px 5px rgba(74,20,20,0.16); margin: 8px 0 14px 0; }}
 
-    /* Top Summary Strip (Filter Kiri + Total KPI Kanan) */
+    /* Top Summary Strip */
     .ov-summary-grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 100%; align-items: stretch; }}
     .ov-sum-card {{
         background: #FFFFFF;
@@ -363,9 +371,16 @@ st.markdown(
     table.tls-inline-table th {{ background: #4A1414; color: #F8FCAC; padding: 4px; border: 1px solid #4A1414; text-align: center; font-weight: 800; white-space: nowrap; }}
     table.tls-inline-table td {{ padding: 4px; border: 1px solid #DCE2E6; text-align: center; color: #2B1111; }}
     .sc-tls-safe-note {{ font-size: 10px; font-weight: 700; text-align: center; color: #1B4D2E; padding: 6px 4px; }}
-    .badge-tls-critical {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
-    .badge-tls-major {{ background: #D97724; color: #FFF; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
-    .badge-tls-minor {{ background: #F4D03F; color: #3E2723; font-weight: 800; padding: 1.5px 6px; border-radius: 8px; font-size: 9.2px; white-space: nowrap; }}
+    .badge-tls-critical {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 2px 7px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
+    .badge-tls-major {{ background: #D97724; color: #FFF; font-weight: 800; padding: 2px 7px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
+    .badge-tls-minor {{ background: #F4D03F; color: #3E2723; font-weight: 800; padding: 2px 7px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
+    .badge-tls-green {{ background: #2E8B57; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
+    .badge-tls-orange {{ background: #D97724; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
+    .badge-tls-red {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
+    .tls-hf-dot {{ width: 16px; height: 16px; border-radius: 50%; display: inline-block; vertical-align: middle; box-shadow: 0 1px 3px rgba(0,0,0,0.28); }}
+    .tls-hf-dot-green {{ background: #2E8B57; }}
+    .tls-hf-dot-orange {{ background: #D97724; }}
+    .tls-hf-dot-red {{ background: #C93B3B; }}
 
     /* Tabel Historis TLS + Freeze Kolom No PO & Warna */
     .hist-table-wrap {{
@@ -445,6 +460,7 @@ st.markdown(
     }}
 
     .hist-nowrap {{ white-space: nowrap; text-align: center; }}
+    .hist-num {{ white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }}
     .hist-left {{ text-align: left; min-width: 135px; }}
     .hist-count-info {{
         font-size: 12px;
@@ -529,7 +545,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- NAVIGASI SIDEBAR (GAYA DASHBOARD WIP INVENTORY) ---
+# --- NAVIGASI SIDEBAR ---
 if "active_page" not in st.session_state or st.session_state["active_page"] not in {"Overview WIP", "1 Page View"}:
     st.session_state["active_page"] = "Overview WIP"
 
@@ -608,6 +624,10 @@ def col_to_idx_0(col_letter: str) -> int:
 
 def norm_exact(val) -> str:
     return str(val).strip().lower()
+
+
+def is_checked(val: str) -> bool:
+    return str(val).strip().upper() in {"TRUE", "1", "YA", "YES", "✓", "☑"}
 
 
 def find_col_ci(df: pd.DataFrame, candidates: set) -> str | None:
@@ -720,7 +740,6 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
 
     rows: list[dict] = []
 
-    # 1) PO TANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, K15=Posisi, M15=TLS Tanning, N15=Remark
     if not raw_tan.empty:
         c_po, c_warna, c_ori, c_grd = map(col_to_idx_0, ("D", "E", "F", "H"))
         c_pos, c_tls, c_rem = map(col_to_idx_0, ("K", "M", "N"))
@@ -744,7 +763,6 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
                 rec[rk] = ""
             rows.append(rec)
 
-    # 2) PO RETANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, L15=Posisi, ET15..FE15 (6 pasang kolom)
     if not raw_ret.empty:
         c_po, c_warna, c_ori, c_grd, c_pos = map(col_to_idx_0, ("D", "E", "F", "H", "L"))
         for r in range(14, raw_ret.shape[0]):
@@ -807,6 +825,163 @@ def render_historis_tls_table_html(df: pd.DataFrame) -> str:
             else:
                 tds += f"<td class='{cls}'>{raw_val}</td>"
         body_rows += f"<tr>{tds}</tr>"
+
+    return (
+        '<div class="hist-table-wrap"><table class="hist-tls-table">'
+        f'<thead><tr>{thead_html}</tr></thead>'
+        f'<tbody>{body_rows}</tbody>'
+        '</table></div>'
+    )
+
+
+# ==============================================================================
+# PARSER TAB BARU: TLS HASIL FINISH
+# ==============================================================================
+@st.cache_data(ttl=60, show_spinner=False)
+def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
+    """
+    Membaca spreadsheet TLS Hasil Finish (gid=1415415438):
+    - No PO (B10:B)
+    - Warna (G10:G)
+    - Origin (F10:F)
+    - Jenis (E10:E)
+    - Grade Finish (H10:H)
+    - Thickness (I10:I)
+    - Size (J10:J)
+    - Grade Pickle (D10:D)
+    - Lembar (K10:K)
+    - Sqft (O10:O, sejajar baris 10 No PO)
+    - TLS Checkbox: P=Hijau, Q=Orange, R=Merah
+    """
+    cols = [
+        "No PO", "Warna", "Origin", "Jenis", "Grade Finish",
+        "Thickness", "Size", "Grade Pickle", "Lembar", "Sqft",
+        "TLS_Hijau", "TLS_Orange", "TLS_Merah", "TLS Label",
+    ]
+    try:
+        raw = pd.read_csv(EXPORT_TLS_HF_URL, header=None, dtype=str).fillna("")
+    except Exception as e:
+        return pd.DataFrame(columns=cols), f"Gagal membaca spreadsheet TLS Hasil Finish: {e}"
+
+    def safe_cell(r: int, c: int) -> str:
+        if r < raw.shape[0] and c < raw.shape[1]:
+            val = str(raw.iat[r, c]).strip()
+            return "" if val.lower() == "nan" else val
+        return ""
+
+    c_po = col_to_idx_0("B")
+    c_gp = col_to_idx_0("D")
+    c_jns = col_to_idx_0("E")
+    c_ori = col_to_idx_0("F")
+    c_wrn = col_to_idx_0("G")
+    c_gf = col_to_idx_0("H")
+    c_thk = col_to_idx_0("I")
+    c_siz = col_to_idx_0("J")
+    c_lbr = col_to_idx_0("K")
+    c_sqft = col_to_idx_0("O")
+    c_p = col_to_idx_0("P")
+    c_q = col_to_idx_0("Q")
+    c_r = col_to_idx_0("R")
+
+    rows: list[dict] = []
+    # Baris 10 Excel = index 9
+    for r in range(9, raw.shape[0]):
+        no_po = safe_cell(r, c_po)
+        if not no_po:
+            continue
+        p_on = is_checked(safe_cell(r, c_p))
+        q_on = is_checked(safe_cell(r, c_q))
+        r_on = is_checked(safe_cell(r, c_r))
+
+        tls_labels = []
+        if p_on:
+            tls_labels.append("Hijau")
+        if q_on:
+            tls_labels.append("Orange")
+        if r_on:
+            tls_labels.append("Merah")
+
+        rows.append({
+            "No PO": no_po,
+            "Warna": safe_cell(r, c_wrn),
+            "Origin": safe_cell(r, c_ori),
+            "Jenis": safe_cell(r, c_jns),
+            "Grade Finish": safe_cell(r, c_gf),
+            "Thickness": safe_cell(r, c_thk),
+            "Size": safe_cell(r, c_siz),
+            "Grade Pickle": safe_cell(r, c_gp),
+            "Lembar": safe_cell(r, c_lbr),
+            "Sqft": safe_cell(r, c_sqft),
+            "TLS_Hijau": p_on,
+            "TLS_Orange": q_on,
+            "TLS_Merah": r_on,
+            "TLS Label": ", ".join(tls_labels) if tls_labels else "Kosong",
+        })
+
+    if not rows:
+        return pd.DataFrame(columns=cols), None
+    return pd.DataFrame(rows, columns=cols), None
+
+
+def render_tls_hf_badge_html(p_on: bool, q_on: bool, r_on: bool) -> str:
+    badges = []
+    if p_on:
+        badges.append('<span class="badge-tls-green">Hijau</span>')
+    if q_on:
+        badges.append('<span class="badge-tls-orange">Orange</span>')
+    if r_on:
+        badges.append('<span class="badge-tls-red">Merah</span>')
+    if not badges:
+        return "-"
+    return " ".join(badges)
+
+
+def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
+    if df.empty:
+        return '<div class="sc-tls-safe-note" style="padding:18px;font-size:12px;">Tidak ada data yang sesuai dengan filter.</div>'
+
+    headers = [
+        ("No PO", "hist-sticky-1"),
+        ("Warna", "hist-sticky-2"),
+        ("Origin", ""),
+        ("Jenis", ""),
+        ("Grade Finish", ""),
+        ("Thickness", ""),
+        ("Size", ""),
+        ("Grade Pickle", ""),
+        ("Lembar", ""),
+        ("Sqft", ""),
+        ("TLS", ""),
+    ]
+    thead_html = "".join(
+        f"<th class='{cls}'>{lbl}</th>" if cls else f"<th>{lbl}</th>"
+        for lbl, cls in headers
+    )
+
+    body_rows = ""
+    for _, row in df.iterrows():
+        lbr_raw = str(row["Lembar"]).strip()
+        lbr_disp = format_int(parse_num(lbr_raw)) if lbr_raw else ""
+        sqft_raw = str(row["Sqft"]).strip()
+        sqft_disp = format_sqft(parse_num(sqft_raw)) if sqft_raw else ""
+        tls_html = render_tls_hf_badge_html(
+            bool(row["TLS_Hijau"]), bool(row["TLS_Orange"]), bool(row["TLS_Merah"])
+        )
+        body_rows += (
+            "<tr>"
+            f"<td class='hist-sticky-1'>{row['No PO']}</td>"
+            f"<td class='hist-sticky-2'>{row['Warna']}</td>"
+            f"<td class='hist-nowrap'>{row['Origin']}</td>"
+            f"<td class='hist-nowrap'>{row['Jenis']}</td>"
+            f"<td class='hist-nowrap'>{row['Grade Finish']}</td>"
+            f"<td class='hist-nowrap'>{row['Thickness']}</td>"
+            f"<td class='hist-nowrap'>{row['Size']}</td>"
+            f"<td class='hist-nowrap'>{row['Grade Pickle']}</td>"
+            f"<td class='hist-num'>{lbr_disp}</td>"
+            f"<td class='hist-num'>{sqft_disp}</td>"
+            f"<td class='hist-nowrap'>{tls_html}</td>"
+            "</tr>"
+        )
 
     return (
         '<div class="hist-table-wrap"><table class="hist-tls-table">'
@@ -1010,7 +1185,7 @@ def load_and_parse_1pv():
 
 
 # ==============================================================================
-# HALAMAN 0: OVERVIEW WIP (MULTI-SELECT FILTER KIRI + TOTAL KPI KANAN)
+# HALAMAN 0: OVERVIEW WIP
 # ==============================================================================
 def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> pd.DataFrame:
     rows = []
@@ -1346,7 +1521,11 @@ def render_page_overview_wip():
     if BANNER_IMG_URL:
         st.markdown(f'<div class="overview-banner-box"><img src="{BANNER_IMG_URL}" alt="Banner Overview WIP"></div>', unsafe_allow_html=True)
 
-    tab_ringkasan, tab_historis_tls = st.tabs(["Ringkasan 1 Page", "Historis TLS"])
+    tab_ringkasan, tab_historis_tls, tab_tls_hf = st.tabs([
+        "Ringkasan 1 Page",
+        "Historis TLS",
+        "TLS Hasil Finish",
+    ])
 
     with tab_ringkasan:
         try:
@@ -1517,7 +1696,6 @@ def render_page_overview_wip():
         for err_msg in hist_errors:
             st.warning(err_msg)
 
-        # Kontrol filter & ceklis
         hc1, hc2, hc3, hc4 = st.columns([2.2, 1.8, 1.9, 0.7], vertical_alignment="bottom")
         with hc1:
             po_opts = unique_exact_opts_multi(hist_df["No PO"]) if not hist_df.empty else []
@@ -1571,6 +1749,97 @@ def render_page_overview_wip():
             unsafe_allow_html=True,
         )
         st.markdown(render_historis_tls_table_html(view_df), unsafe_allow_html=True)
+
+    with tab_tls_hf:
+        hf_df, hf_err = load_tls_hasil_finish_data()
+        if hf_err:
+            st.error(hf_err)
+
+        hf_c1, hf_c2, hf_c3, hf_c4, hf_c5 = st.columns([1.8, 1.6, 1.2, 1.4, 0.7], vertical_alignment="bottom")
+        with hf_c1:
+            hf_po_opts = unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else []
+            if "hf_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_po_ms"], list):
+                st.session_state["hf_filter_po_ms"] = []
+            st.session_state["hf_filter_po_ms"] = [v for v in st.session_state["hf_filter_po_ms"] if v in hf_po_opts]
+            sel_hf_po = st.multiselect(
+                "Filter No PO",
+                hf_po_opts,
+                key="hf_filter_po_ms",
+                placeholder="Semua No PO",
+            )
+        with hf_c2:
+            hf_warna_opts = unique_exact_opts_multi(hf_df["Warna"]) if not hf_df.empty else []
+            if "hf_filter_warna_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_warna_ms"], list):
+                st.session_state["hf_filter_warna_ms"] = []
+            st.session_state["hf_filter_warna_ms"] = [v for v in st.session_state["hf_filter_warna_ms"] if v in hf_warna_opts]
+            sel_hf_warna = st.multiselect(
+                "Filter Warna",
+                hf_warna_opts,
+                key="hf_filter_warna_ms",
+                placeholder="Semua Warna",
+            )
+        with hf_c3:
+            hf_jenis_opts = unique_exact_opts_multi(hf_df["Jenis"]) if not hf_df.empty else []
+            if "hf_filter_jenis_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_jenis_ms"], list):
+                st.session_state["hf_filter_jenis_ms"] = []
+            st.session_state["hf_filter_jenis_ms"] = [v for v in st.session_state["hf_filter_jenis_ms"] if v in hf_jenis_opts]
+            sel_hf_jenis = st.multiselect(
+                "Filter Jenis",
+                hf_jenis_opts,
+                key="hf_filter_jenis_ms",
+                placeholder="Semua Jenis",
+            )
+        with hf_c4:
+            hf_tls_opts = ["Hijau", "Orange", "Merah", "Kosong"]
+            if "hf_filter_tls_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_tls_ms"], list):
+                st.session_state["hf_filter_tls_ms"] = []
+            sel_hf_tls = st.multiselect(
+                "Filter TLS",
+                hf_tls_opts,
+                key="hf_filter_tls_ms",
+                placeholder="Semua TLS",
+            )
+        with hf_c5:
+            if st.button("Reset", key="hf_reset_filters", use_container_width=True):
+                st.session_state["hf_filter_po_ms"] = []
+                st.session_state["hf_filter_warna_ms"] = []
+                st.session_state["hf_filter_jenis_ms"] = []
+                st.session_state["hf_filter_tls_ms"] = []
+                st.rerun()
+
+        hf_view = hf_df.copy()
+        if sel_hf_po and not hf_view.empty:
+            t_po = {norm_exact(v) for v in sel_hf_po}
+            hf_view = hf_view[hf_view["No PO"].str.strip().str.lower().isin(t_po)]
+        if sel_hf_warna and not hf_view.empty:
+            t_wrn = {norm_exact(v) for v in sel_hf_warna}
+            hf_view = hf_view[hf_view["Warna"].str.strip().str.lower().isin(t_wrn)]
+        if sel_hf_jenis and not hf_view.empty:
+            t_jns = {norm_exact(v) for v in sel_hf_jenis}
+            hf_view = hf_view[hf_view["Jenis"].str.strip().str.lower().isin(t_jns)]
+        if sel_hf_tls and not hf_view.empty:
+            mask = pd.Series(False, index=hf_view.index)
+            if "Hijau" in sel_hf_tls:
+                mask = mask | hf_view["TLS_Hijau"]
+            if "Orange" in sel_hf_tls:
+                mask = mask | hf_view["TLS_Orange"]
+            if "Merah" in sel_hf_tls:
+                mask = mask | hf_view["TLS_Merah"]
+            if "Kosong" in sel_hf_tls:
+                mask = mask | (~hf_view["TLS_Hijau"] & ~hf_view["TLS_Orange"] & ~hf_view["TLS_Merah"])
+            hf_view = hf_view[mask]
+
+        cnt_hijau = int(hf_view["TLS_Hijau"].sum()) if not hf_view.empty else 0
+        cnt_orange = int(hf_view["TLS_Orange"].sum()) if not hf_view.empty else 0
+        cnt_merah = int(hf_view["TLS_Merah"].sum()) if not hf_view.empty else 0
+        st.markdown(
+            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO • '
+            f'<span class="badge-tls-green">Hijau: {format_int(cnt_hijau)}</span> '
+            f'<span class="badge-tls-orange">Orange: {format_int(cnt_orange)}</span> '
+            f'<span class="badge-tls-red">Merah: {format_int(cnt_merah)}</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
 
 # ==============================================================================
