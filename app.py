@@ -35,19 +35,6 @@ def find_local_image(filename: str) -> Path | None:
 
 
 @st.cache_data(show_spinner=False)
-def get_refresh_icon_url(filename: str = "Refresh Symbol.png") -> str:
-    img_path = find_local_image(filename)
-    if img_path:
-        return f"data:image/png;base64,{base64.b64encode(img_path.read_bytes()).decode()}"
-    return (
-        "data:image/svg+xml;utf8,"
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
-        "stroke='%23EDF7BD' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>"
-        "<path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><polyline points='21 3 21 8 16 8'/></svg>"
-    )
-
-
-@st.cache_data(show_spinner=False)
 def get_mascot_image_info(filename: str = "Maskot_Tannery.png") -> tuple[str, str | None]:
     img_path = find_local_image(filename)
     if img_path:
@@ -63,7 +50,16 @@ def get_banner_image_url(filename: str = "Banner_1.jpeg") -> str:
     return ""
 
 
-REFRESH_ICON_URL = get_refresh_icon_url("Refresh Symbol.png")
+# Ikon Refresh gaya Google Chrome (SVG putih modern)
+CHROME_REFRESH_ICON_URL = (
+    "data:image/svg+xml;utf8,"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E8EAED'>"
+    "<path d='M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8"
+    "s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18"
+    "c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z'/>"
+    "</svg>"
+)
+
 MASCOT_IMG_URL, MASCOT_IMG_PATH = get_mascot_image_info("Maskot_Tannery.png")
 BANNER_IMG_URL = get_banner_image_url("Banner_1.jpeg")
 MASCOT_BTN_BG_CSS = (
@@ -109,13 +105,33 @@ st.markdown(
         flex-direction: column !important;
     }}
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-        gap: 0.55rem !important;
+        gap: 0.2rem !important;
+    }}
+
+    /* Tombol Panah Collapse / Sembunyikan Sidebar -> Putih */
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stSidebarHeader"] button,
+    section[data-testid="stSidebar"] button[aria-label*="Collapse"],
+    section[data-testid="stSidebar"] button[aria-label*="Hide"],
+    section[data-testid="stSidebar"] button[aria-label*="Close"] {{
+        color: #FFFFFF !important;
+    }}
+    [data-testid="stSidebarCollapseButton"] button svg,
+    [data-testid="stSidebarHeader"] button svg,
+    [data-testid="stSidebarCollapseButton"] button span,
+    [data-testid="stSidebarHeader"] button span,
+    section[data-testid="stSidebar"] button[aria-label*="Collapse"] svg,
+    section[data-testid="stSidebar"] button[aria-label*="Hide"] svg,
+    section[data-testid="stSidebar"] button[aria-label*="Close"] svg {{
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+        stroke: #FFFFFF !important;
     }}
 
     /* Header / Brand Sidebar */
     .sb-brand-wrap {{
-        padding: 0 0 14px 0;
-        margin: 0 0 16px 0;
+        padding: 0 0 12px 0;
+        margin: 0 0 12px 0;
         border-bottom: 1px solid rgba(237, 247, 189, 0.20);
     }}
     .sb-header-title {{
@@ -139,29 +155,35 @@ st.markdown(
         color: rgba(237, 247, 189, 0.58);
         text-transform: uppercase;
         letter-spacing: 1px;
-        margin: 2px 0 8px 2px;
+        margin: 0 0 4px 2px;
     }}
 
-    /* Tombol Menu Tidak Aktif (Bersih tanpa kotak default) */
+    /* Tombol Menu Tidak Aktif (Rata Kiri, Jarak Rapat & Bersih) */
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
         background: transparent !important;
-        color: rgba(255, 255, 255, 0.84) !important;
+        color: rgba(255, 255, 255, 0.86) !important;
         border: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         font-weight: 600 !important;
         font-size: 13.5px !important;
-        padding: 0.78rem 0.35rem !important;
-        min-height: 46px !important;
-        margin: 8px 0 4px 0 !important;
-        text-align: left !important;
+        padding: 0.62rem 0.65rem !important;
+        min-height: 40px !important;
+        margin: 2px 0 2px 0 !important;
+        display: flex !important;
+        align-items: center !important;
         justify-content: flex-start !important;
+        text-align: left !important;
         width: 100% !important;
         transition: all 0.2s ease !important;
     }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] > div,
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] [data-testid="stMarkdownContainer"],
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
         text-align: left !important;
         width: 100% !important;
         margin: 0 !important;
@@ -170,35 +192,28 @@ st.markdown(
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
         color: #EDF7BD !important;
         border-bottom-color: #85C79A !important;
-        padding-left: 0.65rem !important;
+        padding-left: 0.9rem !important;
     }}
 
-    /* Item Menu Aktif */
+    /* Item Menu Aktif (Rata Kiri, Tanpa Badge AKTIF, Jarak Rapat) */
     .sb-active-card {{
         border-left: 3.5px solid #85C79A;
         border-bottom: 1.5px solid rgba(133, 199, 154, 0.45);
         background: rgba(78, 141, 156, 0.22);
-        padding: 0.78rem 0.65rem;
-        min-height: 46px;
-        margin: 0 0 14px 0;
+        padding: 0.62rem 0.65rem;
+        min-height: 40px;
+        margin: 2px 0 4px 0;
         border-radius: 0 6px 0 0;
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
+        text-align: left;
     }}
     .sb-active-text {{
         font-size: 13.5px;
         font-weight: 800;
         color: #EDF7BD;
-    }}
-    .sb-active-badge {{
-        background-color: #85C79A;
-        color: #0D2540;
-        font-size: 9px;
-        font-weight: 900;
-        padding: 2px 7px;
-        border-radius: 4px;
-        letter-spacing: 0.3px;
+        text-align: left;
     }}
 
     /* Footer Sidebar Terkunci di Bawah */
@@ -227,20 +242,20 @@ st.markdown(
     }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
-        background: rgba(255, 255, 255, 0.08) url("{REFRESH_ICON_URL}") center/17px 17px no-repeat !important;
-        border: 1px solid rgba(133, 199, 154, 0.45) !important;
+        background: transparent url("{CHROME_REFRESH_ICON_URL}") center/20px 20px no-repeat !important;
+        border: none !important;
         box-shadow: none !important;
         border-radius: 50% !important;
-        width: 30px !important;
-        height: 30px !important;
-        min-height: 30px !important;
+        width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
         padding: 0 !important;
         color: transparent !important;
         transition: transform 0.35s ease, background-color 0.2s ease !important;
     }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover,
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{
-        background-color: rgba(133, 199, 154, 0.25) !important;
+        background-color: rgba(255, 255, 255, 0.14) !important;
         transform: rotate(180deg);
     }}
 
@@ -415,8 +430,7 @@ with st.sidebar:
     for page_key, page_label in PAGES:
         if st.session_state["active_page"] == page_key:
             st.markdown(
-                f'<div class="sb-active-card"><span class="sb-active-text">{page_label}</span>'
-                f'<span class="sb-active-badge">AKTIF</span></div>',
+                f'<div class="sb-active-card"><span class="sb-active-text">{page_label}</span></div>',
                 unsafe_allow_html=True,
             )
         elif st.button(page_label, key=f"nav_{page_key}", type="secondary", use_container_width=True):
