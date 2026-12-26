@@ -652,16 +652,18 @@ def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[list[str] | s
 # PARSER HISTORIS TLS (GABUNGAN PO TANNING + PO RETANNING)
 # ==============================================================================
 RET_TLS_COLUMN_SPECS = [
-    ("ret_shav_tan_tls", "TLS SHAVING TANNING (PO. A)"),
-    ("ret_shav_tan_rem", "REMARK"),
-    ("ret_depickle_tls", "TLS DEPICKLE (PO. A)"),
-    ("ret_depickle_rem", "REMARK"),
-    ("ret_shav_ret_tls", "TLS SHAVING RETANNING"),
-    ("ret_shav_ret_rem", "REMARK"),
-    ("ret_retan_tls", "TLS RETANNING"),
-    ("ret_retan_rem", "REMARK"),
-    ("ret_finish_tls", "TLS FINISHING"),
-    ("ret_finish_rem", "REMARK FINISHING"),
+    ("ret_shav_tan_tls", "TLS SHAVING TANNING PO A", "ET"),
+    ("ret_shav_tan_rem", "REMARK", "EU"),
+    ("ret_depickle_tls", "TLS DEPICKLE PO A", "EV"),
+    ("ret_depickle_rem", "REMARK", "EW"),
+    ("ret_tanning_tls", "TLS TANNING PO A", "EX"),
+    ("ret_tanning_rem", "REMARK", "EY"),
+    ("ret_shav_ret_tls", "TLS SHAVING RETANNING", "EZ"),
+    ("ret_shav_ret_rem", "REMARK", "FA"),
+    ("ret_retan_tls", "TLS RETANNING", "FB"),
+    ("ret_retan_rem", "REMARK", "FC"),
+    ("ret_finish_tls", "TLS FINISHING", "FD"),
+    ("ret_finish_rem", "REMARK", "FE"),
 ]
 
 
@@ -712,7 +714,7 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
     except Exception as e:
         errors.append(f"Gagal membaca sheet `{SHEET_PO_RET}`: {e}")
 
-    ret_keys = [k for k, _ in RET_TLS_COLUMN_SPECS]
+    ret_keys = [k for k, _, _ in RET_TLS_COLUMN_SPECS]
     base_keys = ["No PO", "Warna", "Origin", "Grade", "Posisi", "TLS Tanning", "Remark"]
     all_keys = base_keys + ret_keys
 
@@ -742,10 +744,9 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
                 rec[rk] = ""
             rows.append(rec)
 
-    # 2) PO RETANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, L15=Posisi, ET15..FC15 (5 pasang kolom)
+    # 2) PO RETANNING: D15=No PO, E15=Warna, F15=Origin, H15=Grade, L15=Posisi, ET15..FE15 (6 pasang kolom)
     if not raw_ret.empty:
         c_po, c_warna, c_ori, c_grd, c_pos = map(col_to_idx_0, ("D", "E", "F", "H", "L"))
-        c_et = col_to_idx_0("ET")
         for r in range(14, raw_ret.shape[0]):
             no_po = safe_cell(raw_ret, r, c_po)
             if not no_po:
@@ -760,8 +761,8 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
                 "TLS Tanning": "",
                 "Remark": "",
             }
-            for offset, (rk, _) in enumerate(RET_TLS_COLUMN_SPECS):
-                cell_val = safe_cell(raw_ret, r, c_et + offset)
+            for rk, _, col_letter in RET_TLS_COLUMN_SPECS:
+                cell_val = safe_cell(raw_ret, r, col_to_idx_0(col_letter))
                 rec[rk] = cell_val
                 if detect_tls_level(cell_val) is not None:
                     has_tls_prob = True
@@ -786,7 +787,7 @@ def render_historis_tls_table_html(df: pd.DataFrame) -> str:
         ("Posisi", "Posisi", "hist-nowrap"),
         ("TLS Tanning", "TLS Tanning", "hist-nowrap"),
         ("Remark", "Remark", "hist-left"),
-    ] + [(k, lbl, "hist-nowrap" if k.endswith("_tls") else "hist-left") for k, lbl in RET_TLS_COLUMN_SPECS]
+    ] + [(k, lbl, "hist-nowrap" if k.endswith("_tls") else "hist-left") for k, lbl, _ in RET_TLS_COLUMN_SPECS]
 
     thead_html = ""
     for key, label, cls in col_specs:
