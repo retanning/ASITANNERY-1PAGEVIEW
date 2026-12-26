@@ -149,13 +149,17 @@ st.markdown(
         margin-top: 4px;
         letter-spacing: 0.25px;
     }}
+    /* Beri jarak yang pas antara MENU NAVIGASI dan item pertama */
     .sb-nav-label {{
+        display: block;
         font-size: 10px;
         font-weight: 700;
         color: rgba(237, 247, 189, 0.58);
         text-transform: uppercase;
         letter-spacing: 1px;
-        margin: 0 0 4px 2px;
+        line-height: 1.4;
+        margin: 0 0 10px 2px !important;
+        padding: 0 !important;
     }}
 
     /* Tombol Menu Tidak Aktif (Rata Kiri, Jarak Rapat & Bersih) */
@@ -195,14 +199,14 @@ st.markdown(
         padding-left: 0.9rem !important;
     }}
 
-    /* Item Menu Aktif (Rata Kiri, Tanpa Badge AKTIF, Jarak Rapat) */
+    /* Item Menu Aktif (Rata Kiri, Tanpa Badge AKTIF, Jarak Rapat & Tidak Mepet Label) */
     .sb-active-card {{
         border-left: 3.5px solid #85C79A;
         border-bottom: 1.5px solid rgba(133, 199, 154, 0.45);
         background: rgba(78, 141, 156, 0.22);
         padding: 0.62rem 0.65rem;
         min-height: 40px;
-        margin: 2px 0 4px 0;
+        margin: 4px 0 4px 0;
         border-radius: 0 6px 0 0;
         display: flex;
         justify-content: flex-start;
@@ -216,7 +220,7 @@ st.markdown(
         text-align: left;
     }}
 
-    /* Footer Sidebar Terkunci di Bawah */
+    /* Footer Sidebar Terkunci di Bawah & Sejajar Tengah */
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
         margin-top: auto !important;
         width: 100% !important;
@@ -224,21 +228,46 @@ st.markdown(
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
         border-top: 1px solid rgba(237, 247, 189, 0.20) !important;
         padding: 12px 2px 6px 2px !important;
+        display: flex !important;
         align-items: center !important;
         gap: 0.45rem !important;
         background: transparent !important;
     }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"] {{
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child,
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"]:last-child {{
+        align-items: flex-end !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stElementContainer,
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stButton {{
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }}
     .sb-footer-box {{
-        padding: 2px 0;
+        padding: 0 !important;
+        margin: 0 !important;
         font-size: 11.5px;
         color: rgba(237, 247, 189, 0.88);
-        line-height: 1.3;
+        line-height: 1.35;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }}
     .sb-footer-sub {{
         display: block;
         font-size: 10px;
         color: #85C79A;
         font-weight: 500;
+        margin-top: 1px;
     }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
@@ -249,7 +278,12 @@ st.markdown(
         width: 32px !important;
         height: 32px !important;
         min-height: 32px !important;
+        min-width: 32px !important;
         padding: 0 !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         color: transparent !important;
         transition: transform 0.35s ease, background-color 0.2s ease !important;
     }}
