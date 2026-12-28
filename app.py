@@ -60,8 +60,8 @@ GVIZ_MASTER_WB_URL = (
 
 # --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 3: REKAP PO TANNING) ---
 MASTER_REKAP_TAN_SHEET_ID = "1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g"
-MASTER_REKAP_TAN_GID = "1793151414"
-MASTER_REKAP_TAN_SHEET = "Rekap PO Tanning"
+MASTER_REKAP_TAN_GID = "1282292707"
+MASTER_REKAP_TAN_SHEET = "REKAP PO TANNING"
 EXPORT_MASTER_REKAP_TAN_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_REKAP_TAN_SHEET_ID}"
     f"/export?format=csv&gid={MASTER_REKAP_TAN_GID}"
@@ -1131,7 +1131,7 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
 
 def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[str]], str | None]:
     """
-    Spreadsheet Rekap PO Tanning (ID: 1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g, gid=1793151414)
+    Spreadsheet REKAP PO TANNING (ID: 1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g, gid=1282292707)
     Primary key berasal dari kolom Hasil (Kolom J) pada Tabel 2.
     Pencarian Primary Key di Kolom G.
     Kolom output:
@@ -2045,7 +2045,7 @@ def render_page_overview_wip():
             )
         with tr_col2:
             if not trace_po:
-                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING`, `TC/WB`, & `Rekap PO Tanning`).")
+                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING`, `TC/WB`, & `REKAP PO TANNING`).")
 
         if trace_po:
             # --- TABEL 1: PO RETANNING ---
