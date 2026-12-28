@@ -360,6 +360,79 @@ st.markdown(
     .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
     .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
 
+    /* Mini Scorecard Strip di atas Tabel 1 (Traceability PO) */
+    .trace-kpi-grid {{
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+        margin: 8px 0 12px 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+    .trace-kpi-card {{
+        background: #FFFFFF;
+        border: 1.5px solid #4E8D9C;
+        border-top: 4px solid #123458;
+        border-radius: 8px;
+        padding: 8px 10px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 66px;
+        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.10);
+    }}
+    .trace-kpi-lbl {{
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        color: #123458;
+        margin-bottom: 4px;
+        line-height: 1.15;
+    }}
+    .trace-kpi-val {{
+        font-size: 15px;
+        font-weight: 900;
+        color: #123458;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }}
+    .trace-kpi-sub {{
+        font-size: 9px;
+        font-weight: 600;
+        color: #4E8D9C;
+        margin-top: 2px;
+    }}
+    .trace-kpi-hijau {{
+        background: linear-gradient(180deg, #F3FBF6 0%, #D9F2E1 100%);
+        border-color: #85C79A;
+        border-top-color: #2E8B57;
+    }}
+    .trace-kpi-hijau .trace-kpi-lbl, .trace-kpi-hijau .trace-kpi-val {{ color: #1B4D2E; }}
+    .trace-kpi-orange {{
+        background: linear-gradient(180deg, #FFF8F0 0%, #FDE3C7 100%);
+        border-color: #EBB682;
+        border-top-color: #D97724;
+    }}
+    .trace-kpi-orange .trace-kpi-lbl, .trace-kpi-orange .trace-kpi-val {{ color: #7C350B; }}
+    .trace-kpi-merah {{
+        background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%);
+        border-color: #E5A0A0;
+        border-top-color: #C93B3B;
+    }}
+    .trace-kpi-merah .trace-kpi-lbl, .trace-kpi-merah .trace-kpi-val {{ color: #7A1C1C; }}
+    .trace-kpi-susut {{
+        background: linear-gradient(180deg, #FDFEF6 0%, #EDF7BD 100%);
+        border-color: #85C79A;
+        border-top-color: #123458;
+    }}
+    @media (max-width: 900px) {{
+        .trace-kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+    }}
+
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
     .sc-tls-card.lvl-critical {{ background: linear-gradient(145deg, #FFF 0%, #FFF2F2 55%, #F8D0D0 100%); border-color: #E5A0A0; border-top-color: #C93B3B; color: #7A1C1C; }}
@@ -673,6 +746,13 @@ def format_int(val: float) -> str:
     return f"{int(round(val)):,}".replace(",", ".")
 
 
+def format_pct_display(val: str) -> str:
+    s = str(val).strip()
+    if not s or s.lower() == "nan" or s.startswith("#"):
+        return "-"
+    return s
+
+
 def col_to_idx_0(col_letter: str) -> int:
     idx = 0
     for ch in col_letter.strip().upper():
@@ -893,7 +973,7 @@ def render_historis_tls_table_html(df: pd.DataFrame) -> str:
 
 
 # ==============================================================================
-# PARSER TAB BARU: TLS HASIL FINISH
+# PARSER TAB BARU: TLS HASIL FINISH (+ SCORECARD TRACEABILITY)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
@@ -901,6 +981,8 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         "No PO", "Warna", "Origin", "Jenis", "Grade Finish",
         "Thickness", "Size", "Grade Pickle", "Lembar", "Sqft",
         "TLS_Hijau", "TLS_Orange", "TLS_Merah", "TLS Label",
+        "Wajar_1", "Wajar_2", "Tidak_Wajar", "Kewajaran Label",
+        "Gudang A", "Gudang Re", "Gudang O", "Susut",
     ]
     try:
         raw = pd.read_csv(EXPORT_TLS_HF_URL, header=None, dtype=str).fillna("")
@@ -922,10 +1004,16 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_thk = col_to_idx_0("I")
     c_siz = col_to_idx_0("J")
     c_lbr = col_to_idx_0("K")
-    c_sqft = col_to_idx_0("O")
+    c_o = col_to_idx_0("O")
     c_p = col_to_idx_0("P")
     c_q = col_to_idx_0("Q")
     c_r = col_to_idx_0("R")
+    c_u = col_to_idx_0("U")
+    c_aj = col_to_idx_0("AJ")
+    c_cf = col_to_idx_0("CF")
+    c_db = col_to_idx_0("DB")
+    c_dc = col_to_idx_0("DC")
+    c_dd = col_to_idx_0("DD")
 
     rows: list[dict] = []
     # Baris 10 Excel = index 9
@@ -945,6 +1033,20 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         if r_on:
             tls_labels.append("Merah")
 
+        w1_on = is_checked(safe_cell(r, c_db))
+        w2_on = is_checked(safe_cell(r, c_dc))
+        tw_on = is_checked(safe_cell(r, c_dd))
+
+        kewajaran_labels = []
+        if w1_on:
+            kewajaran_labels.append("Wajar 1")
+        if w2_on:
+            kewajaran_labels.append("Wajar 2")
+        if tw_on:
+            kewajaran_labels.append("Tidak Wajar")
+
+        col_o_val = safe_cell(r, c_o)
+
         rows.append({
             "No PO": no_po,
             "Warna": safe_cell(r, c_wrn),
@@ -955,11 +1057,19 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             "Size": safe_cell(r, c_siz),
             "Grade Pickle": safe_cell(r, c_gp),
             "Lembar": safe_cell(r, c_lbr),
-            "Sqft": safe_cell(r, c_sqft),
+            "Sqft": col_o_val,
             "TLS_Hijau": p_on,
             "TLS_Orange": q_on,
             "TLS_Merah": r_on,
             "TLS Label": ", ".join(tls_labels) if tls_labels else "Kosong",
+            "Wajar_1": w1_on,
+            "Wajar_2": w2_on,
+            "Tidak_Wajar": tw_on,
+            "Kewajaran Label": ", ".join(kewajaran_labels) if kewajaran_labels else "-",
+            "Gudang A": safe_cell(r, c_u),
+            "Gudang Re": safe_cell(r, c_aj),
+            "Gudang O": safe_cell(r, c_cf),
+            "Susut": col_o_val,
         })
 
     if not rows:
@@ -1032,6 +1142,112 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
         f'<thead><tr>{thead_html}</tr></thead>'
         f'<tbody>{body_rows}</tbody>'
         '</table></div>'
+    )
+
+
+def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
+    target = norm_exact(selected_po)
+    matched = hf_df[hf_df["No PO"].fillna("").astype(str).str.strip().str.lower() == target] if not hf_df.empty else pd.DataFrame()
+
+    if matched.empty:
+        return (
+            '<div class="trace-kpi-grid">'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">TLS</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Kewajaran</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang A</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang Re</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang O</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card trace-kpi-susut"><div class="trace-kpi-lbl">%Susut</div><div class="trace-kpi-val">-</div></div>'
+            '</div>'
+        )
+
+    # Scorecard 1: TLS (Merah / Orange / Hijau)
+    p_on = bool(matched["TLS_Hijau"].any())
+    q_on = bool(matched["TLS_Orange"].any())
+    r_on = bool(matched["TLS_Merah"].any())
+    tls_list = []
+    if r_on:
+        tls_list.append("Merah")
+    if q_on:
+        tls_list.append("Orange")
+    if p_on:
+        tls_list.append("Hijau")
+    tls_text = ", ".join(tls_list) if tls_list else "-"
+    if r_on:
+        tls_card_cls = "trace-kpi-merah"
+    elif q_on:
+        tls_card_cls = "trace-kpi-orange"
+    elif p_on:
+        tls_card_cls = "trace-kpi-hijau"
+    else:
+        tls_card_cls = ""
+
+    # Scorecard 2: Wajar 1 (DB) / Wajar 2 (DC) / Tidak Wajar (DD)
+    w1_on = bool(matched["Wajar_1"].any())
+    w2_on = bool(matched["Wajar_2"].any())
+    tw_on = bool(matched["Tidak_Wajar"].any())
+    kw_list = []
+    if w1_on:
+        kw_list.append("Wajar 1")
+    if w2_on:
+        kw_list.append("Wajar 2")
+    if tw_on:
+        kw_list.append("Tidak Wajar")
+    kw_text = ", ".join(kw_list) if kw_list else "-"
+    if tw_on:
+        kw_card_cls = "trace-kpi-merah"
+    elif w2_on:
+        kw_card_cls = "trace-kpi-orange"
+    elif w1_on:
+        kw_card_cls = "trace-kpi-hijau"
+    else:
+        kw_card_cls = ""
+
+    def first_non_empty(series: pd.Series) -> str:
+        for v in series:
+            disp = format_pct_display(v)
+            if disp != "-":
+                return disp
+        return "-"
+
+    gd_a = first_non_empty(matched["Gudang A"])
+    gd_re = first_non_empty(matched["Gudang Re"])
+    gd_o = first_non_empty(matched["Gudang O"])
+    susut = first_non_empty(matched["Susut"])
+
+    return (
+        '<div class="trace-kpi-grid">'
+        f'<div class="trace-kpi-card {tls_card_cls}">'
+        '<div class="trace-kpi-lbl">Status TLS</div>'
+        f'<div class="trace-kpi-val" title="{tls_text}">{tls_text}</div>'
+        '<div class="trace-kpi-sub">Kolom P / Q / R</div>'
+        '</div>'
+        f'<div class="trace-kpi-card {kw_card_cls}">'
+        '<div class="trace-kpi-lbl">Kewajaran</div>'
+        f'<div class="trace-kpi-val" title="{kw_text}">{kw_text}</div>'
+        '<div class="trace-kpi-sub">Kolom DB / DC / DD</div>'
+        '</div>'
+        '<div class="trace-kpi-card">'
+        '<div class="trace-kpi-lbl">Gudang A</div>'
+        f'<div class="trace-kpi-val">{gd_a}</div>'
+        '<div class="trace-kpi-sub">Kolom U</div>'
+        '</div>'
+        '<div class="trace-kpi-card">'
+        '<div class="trace-kpi-lbl">Gudang Re</div>'
+        f'<div class="trace-kpi-val">{gd_re}</div>'
+        '<div class="trace-kpi-sub">Kolom AJ</div>'
+        '</div>'
+        '<div class="trace-kpi-card">'
+        '<div class="trace-kpi-lbl">Gudang O</div>'
+        f'<div class="trace-kpi-val">{gd_o}</div>'
+        '<div class="trace-kpi-sub">Kolom CF</div>'
+        '</div>'
+        '<div class="trace-kpi-card trace-kpi-susut">'
+        '<div class="trace-kpi-lbl">%Susut</div>'
+        f'<div class="trace-kpi-val">{susut}</div>'
+        '<div class="trace-kpi-sub">Kolom O</div>'
+        '</div>'
+        '</div>'
     )
 
 
@@ -2031,7 +2247,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (TABEL 1, TABEL 2 & TABEL 3)
+        # PANEL TRACEABILITY PO (6 SCORECARD + TABEL 1, TABEL 2 & TABEL 3)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -2045,9 +2261,12 @@ def render_page_overview_wip():
             )
         with tr_col2:
             if not trace_po:
-                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING`, `TC/WB`, & `REKAP PO TANNING`).")
+                st.caption("Pilih satu **No PO** untuk memanggil ringkasan TLS & detail dari Master Data (`PO RETANNING`, `TC/WB`, & `REKAP PO TANNING`).")
 
         if trace_po:
+            # --- 6 SCORECARD KECIL DARI SHEET TLS ---
+            st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
+
             # --- TABEL 1: PO RETANNING ---
             st.markdown(
                 f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
