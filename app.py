@@ -1250,6 +1250,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_thk = col_to_idx_0("I")
     c_siz = col_to_idx_0("J")
     c_lbr = col_to_idx_0("K")
+    c_sf = col_to_idx_0("L")
     c_o = col_to_idx_0("O")
     c_p = col_to_idx_0("P")
     c_q = col_to_idx_0("Q")
@@ -1290,6 +1291,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         if tw_on:
             kewajaran_labels.append("Tidak Wajar")
 
+        col_l_val = safe_cell(r, c_sf)
         col_o_val = safe_cell(r, c_o)
 
         rows.append({
@@ -1302,7 +1304,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             "Size": safe_cell(r, c_siz),
             "Grade Pickle": safe_cell(r, c_gp),
             "Lembar": safe_cell(r, c_lbr),
-            "Sqft": col_o_val,
+            "Sqft": col_l_val,
             "TLS_Hijau": p_on,
             "TLS_Orange": q_on,
             "TLS_Merah": r_on,
@@ -1549,7 +1551,7 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
 
     target = norm_exact(selected_po)
     c_f = col_to_idx_0("F")
-    c_i, c_j, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "N", "P", "Q", "S"))
+    c_i, c_j, c_l, c_m, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "L", "M", "N", "P", "Q", "S"))
 
     def safe(r: int, c: int) -> str:
         return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
@@ -1557,6 +1559,8 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
     rows = []
     for r in range(1, raw.shape[0]):
         if norm_exact(safe(r, c_f)) == target:
+            lbr_raw = safe(r, c_l)
+            sf_raw = safe(r, c_m)
             rows.append([
                 selected_po,
                 safe(r, c_i),
@@ -1565,6 +1569,8 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
                 safe(r, c_s),
                 safe(r, c_p),
                 safe(r, c_q),
+                format_int(parse_num(lbr_raw)) if lbr_raw else "",
+                format_sqft(parse_num(sf_raw)) if sf_raw else "",
             ])
     return rows, None
 
@@ -1620,7 +1626,7 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 
     target_set = {norm_exact(k) for k in clean_keys}
     c_g = col_to_idx_0("G")
-    c_m, c_n, c_p, c_q, c_r = map(col_to_idx_0, ("M", "N", "P", "Q", "R"))
+    c_m, c_n, c_p, c_q, c_r, c_s, c_t = map(col_to_idx_0, ("M", "N", "P", "Q", "R", "S", "T"))
 
     def safe(r: int, c: int) -> str:
         return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
@@ -1629,6 +1635,8 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
     for r in range(1, raw.shape[0]):
         pk_val = safe(r, c_g)
         if norm_exact(pk_val) in target_set:
+            lbr_raw = safe(r, c_s)
+            sf_raw = safe(r, c_t)
             rows.append([
                 pk_val,
                 safe(r, c_n),
@@ -1636,6 +1644,8 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
                 safe(r, c_r),
                 safe(r, c_p),
                 safe(r, c_q),
+                format_int(parse_num(lbr_raw)) if lbr_raw else "",
+                format_sqft(parse_num(sf_raw)) if sf_raw else "",
             ])
     return rows, None
 
@@ -2471,7 +2481,7 @@ def render_page_overview_wip():
                     st.warning(t1_err)
                 st.markdown(
                     render_simple_trace_table_html(
-                        ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
+                        ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size", "Lembar", "SF"],
                         t1_rows,
                         max_height=220,
                         compact=True,
@@ -2500,7 +2510,7 @@ def render_page_overview_wip():
                 st.warning(t3_err)
             st.markdown(
                 render_simple_trace_table_html(
-                    ["Primary Key", "Warna", "Origin", "Grade Pickle", "Thickness", "Size"],
+                    ["Primary Key", "Warna", "Origin", "Grade Pickle", "Thickness", "Size", "Lembar", "SF"],
                     t3_rows,
                 ),
                 unsafe_allow_html=True,
