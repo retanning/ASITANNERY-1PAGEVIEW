@@ -55,11 +55,11 @@ MASTER_TCWB_SHEET_TC = "TC"
 MASTER_TCWB_SHEET_WB = "WB"
 GVIZ_MASTER_TC_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
-    f"/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
 )
 GVIZ_MASTER_WB_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
-    f"/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
 )
 
 # --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 3: REKAP PO TANNING) ---
@@ -70,6 +70,32 @@ EXPORT_MASTER_REKAP_TAN_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_REKAP_TAN_SHEET_ID}"
     f"/export?format=csv&gid={MASTER_REKAP_TAN_GID}"
 )
+
+# --- MAPPING EKSPLISIT 22 DEFECT HASIL FINISH (Nama, Kolom SF, Kolom %) ---
+DEFECT_COLUMN_MAP = [
+    ("Akar Bulu", "AL", "AM"),
+    ("Rumput", "AO", "AP"),
+    ("Gembos", "AR", "AS"),
+    ("Kaku", "AU", "AV"),
+    ("Tebal", "AX", "AY"),
+    ("TP", "BA", "BB"),
+    ("Tipis", "BD", "BE"),
+    ("WTO Muda", "BG", "BH"),
+    ("WTO Tua", "BJ", "BK"),
+    ("Belang", "BM", "BN"),
+    ("Kerak", "BP", "BQ"),
+    ("Chrome VI", "BS", "BT"),
+    ("Luntur", "BV", "BW"),
+    ("Licin", "BY", "BZ"),
+    ("Cepel", "CB", "CC"),
+    ("R", "CH", "CI"),
+    ("RPK", "CK", "CL"),
+    ("RPS", "CN", "CO"),
+    ("Mangkak", "CQ", "CR"),
+    ("Pot Besar", "CT", "CU"),
+    ("Pot Kecil", "CW", "CX"),
+    ("Beda Jenis", "CZ", "DA"),
+]
 
 
 # --- HELPER GAMBAR LOKAL ---
@@ -96,7 +122,6 @@ def get_banner_image_url(filename: str = "Banner_1.jpeg") -> str:
     return ""
 
 
-# Ikon Refresh gaya Google Chrome (SVG putih modern)
 CHROME_REFRESH_ICON_URL = (
     "data:image/svg+xml;utf8,"
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E8EAED'>"
@@ -431,7 +456,7 @@ st.markdown(
         .trace-kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
     }}
 
-    /* Scorecard Persentase & Sqft Defect (Kolom AL - CZ, Skip CE & CF) */
+    /* Scorecard Persentase & Sqft Defect (22 Defect) */
     .defect-kpi-grid {{
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
@@ -477,21 +502,14 @@ st.markdown(
         margin-top: 3px;
         font-variant-numeric: tabular-nums;
     }}
-    /* Merah Soft jika persentase > 5% */
     .defect-kpi-alert {{
         background: linear-gradient(180deg, #FFF7F7 0%, #FBE4E4 100%);
         border-color: #E6A8A8;
         border-top-color: #C95B5B;
     }}
-    .defect-kpi-alert .defect-kpi-lbl {{
-        color: #8A2C2C;
-    }}
-    .defect-kpi-alert .defect-kpi-pct {{
-        color: #A63232;
-    }}
-    .defect-kpi-alert .defect-kpi-sf {{
-        color: #9B5252;
-    }}
+    .defect-kpi-alert .defect-kpi-lbl {{ color: #8A2C2C; }}
+    .defect-kpi-alert .defect-kpi-pct {{ color: #A63232; }}
+    .defect-kpi-alert .defect-kpi-sf {{ color: #9B5252; }}
 
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
@@ -597,7 +615,6 @@ st.markdown(
     table.hist-tls-table tbody tr:nth-child(even) td {{ background: #F7FAFC; }}
     table.hist-tls-table tbody tr:hover td {{ background: #EDF7BD; }}
 
-    /* Versi Ramping khusus Tabel 1 */
     table.hist-tls-compact {{
         font-size: 10.6px;
         line-height: 1.22;
@@ -610,7 +627,6 @@ st.markdown(
         padding: 4px 6px;
     }}
 
-    /* Freeze No PO (kiri: 0px) */
     table.hist-tls-table th.hist-sticky-1,
     table.hist-tls-table td.hist-sticky-1 {{
         position: sticky;
@@ -623,7 +639,6 @@ st.markdown(
         text-align: center;
         font-weight: 700;
     }}
-    /* Freeze Warna (kiri: 130px) */
     table.hist-tls-table th.hist-sticky-2,
     table.hist-tls-table td.hist-sticky-2 {{
         position: sticky;
@@ -673,7 +688,7 @@ st.markdown(
         text-align: center;
     }}
 
-    /* Panel Chip / Badge untuk Tabel 2 (Tanpa Bentuk Tabel) */
+    /* Panel Chip / Badge untuk Tabel 2 */
     .t2-chip-panel {{
         background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F9 100%);
         border: 1.5px solid #4E8D9C;
@@ -718,7 +733,7 @@ st.markdown(
         text-align: center;
     }}
 
-    /* Kartu Modern Tabel 4 (TLS & Remark PO Retanning + PO Tanning) */
+    /* Kartu Modern Tabel 4 */
     .t4-tls-grid {{
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -772,29 +787,10 @@ st.markdown(
         border-radius: 999px;
         white-space: nowrap;
     }}
-    .t4-src-ret {{
-        background: #123458;
-        color: #EDF7BD;
-    }}
-    .t4-src-tan {{
-        background: #4E8D9C;
-        color: #FFFFFF;
-    }}
-    .t4-card-section {{
-        font-size: 13px;
-        font-weight: 900;
-        color: #123458;
-        line-height: 1.25;
-    }}
-    .t4-card-meta {{
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-        font-size: 10.8px;
-        color: #486581;
-        font-weight: 700;
-    }}
+    .t4-src-ret {{ background: #123458; color: #EDF7BD; }}
+    .t4-src-tan {{ background: #4E8D9C; color: #FFFFFF; }}
+    .t4-card-section {{ font-size: 13px; font-weight: 900; color: #123458; line-height: 1.25; }}
+    .t4-card-meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 10.8px; color: #486581; font-weight: 700; }}
     .t4-po-pill {{
         background: #EDF7BD;
         color: #123458;
@@ -974,7 +970,6 @@ def parse_num(val) -> float:
 
 
 def parse_pct_value(val: str) -> float:
-    """Mengubah teks persentase seperti '5,25%' atau '5.25%' menjadi angka float (5.25)."""
     s = str(val).strip()
     if not s or s.lower() == "nan" or s.startswith("#") or s == "-":
         return 0.0
@@ -1013,8 +1008,17 @@ def norm_exact(val) -> str:
 
 
 def norm_po_key(val) -> str:
-    """Normalisasi kunci PO tanpa spasi berlebih agar pencocokan antar sheet lebih akurat."""
-    return re.sub(r"\s+", "", str(val).strip()).lower()
+    """Normalisasi kunci PO tanpa spasi/tanda baca berlebih agar pencocokan antar sheet lebih akurat."""
+    return re.sub(r"[\s]+", "", str(val).strip()).lower()
+
+
+def split_po_tokens(raw_val: str) -> list[str]:
+    """Memecah jika dalam 1 sel kolom J terdapat beberapa nomor PO dipisah newline/koma/titik koma."""
+    s = str(raw_val).strip()
+    if not s or s == "-":
+        return []
+    parts = [p.strip() for p in re.split(r"[\r\n,;]+", s) if p.strip() and p.strip() != "-"]
+    return parts
 
 
 def is_checked(val: str) -> bool:
@@ -1184,7 +1188,6 @@ def collect_tabel_4_tls_items(
     ret_pks: list[str],
     tan_pks: list[str],
 ) -> list[dict]:
-    """Mengumpulkan seluruh temuan TLS & Remark dari PO Retanning (PK Tabel 1) & PO Tanning (PK Tabel 3)."""
     if hist_df.empty:
         return []
 
@@ -1195,7 +1198,6 @@ def collect_tabel_4_tls_items(
     seen = set()
     po_series = hist_df["No PO"].fillna("").astype(str).map(norm_po_key)
 
-    # 1) TLS PO Retanning (dari primary key Tabel 1)
     if ret_targets:
         ret_df = hist_df[po_series.isin(ret_targets)]
         for _, row in ret_df.iterrows():
@@ -1221,7 +1223,6 @@ def collect_tabel_4_tls_items(
                     "posisi": posisi,
                 })
 
-    # 2) TLS PO Tanning (dari primary key Tabel 3)
     if tan_targets:
         tan_df = hist_df[po_series.isin(tan_targets)]
         for _, row in tan_df.iterrows():
@@ -1252,7 +1253,6 @@ def collect_tabel_4_tls_items(
 
 
 def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
-    """Merender temuan TLS & Remark dalam desain kartu modern (bukan tabel)."""
     if not items:
         return (
             '<div class="t4-empty-card">'
@@ -1299,7 +1299,7 @@ def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
 
 
 # ==============================================================================
-# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY & DEFECT AL-CZ)
+# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY & 22 DEFECT)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
@@ -1371,9 +1371,6 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         if tw_on:
             kewajaran_labels.append("Tidak Wajar")
 
-        col_l_val = safe_cell(r, c_sf)
-        col_o_val = safe_cell(r, c_o)
-
         rows.append({
             "No PO": no_po,
             "Warna": safe_cell(r, c_wrn),
@@ -1384,7 +1381,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             "Size": safe_cell(r, c_siz),
             "Grade Pickle": safe_cell(r, c_gp),
             "Lembar": safe_cell(r, c_lbr),
-            "Sqft": col_l_val,
+            "Sqft": safe_cell(r, c_sf),
             "TLS_Hijau": p_on,
             "TLS_Orange": q_on,
             "TLS_Merah": r_on,
@@ -1396,7 +1393,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             "Gudang A": safe_cell(r, c_u),
             "Gudang Re": safe_cell(r, c_aj),
             "Gudang O": safe_cell(r, c_cf),
-            "Susut": col_o_val,
+            "Susut": safe_cell(r, c_o),
         })
 
     if not rows:
@@ -1473,7 +1470,6 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
 
 def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
-    """6 Scorecard bersih tanpa sub-label Kolom P/Q/R/DB/DC/DD/U/AJ/CF/O."""
     target = norm_po_key(selected_po)
     matched = (
         hf_df[hf_df["No PO"].fillna("").astype(str).map(norm_po_key) == target]
@@ -1574,16 +1570,10 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     )
 
 
-@st.cache_data(ttl=60, show_spinner=False)
 def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
     """
-    Membaca pasangan kolom (%, SF) dari Google Sheet TLS:
-    - Header: Baris 6 (index 5)
-    - Rentang: Kolom AL s/d CZ
-    - Skip: Kolom CE dan CF
-    - Persentase (%): kolom pertama (c, misal BG untuk WTO Muda)
-    - SF: digeser satu kolom ke kanan (c + 1, misal BH untuk WTO Muda)
-    - Data: Mulai Baris 10 (index 9), cocokkan No PO di Kolom B
+    Membaca 22 defect hasil finish dari Google Sheet TLS sesuai mapping kolom eksplisit
+    pada DEFECT_COLUMN_MAP (SF dan %), mencocokkan No PO di Kolom B mulai baris 10.
     """
     try:
         raw = load_csv_raw_cached(EXPORT_TLS_HF_URL)
@@ -1609,33 +1599,10 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
     if not matched_rows:
         return [], None
 
-    start_col = col_to_idx_0("AL")
-    end_col = col_to_idx_0("CZ")
-    skip_cols = {col_to_idx_0("CE"), col_to_idx_0("CF")}
-
     items: list[dict] = []
-    c = start_col
-    while c <= end_col:
-        if c in skip_cols:
-            c += 1
-            continue
-
-        c_pct = c
-        c_sf = c + 1
-        if c_sf > end_col:
-            break
-
-        if c_sf in skip_cols:
-            c += 1
-            continue
-
-        header_name = safe_cell(5, c_pct)  # Baris 6
-        if not header_name:
-            header_name = safe_cell(5, c_sf)
-
-        if not header_name:
-            c += 2
-            continue
+    for label, sf_col_letter, pct_col_letter in DEFECT_COLUMN_MAP:
+        c_sf = col_to_idx_0(sf_col_letter)
+        c_pct = col_to_idx_0(pct_col_letter)
 
         sf_total = sum(parse_num(safe_cell(r, c_sf)) for r in matched_rows)
 
@@ -1652,19 +1619,18 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
             pct_disp = f"{pct_num:,.2f}%".replace(",", "X").replace(".", ",").replace("X", ".")
 
         items.append({
-            "label": header_name,
+            "label": label,
             "sf": sf_total,
             "pct_disp": pct_disp,
             "pct_num": pct_num,
         })
-        c += 2
 
     return items, None
 
 
 def render_defect_scorecards_html(items: list[dict]) -> str:
     if not items:
-        return '<div class="trace-empty-banner">Data analisa defect (AL–CZ) tidak ditemukan untuk No PO ini.</div>'
+        return '<div class="trace-empty-banner">Data analisa defect tidak ditemukan untuk No PO ini.</div>'
 
     cards_html = ""
     for it in items:
@@ -1685,7 +1651,17 @@ def render_defect_scorecards_html(items: list[dict]) -> str:
 # ==============================================================================
 @st.cache_data(ttl=300, show_spinner=False)
 def load_csv_raw_cached(url: str) -> pd.DataFrame:
-    return pd.read_csv(url, header=None, dtype=str).fillna("")
+    df = pd.read_csv(url, header=None, dtype=str).fillna("")
+    return df
+
+
+def fetch_csv_raw_safe(url: str) -> pd.DataFrame:
+    """Ambil CSV dari cache, dan jika ternyata kosong coba baca ulang tanpa cache."""
+    df = load_csv_raw_cached(url)
+    if df.empty:
+        load_csv_raw_cached.clear()
+        df = pd.read_csv(url, header=None, dtype=str).fillna("")
+    return df
 
 
 def render_simple_trace_table_html(
@@ -1709,7 +1685,6 @@ def render_simple_trace_table_html(
 
 
 def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
-    """Menampilkan hanya hasil Tabel 2 sebagai pill/chip modern (bukan tabel)."""
     hasil_list = []
     seen = set()
     for row in t2_rows:
@@ -1731,7 +1706,7 @@ def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
 
 def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str | None]:
     try:
-        raw = load_csv_raw_cached(GVIZ_MASTER_PO_RET_URL)
+        raw = fetch_csv_raw_safe(GVIZ_MASTER_PO_RET_URL)
     except Exception as e:
         return [], f"Gagal membaca Master PO Retanning (`{MASTER_PO_RET_SHEET}`): {e}"
 
@@ -1773,7 +1748,7 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
         return [[po_clean, "-"]], "-", None
 
     try:
-        raw = load_csv_raw_cached(url)
+        raw = fetch_csv_raw_safe(url)
     except Exception as e:
         return [], sheet_name, f"Gagal membaca sheet `{sheet_name}`: {e}"
 
@@ -1785,10 +1760,21 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
         return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
 
     rows = []
+    seen = set()
     for r in range(0, raw.shape[0]):
         if norm_po_key(safe(r, c_c)) == target:
-            hasil = safe(r, c_j)
-            rows.append([po_clean, hasil if hasil else "-"])
+            raw_hasil = safe(r, c_j)
+            tokens = split_po_tokens(raw_hasil)
+            if not tokens:
+                if "-" not in seen:
+                    seen.add("-")
+                    rows.append([po_clean, "-"])
+            else:
+                for tok in tokens:
+                    tk = norm_po_key(tok)
+                    if tk not in seen:
+                        seen.add(tk)
+                        rows.append([po_clean, tok])
 
     return rows, sheet_name, None
 
@@ -1797,16 +1783,16 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
     clean_keys = []
     seen = set()
     for k in primary_keys:
-        ks = str(k).strip()
-        if ks and ks != "-" and norm_po_key(ks) not in seen:
-            seen.add(norm_po_key(ks))
-            clean_keys.append(ks)
+        for tok in split_po_tokens(str(k)):
+            if norm_po_key(tok) not in seen:
+                seen.add(norm_po_key(tok))
+                clean_keys.append(tok)
 
     if not clean_keys:
         return [], None
 
     try:
-        raw = load_csv_raw_cached(EXPORT_MASTER_REKAP_TAN_URL)
+        raw = fetch_csv_raw_safe(EXPORT_MASTER_REKAP_TAN_URL)
     except Exception as e:
         return [], f"Gagal membaca sheet `{MASTER_REKAP_TAN_SHEET}`: {e}"
 
@@ -2633,7 +2619,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (6 SCORECARD + DEFECT AL-CZ + [TABEL 1 | CHIP TABEL 2] + TABEL 3 + KARTU TABEL 4)
+        # PANEL TRACEABILITY PO
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -2650,10 +2636,9 @@ def render_page_overview_wip():
                 st.caption("Pilih satu **No PO** untuk melihat ringkasan status dan penelusuran asal PO.")
 
         if trace_po:
-            # --- 6 SCORECARD BERSIH ---
             st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
 
-            # --- SCORECARD ANALISA DEFECT TLS (KOLOM AL - CZ, SKIP CE & CF) ---
+            # --- 22 SCORECARD ANALISA DEFECT HASIL FINISH ---
             defect_items, defect_err = load_tls_defect_metrics(trace_po)
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:12px;">'
@@ -2665,7 +2650,6 @@ def render_page_overview_wip():
                 st.warning(defect_err)
             st.markdown(render_defect_scorecards_html(defect_items), unsafe_allow_html=True)
 
-            # Ambil data Tabel 1 & Tabel 2
             t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
             t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_po)
 
@@ -2697,7 +2681,6 @@ def render_page_overview_wip():
                     st.warning(t2_err)
                 st.markdown(render_tabel_2_chips_html(t2_rows), unsafe_allow_html=True)
 
-            # --- TABEL 3: REKAP PO TANNING ---
             t3_keys = [row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
@@ -2714,7 +2697,6 @@ def render_page_overview_wip():
                 unsafe_allow_html=True,
             )
 
-            # --- BAGIAN 4: GABUNGAN TLS & REMARK (ON-DEMAND, MODEL KARTU MODERN) ---
             hist_df, hist_errors = load_historis_tls_data()
             for err_msg in hist_errors:
                 st.warning(err_msg)
