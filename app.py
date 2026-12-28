@@ -45,6 +45,19 @@ GVIZ_MASTER_PO_RET_URL = (
     f"/export?format=csv&gid={MASTER_PO_RET_GID}"
 )
 
+# --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 2: TC / WB) ---
+MASTER_TCWB_SHEET_ID = "1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0"
+MASTER_TCWB_SHEET_TC = "TC"
+MASTER_TCWB_SHEET_WB = "WB"
+GVIZ_MASTER_TC_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
+)
+GVIZ_MASTER_WB_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
+)
+
 
 # --- HELPER GAMBAR LOKAL ---
 def find_local_image(filename: str) -> Path | None:
@@ -1014,7 +1027,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
 
 # ==============================================================================
-# ON-DEMAND MASTER DATA LOOKUP (TRACEABILITY TABEL 1 SAJA)
+# ON-DEMAND MASTER DATA LOOKUP (TRACEABILITY TABEL 1 & TABEL 2)
 # ==============================================================================
 @st.cache_data(ttl=300, show_spinner=False)
 def load_csv_raw_cached(url: str) -> pd.DataFrame:
@@ -1067,6 +1080,45 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
                 safe(r, c_q),  # Size
             ])
     return rows, None
+
+
+def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | None]:
+    """
+    Spreadsheet TC/WB (ID: 1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0)
+    - Huruf awal 'C' -> sheet TC
+    - Huruf awal 'B' -> sheet WB
+    - Huruf awal 'A' / lainnya -> strip "-"
+    Pencarian Primary Key di Kolom C, hasil yang ditampilkan Kolom J.
+    """
+    po_clean = primary_key.strip()
+    prefix = po_clean[0].upper() if po_clean else ""
+
+    if prefix == "C":
+        url, sheet_name = GVIZ_MASTER_TC_URL, MASTER_TCWB_SHEET_TC
+    elif prefix == "B":
+        url, sheet_name = GVIZ_MASTER_WB_URL, MASTER_TCWB_SHEET_WB
+    else:
+        return [[po_clean, "-"]], "-", None
+
+    try:
+        raw = load_csv_raw_cached(url)
+    except Exception as e:
+        return [], sheet_name, f"Gagal membaca sheet `{sheet_name}`: {e}"
+
+    target = norm_exact(po_clean)
+    c_c = col_to_idx_0("C")
+    c_j = col_to_idx_0("J")
+
+    def safe(r: int, c: int) -> str:
+        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
+
+    rows = []
+    for r in range(1, raw.shape[0]):
+        if norm_exact(safe(r, c_c)) == target:
+            hasil = safe(r, c_j)
+            rows.append([po_clean, hasil if hasil else "-"])
+
+    return rows, sheet_name, None
 
 
 # ==============================================================================
@@ -1921,7 +1973,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (TABEL 1: PO RETANNING)
+        # PANEL TRACEABILITY PO (TABEL 1: PO RETANNING & TABEL 2: TC / WB)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -1935,9 +1987,10 @@ def render_page_overview_wip():
             )
         with tr_col2:
             if not trace_po:
-                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING`).")
+                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING` & `TC/WB`).")
 
         if trace_po:
+            # --- TABEL 1: PO RETANNING ---
             st.markdown(
                 f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
                 unsafe_allow_html=True,
@@ -1949,6 +2002,23 @@ def render_page_overview_wip():
                 render_simple_trace_table_html(
                     ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
                     t1_rows,
+                ),
+                unsafe_allow_html=True,
+            )
+
+            # --- TABEL 2: TC / WB ---
+            t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_po)
+            t2_title_extra = f" • Sheet {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 2 — Rincian PO ({trace_po}){t2_title_extra}</div>',
+                unsafe_allow_html=True,
+            )
+            if t2_err:
+                st.warning(t2_err)
+            st.markdown(
+                render_simple_trace_table_html(
+                    ["Primary Key", "Hasil"],
+                    t2_rows,
                 ),
                 unsafe_allow_html=True,
             )
