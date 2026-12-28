@@ -58,6 +58,15 @@ GVIZ_MASTER_WB_URL = (
     f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
 )
 
+# --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 3: REKAP PO TANNING) ---
+MASTER_REKAP_TAN_SHEET_ID = "1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g"
+MASTER_REKAP_TAN_GID = "1793151414"
+MASTER_REKAP_TAN_SHEET = "Rekap PO Tanning"
+EXPORT_MASTER_REKAP_TAN_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_REKAP_TAN_SHEET_ID}"
+    f"/export?format=csv&gid={MASTER_REKAP_TAN_GID}"
+)
+
 
 # --- HELPER GAMBAR LOKAL ---
 def find_local_image(filename: str) -> Path | None:
@@ -1027,7 +1036,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
 
 # ==============================================================================
-# ON-DEMAND MASTER DATA LOOKUP (TRACEABILITY TABEL 1 & TABEL 2)
+# ON-DEMAND MASTER DATA LOOKUP (TRACEABILITY TABEL 1, TABEL 2 & TABEL 3)
 # ==============================================================================
 @st.cache_data(ttl=300, show_spinner=False)
 def load_csv_raw_cached(url: str) -> pd.DataFrame:
@@ -1067,7 +1076,6 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
         return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
 
     rows = []
-    # Mulai dari baris 2 (index 1) agar aman jika posisi header berubah
     for r in range(1, raw.shape[0]):
         if norm_exact(safe(r, c_f)) == target:
             rows.append([
@@ -1119,6 +1127,56 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
             rows.append([po_clean, hasil if hasil else "-"])
 
     return rows, sheet_name, None
+
+
+def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[str]], str | None]:
+    """
+    Spreadsheet Rekap PO Tanning (ID: 1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g, gid=1793151414)
+    Primary key berasal dari kolom Hasil (Kolom J) pada Tabel 2.
+    Pencarian Primary Key di Kolom G.
+    Kolom output:
+    - Warna (Kolom N)
+    - Origin (Kolom M)
+    - Grade Pickle (Kolom R)
+    - Thickness (Kolom P)
+    - Size (Kolom Q)
+    """
+    clean_keys = []
+    seen = set()
+    for k in primary_keys:
+        ks = str(k).strip()
+        if ks and ks != "-" and norm_exact(ks) not in seen:
+            seen.add(norm_exact(ks))
+            clean_keys.append(ks)
+
+    if not clean_keys:
+        return [], None
+
+    try:
+        raw = load_csv_raw_cached(EXPORT_MASTER_REKAP_TAN_URL)
+    except Exception as e:
+        return [], f"Gagal membaca sheet `{MASTER_REKAP_TAN_SHEET}`: {e}"
+
+    target_set = {norm_exact(k) for k in clean_keys}
+    c_g = col_to_idx_0("G")
+    c_m, c_n, c_p, c_q, c_r = map(col_to_idx_0, ("M", "N", "P", "Q", "R"))
+
+    def safe(r: int, c: int) -> str:
+        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
+
+    rows = []
+    for r in range(1, raw.shape[0]):
+        pk_val = safe(r, c_g)
+        if norm_exact(pk_val) in target_set:
+            rows.append([
+                pk_val,        # Primary Key (Kolom G)
+                safe(r, c_n),  # Warna (Kolom N)
+                safe(r, c_m),  # Origin (Kolom M)
+                safe(r, c_r),  # Grade Pickle (Kolom R)
+                safe(r, c_p),  # Thickness (Kolom P)
+                safe(r, c_q),  # Size (Kolom Q)
+            ])
+    return rows, None
 
 
 # ==============================================================================
@@ -1973,7 +2031,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (TABEL 1: PO RETANNING & TABEL 2: TC / WB)
+        # PANEL TRACEABILITY PO (TABEL 1, TABEL 2 & TABEL 3)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -1987,7 +2045,7 @@ def render_page_overview_wip():
             )
         with tr_col2:
             if not trace_po:
-                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING` & `TC/WB`).")
+                st.caption("Pilih satu **No PO** untuk memanggil detail dari Master Data (`PO RETANNING`, `TC/WB`, & `Rekap PO Tanning`).")
 
         if trace_po:
             # --- TABEL 1: PO RETANNING ---
@@ -2019,6 +2077,23 @@ def render_page_overview_wip():
                 render_simple_trace_table_html(
                     ["Primary Key", "Hasil"],
                     t2_rows,
+                ),
+                unsafe_allow_html=True,
+            )
+
+            # --- TABEL 3: REKAP PO TANNING ---
+            t3_keys = [row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
+                unsafe_allow_html=True,
+            )
+            t3_rows, t3_err = lookup_tabel_3_rekap_po_tanning(t3_keys)
+            if t3_err:
+                st.warning(t3_err)
+            st.markdown(
+                render_simple_trace_table_html(
+                    ["Primary Key", "Warna", "Origin", "Grade Pickle", "Thickness", "Size"],
+                    t3_rows,
                 ),
                 unsafe_allow_html=True,
             )
