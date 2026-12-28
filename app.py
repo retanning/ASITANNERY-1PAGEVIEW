@@ -373,12 +373,12 @@ st.markdown(
         border: 1.5px solid #4E8D9C;
         border-top: 4px solid #123458;
         border-radius: 8px;
-        padding: 8px 10px;
+        padding: 9px 10px;
         text-align: center;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        min-height: 66px;
+        min-height: 60px;
         box-shadow: 0 2px 6px rgba(18, 52, 88, 0.10);
     }}
     .trace-kpi-lbl {{
@@ -387,11 +387,11 @@ st.markdown(
         text-transform: uppercase;
         letter-spacing: 0.35px;
         color: #123458;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
         line-height: 1.15;
     }}
     .trace-kpi-val {{
-        font-size: 15px;
+        font-size: 15.5px;
         font-weight: 900;
         color: #123458;
         font-variant-numeric: tabular-nums;
@@ -399,12 +399,6 @@ st.markdown(
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }}
-    .trace-kpi-sub {{
-        font-size: 9px;
-        font-weight: 600;
-        color: #4E8D9C;
-        margin-top: 2px;
     }}
     .trace-kpi-hijau {{
         background: linear-gradient(180deg, #F3FBF6 0%, #D9F2E1 100%);
@@ -537,6 +531,19 @@ st.markdown(
     table.hist-tls-table tbody tr:nth-child(even) td {{ background: #F7FAFC; }}
     table.hist-tls-table tbody tr:hover td {{ background: #EDF7BD; }}
 
+    /* Versi Ramping khusus Tabel 1 */
+    table.hist-tls-compact {{
+        font-size: 10.6px;
+        line-height: 1.22;
+    }}
+    table.hist-tls-compact thead th {{
+        padding: 6px 7px;
+        font-size: 9.8px;
+    }}
+    table.hist-tls-compact tbody td {{
+        padding: 4px 6px;
+    }}
+
     /* Freeze No PO (kiri: 0px) */
     table.hist-tls-table th.hist-sticky-1,
     table.hist-tls-table td.hist-sticky-1 {{
@@ -580,13 +587,13 @@ st.markdown(
 
     /* Traceability Panel */
     .trace-section-title {{
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 800;
         color: #123458;
         border-left: 4px solid #4E8D9C;
         padding: 4px 10px;
-        margin: 14px 0 6px 0;
-        background: linear-gradient(90deg, rgba(237,247,189,0.55) 0%, transparent 100%);
+        margin: 10px 0 6px 0;
+        background: linear-gradient(90deg, rgba(237,247,189,0.6) 0%, transparent 100%);
         border-radius: 0 6px 6px 0;
     }}
     .trace-empty-banner {{
@@ -597,6 +604,51 @@ st.markdown(
         font-size: 12px;
         padding: 10px 14px;
         border-radius: 8px;
+        text-align: center;
+    }}
+
+    /* Panel Chip / Badge untuk Tabel 2 (Tanpa Bentuk Tabel) */
+    .t2-chip-panel {{
+        background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F9 100%);
+        border: 1.5px solid #4E8D9C;
+        border-radius: 8px;
+        padding: 9px 10px;
+        min-height: 54px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08);
+    }}
+    .t2-chip {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #123458;
+        color: #EDF7BD;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 11.8px;
+        font-weight: 800;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #4E8D9C;
+        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.16);
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+    }}
+    .t2-chip-dot {{
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #85C79A;
+        display: inline-block;
+        flex-shrink: 0;
+    }}
+    .t2-chip-empty {{
+        color: #486581;
+        font-size: 12px;
+        font-weight: 700;
+        width: 100%;
         text-align: center;
     }}
 
@@ -1146,13 +1198,17 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
 
 def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
+    """6 Scorecard bersih tanpa sub-label Kolom P/Q/R/DB/DC/DD/U/AJ/CF/O."""
     target = norm_exact(selected_po)
-    matched = hf_df[hf_df["No PO"].fillna("").astype(str).str.strip().str.lower() == target] if not hf_df.empty else pd.DataFrame()
+    matched = (
+        hf_df[hf_df["No PO"].fillna("").astype(str).str.strip().str.lower() == target]
+        if not hf_df.empty else pd.DataFrame()
+    )
 
     if matched.empty:
         return (
             '<div class="trace-kpi-grid">'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">TLS</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Status TLS</div><div class="trace-kpi-val">-</div></div>'
             '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Kewajaran</div><div class="trace-kpi-val">-</div></div>'
             '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang A</div><div class="trace-kpi-val">-</div></div>'
             '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang Re</div><div class="trace-kpi-val">-</div></div>'
@@ -1182,7 +1238,7 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     else:
         tls_card_cls = ""
 
-    # Scorecard 2: Wajar 1 (DB) / Wajar 2 (DC) / Tidak Wajar (DD)
+    # Scorecard 2: Wajar 1 / Wajar 2 / Tidak Wajar
     w1_on = bool(matched["Wajar_1"].any())
     w2_on = bool(matched["Wajar_2"].any())
     tw_on = bool(matched["Tidak_Wajar"].any())
@@ -1220,32 +1276,26 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
         f'<div class="trace-kpi-card {tls_card_cls}">'
         '<div class="trace-kpi-lbl">Status TLS</div>'
         f'<div class="trace-kpi-val" title="{tls_text}">{tls_text}</div>'
-        '<div class="trace-kpi-sub">Kolom P / Q / R</div>'
         '</div>'
         f'<div class="trace-kpi-card {kw_card_cls}">'
         '<div class="trace-kpi-lbl">Kewajaran</div>'
         f'<div class="trace-kpi-val" title="{kw_text}">{kw_text}</div>'
-        '<div class="trace-kpi-sub">Kolom DB / DC / DD</div>'
         '</div>'
         '<div class="trace-kpi-card">'
         '<div class="trace-kpi-lbl">Gudang A</div>'
         f'<div class="trace-kpi-val">{gd_a}</div>'
-        '<div class="trace-kpi-sub">Kolom U</div>'
         '</div>'
         '<div class="trace-kpi-card">'
         '<div class="trace-kpi-lbl">Gudang Re</div>'
         f'<div class="trace-kpi-val">{gd_re}</div>'
-        '<div class="trace-kpi-sub">Kolom AJ</div>'
         '</div>'
         '<div class="trace-kpi-card">'
         '<div class="trace-kpi-lbl">Gudang O</div>'
         f'<div class="trace-kpi-val">{gd_o}</div>'
-        '<div class="trace-kpi-sub">Kolom CF</div>'
         '</div>'
         '<div class="trace-kpi-card trace-kpi-susut">'
         '<div class="trace-kpi-lbl">%Susut</div>'
         f'<div class="trace-kpi-val">{susut}</div>'
-        '<div class="trace-kpi-sub">Kolom O</div>'
         '</div>'
         '</div>'
     )
@@ -1259,7 +1309,12 @@ def load_csv_raw_cached(url: str) -> pd.DataFrame:
     return pd.read_csv(url, header=None, dtype=str).fillna("")
 
 
-def render_simple_trace_table_html(headers: list[str], rows: list[list[str]], max_height: int = 260) -> str:
+def render_simple_trace_table_html(
+    headers: list[str],
+    rows: list[list[str]],
+    max_height: int = 260,
+    compact: bool = False,
+) -> str:
     if not rows:
         return '<div class="trace-empty-banner">-</div>'
     th_html = "".join(f"<th>{h}</th>" for h in headers)
@@ -1267,18 +1322,35 @@ def render_simple_trace_table_html(headers: list[str], rows: list[list[str]], ma
     for r in rows:
         tds = "".join(f"<td class='hist-nowrap'>{val if str(val).strip() else '-'}</td>" for val in r)
         tr_html += f"<tr>{tds}</tr>"
+    table_cls = "hist-tls-table hist-tls-compact" if compact else "hist-tls-table"
     return (
-        f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="hist-tls-table">'
+        f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="{table_cls}">'
         f'<thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>'
     )
 
 
+def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
+    """Menampilkan hanya hasil Tabel 2 sebagai pill/chip modern (bukan tabel)."""
+    hasil_list = []
+    seen = set()
+    for row in t2_rows:
+        if len(row) > 1:
+            val = str(row[1]).strip()
+            if val and val != "-" and norm_exact(val) not in seen:
+                seen.add(norm_exact(val))
+                hasil_list.append(val)
+
+    if not hasil_list:
+        return '<div class="t2-chip-panel"><div class="t2-chip-empty">-</div></div>'
+
+    chips_html = "".join(
+        f'<span class="t2-chip"><span class="t2-chip-dot"></span>{val}</span>'
+        for val in hasil_list
+    )
+    return f'<div class="t2-chip-panel">{chips_html}</div>'
+
+
 def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str | None]:
-    """
-    Spreadsheet PO Retanning (gid=397593779) - sheet PO RETANNING
-    Pencarian No PO di Kolom F.
-    Kolom output: Artikel (I), Origin (J), Jenis (N), Grade Finish (S), Thickness (P), Size (Q)
-    """
     try:
         raw = load_csv_raw_cached(GVIZ_MASTER_PO_RET_URL)
     except Exception as e:
@@ -1307,13 +1379,6 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
 
 
 def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | None]:
-    """
-    Spreadsheet TC/WB (ID: 1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0)
-    - Huruf awal 'C' -> sheet TC
-    - Huruf awal 'B' -> sheet WB
-    - Huruf awal 'A' / lainnya -> strip "-"
-    Pencarian Primary Key di Kolom C, hasil yang ditampilkan Kolom J.
-    """
     po_clean = primary_key.strip()
     prefix = po_clean[0].upper() if po_clean else ""
 
@@ -1346,17 +1411,6 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
 
 
 def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[str]], str | None]:
-    """
-    Spreadsheet REKAP PO TANNING (ID: 1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g, gid=1282292707)
-    Primary key berasal dari kolom Hasil (Kolom J) pada Tabel 2.
-    Pencarian Primary Key di Kolom G.
-    Kolom output:
-    - Warna (Kolom N)
-    - Origin (Kolom M)
-    - Grade Pickle (Kolom R)
-    - Thickness (Kolom P)
-    - Size (Kolom Q)
-    """
     clean_keys = []
     seen = set()
     for k in primary_keys:
@@ -1385,12 +1439,12 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
         pk_val = safe(r, c_g)
         if norm_exact(pk_val) in target_set:
             rows.append([
-                pk_val,        # Primary Key (Kolom G)
-                safe(r, c_n),  # Warna (Kolom N)
-                safe(r, c_m),  # Origin (Kolom M)
-                safe(r, c_r),  # Grade Pickle (Kolom R)
-                safe(r, c_p),  # Thickness (Kolom P)
-                safe(r, c_q),  # Size (Kolom Q)
+                pk_val,        # Primary Key
+                safe(r, c_n),  # Warna
+                safe(r, c_m),  # Origin
+                safe(r, c_r),  # Grade Pickle
+                safe(r, c_p),  # Thickness
+                safe(r, c_q),  # Size
             ])
     return rows, None
 
@@ -1718,11 +1772,14 @@ def load_tls_scorecard_summary(
 
         val_up = tls_val.upper()
         if "CRITICAL" in val_up:
-            critical_cnt += 1; level, badge_cls, pri = "Critical", "badge-tls-critical", 1
+            critical_cnt += 1
+            level, badge_cls, pri = "Critical", "badge-tls-critical", 1
         elif "MAJOR" in val_up:
-            major_cnt += 1; level, badge_cls, pri = "Major", "badge-tls-major", 2
+            major_cnt += 1
+            level, badge_cls, pri = "Major", "badge-tls-major", 2
         elif "MINOR" in val_up:
-            minor_cnt += 1; level, badge_cls, pri = "Minor", "badge-tls-minor", 3
+            minor_cnt += 1
+            level, badge_cls, pri = "Minor", "badge-tls-minor", 3
         else:
             continue
 
@@ -1809,11 +1866,14 @@ def build_tls_scorecard_from_block(
         for _, row in df.iterrows():
             val_up = str(row.get("Light", "")).strip().upper()
             if "CRITICAL" in val_up:
-                critical_cnt += 1; level, badge_cls, pri = "Critical", "badge-tls-critical", 1
+                critical_cnt += 1
+                level, badge_cls, pri = "Critical", "badge-tls-critical", 1
             elif "MAJOR" in val_up:
-                major_cnt += 1; level, badge_cls, pri = "Major", "badge-tls-major", 2
+                major_cnt += 1
+                level, badge_cls, pri = "Major", "badge-tls-major", 2
             elif "MINOR" in val_up:
-                minor_cnt += 1; level, badge_cls, pri = "Minor", "badge-tls-minor", 3
+                minor_cnt += 1
+                level, badge_cls, pri = "Minor", "badge-tls-minor", 3
             else:
                 continue
 
@@ -2247,7 +2307,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (6 SCORECARD + TABEL 1, TABEL 2 & TABEL 3)
+        # PANEL TRACEABILITY PO (6 SCORECARD + [TABEL 1 | CHIP TABEL 2] + TABEL 3)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -2261,49 +2321,49 @@ def render_page_overview_wip():
             )
         with tr_col2:
             if not trace_po:
-                st.caption("Pilih satu **No PO** untuk memanggil ringkasan TLS & detail dari Master Data (`PO RETANNING`, `TC/WB`, & `REKAP PO TANNING`).")
+                st.caption("Pilih satu **No PO** untuk melihat ringkasan status dan penelusuran asal PO.")
 
         if trace_po:
-            # --- 6 SCORECARD KECIL DARI SHEET TLS ---
+            # --- 6 SCORECARD BERSIH (tanpa label Kolom) ---
             st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
 
-            # --- TABEL 1: PO RETANNING ---
-            st.markdown(
-                f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
-                unsafe_allow_html=True,
-            )
+            # Ambil data Tabel 1 & Tabel 2
             t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
-            if t1_err:
-                st.warning(t1_err)
-            st.markdown(
-                render_simple_trace_table_html(
-                    ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
-                    t1_rows,
-                ),
-                unsafe_allow_html=True,
-            )
-
-            # --- TABEL 2: TC / WB ---
             t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_po)
-            t2_title_extra = f" • Sheet {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""
-            st.markdown(
-                f'<div class="trace-section-title">Tabel 2 — Rincian PO ({trace_po}){t2_title_extra}</div>',
-                unsafe_allow_html=True,
-            )
-            if t2_err:
-                st.warning(t2_err)
-            st.markdown(
-                render_simple_trace_table_html(
-                    ["Primary Key", "Hasil"],
-                    t2_rows,
-                ),
-                unsafe_allow_html=True,
-            )
 
-            # --- TABEL 3: REKAP PO TANNING ---
+            # Baris sejajar: Tabel 1 (kiri, ramping) & Chip Tabel 2 (kanan, tanpa primary key)
+            col_t1, col_t2 = st.columns([8.2, 3.8], vertical_alignment="top")
+            with col_t1:
+                st.markdown(
+                    f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
+                    unsafe_allow_html=True,
+                )
+                if t1_err:
+                    st.warning(t1_err)
+                st.markdown(
+                    render_simple_trace_table_html(
+                        ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
+                        t1_rows,
+                        max_height=220,
+                        compact=True,
+                    ),
+                    unsafe_allow_html=True,
+                )
+
+            with col_t2:
+                t2_sheet_info = f" • {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""
+                st.markdown(
+                    f'<div class="trace-section-title">Asal PO Tanning{t2_sheet_info}</div>',
+                    unsafe_allow_html=True,
+                )
+                if t2_err:
+                    st.warning(t2_err)
+                st.markdown(render_tabel_2_chips_html(t2_rows), unsafe_allow_html=True)
+
+            # --- TABEL 3: REKAP PO TANNING (full width) ---
             t3_keys = [row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]
             st.markdown(
-                f'<div class="trace-section-title">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
+                f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
                 unsafe_allow_html=True,
             )
             t3_rows, t3_err = lookup_tabel_3_rekap_po_tanning(t3_keys)
@@ -2365,7 +2425,8 @@ def render_stage_table(block: dict) -> str:
     for idx_h, h in enumerate(headers):
         h_low = h.lower()
         if h_low in LOT_COLS or (not has_lot_col and idx_h == 0 and not count_placed):
-            html += f'<td class="cell-num">{format_int(block["partai_cnt"])}</td>'; count_placed = True
+            html += f'<td class="cell-num">{format_int(block["partai_cnt"])}</td>'
+            count_placed = True
         elif h_low in COUNT_COLS:
             html += f'<td class="cell-num">{format_int(block["qty_sum"])}</td>'
         elif h_low in SQFT_COLS:
@@ -2415,12 +2476,18 @@ def render_page_1_page_view():
     )
 
     f1, f2, f3, f4, f5, f6 = st.columns([2.2, 1.1, 1.0, 1.0, 1.3, 0.9])
-    with f1: sel_artikel = st.selectbox("Artikel (C6)", get_unique_opts_ci(combined_df, {"artikel"}))
-    with f2: sel_origin = st.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
-    with f3: sel_jenis = st.selectbox("Jenis (C8)", get_unique_opts_ci(combined_df, {"jenis"}))
-    with f4: sel_grade = st.selectbox("Grade (C7)", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
-    with f5: sel_spo = st.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
-    with f6: cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
+    with f1:
+        sel_artikel = st.selectbox("Artikel (C6)", get_unique_opts_ci(combined_df, {"artikel"}))
+    with f2:
+        sel_origin = st.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
+    with f3:
+        sel_jenis = st.selectbox("Jenis (C8)", get_unique_opts_ci(combined_df, {"jenis"}))
+    with f4:
+        sel_grade = st.selectbox("Grade (C7)", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
+    with f5:
+        sel_spo = st.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
+    with f6:
+        cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
 
     is_unfiltered = all(x == "Semua" for x in (sel_artikel, sel_origin, sel_jenis, sel_grade, sel_spo))
     filter_pairs = [
@@ -2435,8 +2502,16 @@ def render_page_1_page_view():
     for b in blocks:
         fdf = apply_exact_filters(b["df"], filter_pairs)
         has_lot_col = any(h.lower() in LOT_COLS for h in b["headers"])
-        partai_cnt = b["sheet_sub_lot"] if (is_unfiltered and b["sheet_sub_lot"] is not None) else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
-        sqft_sum = b["sheet_sub_sqft"] if (is_unfiltered and b["sheet_sub_sqft"] is not None) else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
+        partai_cnt = (
+            b["sheet_sub_lot"]
+            if (is_unfiltered and b["sheet_sub_lot"] is not None)
+            else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
+        )
+        sqft_sum = (
+            b["sheet_sub_sqft"]
+            if (is_unfiltered and b["sheet_sub_sqft"] is not None)
+            else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
+        )
         qty_sum = float(fdf["_qty_num"].sum()) if not fdf.empty else 0.0
         filtered_blocks.append({**b, "fdf": fdf, "partai_cnt": partai_cnt, "sqft_sum": sqft_sum, "qty_sum": qty_sum})
 
@@ -2447,15 +2522,19 @@ def render_page_1_page_view():
         s_i = e_i = None
         for i, b in enumerate(blks):
             lbl = f"{b['code']} {b['name']}".lower()
-            if s_i is None and any(k in lbl for k in start_kws): s_i = i
-            if any(k in lbl for k in end_kws): e_i = i
+            if s_i is None and any(k in lbl for k in start_kws):
+                s_i = i
+            if any(k in lbl for k in end_kws):
+                e_i = i
         out, seen = [], set()
         if s_i is not None and e_i is not None and s_i <= e_i:
             for i in range(s_i, e_i + 1):
-                seen.add(i); out.append(blks[i])
+                seen.add(i)
+                out.append(blks[i])
         for i, b in enumerate(blks):
             if i not in seen and any(k in f"{b['code']} {b['name']}".lower() for k in fb_kws):
-                seen.add(i); out.append(b)
+                seen.add(i)
+                out.append(b)
         return out
 
     k_lot_c15 = int(round(parse_num(raw_sheet.iat[14, 2]))) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
@@ -2538,8 +2617,10 @@ def reset_chatbot():
 
 
 def init_chatbot_state():
-    if "cb_step" not in st.session_state: reset_chatbot()
-    if "room_user" not in st.session_state: st.session_state["room_user"] = None
+    if "cb_step" not in st.session_state:
+        reset_chatbot()
+    if "room_user" not in st.session_state:
+        st.session_state["room_user"] = None
 
 
 def get_gsheet_workbook():
@@ -2554,7 +2635,8 @@ def get_gsheet_workbook():
 def send_complaint_email(data: dict) -> tuple[bool, str]:
     try:
         cfg = st.secrets.get("email", None)
-        if not cfg: return False, "Konfigurasi `[email]` belum ada di `secrets.toml`."
+        if not cfg:
+            return False, "Konfigurasi `[email]` belum ada di `secrets.toml`."
         recipients = list(dict.fromkeys([e.strip() for e in data.get("email_tujuan", "").split(",") if e.strip()]))
         if not recipients or any(not is_valid_email(e) for e in recipients):
             return False, "Alamat email tujuan tidak valid."
@@ -2566,7 +2648,9 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
         msg.attach(MIMEText(
             f"Waktu: {now_str}\nPelapor: {data.get('nama','-')}\nBagian: {data.get('bagian','-')}\n"
             f"PO/Partai: {data.get('po_partai','-')}\nUntuk Siapa: {data.get('dari_siapa','-')}\n"
-            f"Tujuan: {data.get('tujuan_label','-')}\nKeluhan:\n{data.get('keluhan','-')}\n", "plain", "utf-8"
+            f"Tujuan: {data.get('tujuan_label','-')}\nKeluhan:\n{data.get('keluhan','-')}\n",
+            "plain",
+            "utf-8",
         ))
         with smtplib.SMTP_SSL(cfg.get("smtp_host", "smtp.gmail.com"), int(cfg.get("smtp_port", 465)), timeout=15) as s:
             s.login(cfg["sender"], cfg["app_password"])
@@ -2579,14 +2663,20 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
 def archive_to_gsheet(data: dict) -> tuple[bool, str]:
     try:
         sh, err = get_gsheet_workbook()
-        if sh is None: return False, err
+        if sh is None:
+            return False, err
         import gspread
         tab = st.secrets.get("gsheet_log", {}).get("tab_name", "Log Keluhan")
-        try: ws = sh.worksheet(tab)
+        try:
+            ws = sh.worksheet(tab)
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=tab, rows=1000, cols=8)
             ws.append_row(["Timestamp", "Nama Pelapor", "Bagian", "Nomor PO/Partai", "Keluhan", "Email Tujuan", "Status", "Untuk Siapa"])
-        ws.append_row([datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), data.get("nama","-"), data.get("bagian","-"), data.get("po_partai","-"), data.get("keluhan","-"), data.get("email_tujuan","-"), "OPEN", data.get("dari_siapa","-")])
+        ws.append_row([
+            datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            data.get("nama", "-"), data.get("bagian", "-"), data.get("po_partai", "-"),
+            data.get("keluhan", "-"), data.get("email_tujuan", "-"), "OPEN", data.get("dari_siapa", "-"),
+        ])
         return True, f"Tersimpan di `{tab}`"
     except Exception as e:
         return False, f"Gagal arsip: {e}"
@@ -2596,9 +2686,11 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
 def load_two_way_messages() -> tuple[list[dict], str]:
     try:
         sh, err = get_gsheet_workbook()
-        if sh is None: return [], err
+        if sh is None:
+            return [], err
         import gspread
-        try: ws = sh.worksheet(TWO_WAY_TAB)
+        try:
+            ws = sh.worksheet(TWO_WAY_TAB)
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=TWO_WAY_TAB, rows=2000, cols=4)
             ws.append_row(["Timestamp", "Nama", "Bagian", "Pesan"])
@@ -2611,9 +2703,11 @@ def load_two_way_messages() -> tuple[list[dict], str]:
 def append_two_way_message(nama: str, bagian: str, pesan: str) -> tuple[bool, str]:
     try:
         sh, err = get_gsheet_workbook()
-        if sh is None: return False, err
+        if sh is None:
+            return False, err
         import gspread
-        try: ws = sh.worksheet(TWO_WAY_TAB)
+        try:
+            ws = sh.worksheet(TWO_WAY_TAB)
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=TWO_WAY_TAB, rows=2000, cols=4)
             ws.append_row(["Timestamp", "Nama", "Bagian", "Pesan"])
@@ -2645,12 +2739,17 @@ def open_dombing_dialog():
                 for t in sel_teams:
                     if t != MANUAL_OPTION:
                         em = DEPT_EMAIL_MAP[t]
-                        if em not in emails: emails.append(em)
+                        if em not in emails:
+                            emails.append(em)
                         labels.append(f"{t} ({em})")
                 if MANUAL_OPTION in sel_teams:
                     for em in [e.strip() for e in manual_raw.split(",") if e.strip()]:
-                        if is_valid_email(em) and em not in emails: emails.append(em); labels.append(em)
-                if not emails: st.warning("Pilih minimal 1 tujuan."); return
+                        if is_valid_email(em) and em not in emails:
+                            emails.append(em)
+                            labels.append(em)
+                if not emails:
+                    st.warning("Pilih minimal 1 tujuan.")
+                    return
                 st.session_state["cb_data"]["email_tujuan"] = ", ".join(emails)
                 st.session_state["cb_data"]["tujuan_label"] = ", ".join(labels)
                 st.session_state["cb_messages"].append({"role": "user", "content": ", ".join(labels)})
@@ -2680,10 +2779,12 @@ def open_dombing_dialog():
                 st.rerun(scope="fragment")
         with c2:
             if st.button("🔄 Ulangi", use_container_width=True):
-                reset_chatbot(); st.rerun(scope="fragment")
+                reset_chatbot()
+                st.rerun(scope="fragment")
     else:
         if st.button("➕ Buat Laporan Baru", use_container_width=True):
-            reset_chatbot(); st.rerun(scope="fragment")
+            reset_chatbot()
+            st.rerun(scope="fragment")
 
 
 @st.dialog("Chat User • Tim Tannery")
@@ -2701,28 +2802,38 @@ def open_two_way_chat_dialog():
         return
 
     c1, c2, c3 = st.columns([2.6, 0.9, 1.3], vertical_alignment="center")
-    with c1: st.caption(f"**{user['nama']}** ({user['bagian']})")
+    with c1:
+        st.caption(f"**{user['nama']}** ({user['bagian']})")
     with c2:
-        if st.button("↻", key="tw_ref", use_container_width=True): load_two_way_messages.clear(); st.rerun(scope="fragment")
+        if st.button("↻", key="tw_ref", use_container_width=True):
+            load_two_way_messages.clear()
+            st.rerun(scope="fragment")
     with c3:
-        if st.button("Ganti", key="tw_chg", use_container_width=True): st.session_state["room_user"] = None; st.rerun(scope="fragment")
+        if st.button("Ganti", key="tw_chg", use_container_width=True):
+            st.session_state["room_user"] = None
+            st.rerun(scope="fragment")
 
     msgs, err = load_two_way_messages()
-    if err: st.warning(err)
+    if err:
+        st.warning(err)
     else:
         with st.container(height=290, border=True):
             for r in msgs:
-                is_me = str(r.get("Nama","")).strip().lower() == user["nama"].lower()
+                is_me = str(r.get("Nama", "")).strip().lower() == user["nama"].lower()
                 with st.chat_message("user" if is_me else "assistant"):
                     st.markdown(f"**{r.get('Nama','-')}** · *{r.get('Bagian','-')}*  \n{r.get('Pesan','')}")
     with st.form("tw_send_form", clear_on_submit=True):
         cm, cb = st.columns([4, 1.2])
-        with cm: p = st.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan...")
-        with cb: s = st.form_submit_button("Kirim", use_container_width=True)
+        with cm:
+            p = st.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan...")
+        with cb:
+            s = st.form_submit_button("Kirim", use_container_width=True)
     if s and p.strip():
         ok, em = append_two_way_message(user["nama"], user["bagian"], p.strip())
-        if ok: st.rerun(scope="fragment")
-        else: st.error(em)
+        if ok:
+            st.rerun(scope="fragment")
+        else:
+            st.error(em)
 
 
 def render_floating_chatbot():
@@ -2732,10 +2843,12 @@ def render_floating_chatbot():
         c1, c2 = st.columns(2)
         with c1:
             if st.button("🤖 Chat Dombing", key="menu_open_dombing", use_container_width=True):
-                st.session_state["open_dialog_now"] = "dombing"; st.rerun()
+                st.session_state["open_dialog_now"] = "dombing"
+                st.rerun()
         with c2:
             if st.button("💬 Chat User", key="menu_open_two_way", use_container_width=True):
-                st.session_state["open_dialog_now"] = "two_way"; st.rerun()
+                st.session_state["open_dialog_now"] = "two_way"
+                st.rerun()
 
 
 # --- ROUTING ---
