@@ -476,7 +476,7 @@ st.markdown(
     .badge-tls-orange {{ background: #D97724; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
     .badge-tls-red {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
 
-    /* Tabel Historis TLS + Freeze Kolom No PO & Warna */
+    /* Tabel TLS & Traceability + Freeze Kolom No PO & Warna */
     .hist-table-wrap {{
         width: 100%;
         max-height: 620px;
@@ -976,7 +976,7 @@ def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[list[str] | s
 
 
 # ==============================================================================
-# PARSER HISTORIS TLS (GABUNGAN PO TANNING + PO RETANNING)
+# PARSER TLS PO TANNING + PO RETANNING (DIPANGGIL ON-DEMAND UNTUK TABEL 4)
 # ==============================================================================
 RET_TLS_COLUMN_SPECS = [
     ("ret_shav_tan_tls", "TLS SHAVING TANNING PO A", "ET"),
@@ -1016,20 +1016,9 @@ def detect_tls_level(text: str) -> str | None:
     return None
 
 
-def tls_badge_html(tls_level: str) -> str:
-    lv = str(tls_level).strip().lower()
-    if lv == "critical":
-        return '<span class="badge-tls-critical">Critical</span>'
-    if lv == "major":
-        return '<span class="badge-tls-major">Major</span>'
-    if lv == "minor":
-        return '<span class="badge-tls-minor">Minor</span>'
-    return str(tls_level)
-
-
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
-    """Menggabungkan PO TANNING dan PO RETANNING menggunakan kolom tetap."""
+    """Menggabungkan PO TANNING dan PO RETANNING untuk lookup Tabel 4 (on-demand)."""
     errors: list[str] = []
     raw_tan = pd.DataFrame()
     raw_ret = pd.DataFrame()
@@ -1073,7 +1062,6 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
                 "Posisi": safe_cell(raw_tan, r, c_pos),
                 "TLS Tanning": tls_val,
                 "Remark": rem_val,
-                "_has_tls": detect_tls_level(tls_val) is not None,
             }
             for rk in ret_keys:
                 rec[rk] = ""
@@ -1085,7 +1073,6 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
             no_po = safe_cell(raw_ret, r, c_po)
             if not no_po:
                 continue
-            has_tls_prob = False
             rec = {
                 "No PO": no_po,
                 "Warna": safe_cell(raw_ret, r, c_warna),
@@ -1096,58 +1083,13 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
                 "Remark": "",
             }
             for rk, _, col_letter in RET_TLS_COLUMN_SPECS:
-                cell_val = safe_cell(raw_ret, r, col_to_idx_0(col_letter))
-                rec[rk] = cell_val
-                if detect_tls_level(cell_val) is not None:
-                    has_tls_prob = True
-            rec["_has_tls"] = has_tls_prob
+                rec[rk] = safe_cell(raw_ret, r, col_to_idx_0(col_letter))
             rows.append(rec)
 
     if not rows:
-        return pd.DataFrame(columns=all_keys + ["_has_tls"]), errors
+        return pd.DataFrame(columns=all_keys), errors
 
-    return pd.DataFrame(rows, columns=all_keys + ["_has_tls"]), errors
-
-
-def render_historis_tls_table_html(df: pd.DataFrame) -> str:
-    if df.empty:
-        return '<div class="sc-tls-safe-note" style="padding:18px;font-size:12px;">Tidak ada data yang sesuai dengan filter.</div>'
-
-    col_specs = [
-        ("No PO", "No PO", "hist-sticky-1"),
-        ("Warna", "Warna", "hist-sticky-2"),
-        ("Origin", "Origin", "hist-nowrap"),
-        ("Grade", "Grade", "hist-nowrap"),
-        ("Posisi", "Posisi", "hist-nowrap"),
-        ("TLS Tanning", "TLS Tanning", "hist-nowrap"),
-        ("Remark", "Remark", "hist-left"),
-    ] + [(k, lbl, "hist-nowrap" if k.endswith("_tls") else "hist-left") for k, lbl, _ in RET_TLS_COLUMN_SPECS]
-
-    thead_html = ""
-    for key, label, cls in col_specs:
-        th_cls = cls if cls in {"hist-sticky-1", "hist-sticky-2"} else ""
-        thead_html += f"<th class='{th_cls}'>{label}</th>" if th_cls else f"<th>{label}</th>"
-
-    body_rows = ""
-    for _, row in df.iterrows():
-        tds = ""
-        for key, label, cls in col_specs:
-            raw_val = str(row[key]).strip() if pd.notna(row[key]) else ""
-            tls_lv = detect_tls_level(raw_val)
-            if cls in {"hist-sticky-1", "hist-sticky-2"}:
-                tds += f"<td class='{cls}'>{raw_val}</td>"
-            elif tls_lv is not None:
-                tds += f"<td class='hist-nowrap'>{tls_badge_html(tls_lv)}</td>"
-            else:
-                tds += f"<td class='{cls}'>{raw_val}</td>"
-        body_rows += f"<tr>{tds}</tr>"
-
-    return (
-        '<div class="hist-table-wrap"><table class="hist-tls-table">'
-        f'<thead><tr>{thead_html}</tr></thead>'
-        f'<tbody>{body_rows}</tbody>'
-        '</table></div>'
-    )
+    return pd.DataFrame(rows, columns=all_keys), errors
 
 
 # ==============================================================================
@@ -1220,7 +1162,6 @@ def collect_tabel_4_tls_items(
                 "posisi": posisi,
             })
 
-    # Urutkan dari level paling berat: Critical -> Major -> Minor -> lainnya
     pri_map = {"critical": 1, "major": 2, "minor": 3}
     items.sort(key=lambda x: (pri_map.get(str(x["level"]).lower(), 4), x["source"], x["no_po"], x["section"]))
     return items
@@ -1274,7 +1215,7 @@ def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
 
 
 # ==============================================================================
-# PARSER TAB BARU: TLS HASIL FINISH (+ SCORECARD TRACEABILITY)
+# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
@@ -1317,7 +1258,6 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_dd = col_to_idx_0("DD")
 
     rows: list[dict] = []
-    # Baris 10 Excel = index 9
     for r in range(9, raw.shape[0]):
         no_po = safe_cell(r, c_po)
         if not no_po:
@@ -1466,7 +1406,6 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
             '</div>'
         )
 
-    # Scorecard 1: TLS (Merah / Orange / Hijau)
     p_on = bool(matched["TLS_Hijau"].any())
     q_on = bool(matched["TLS_Orange"].any())
     r_on = bool(matched["TLS_Merah"].any())
@@ -1487,7 +1426,6 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     else:
         tls_card_cls = ""
 
-    # Scorecard 2: Wajar 1 / Wajar 2 / Tidak Wajar
     w1_on = bool(matched["Wajar_1"].any())
     w2_on = bool(matched["Wajar_2"].any())
     tw_on = bool(matched["Tidak_Wajar"].any())
@@ -1617,12 +1555,12 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
         if norm_exact(safe(r, c_f)) == target:
             rows.append([
                 selected_po,
-                safe(r, c_i),  # Artikel
-                safe(r, c_j),  # Origin
-                safe(r, c_n),  # Jenis
-                safe(r, c_s),  # Grade Finish
-                safe(r, c_p),  # Thickness
-                safe(r, c_q),  # Size
+                safe(r, c_i),
+                safe(r, c_j),
+                safe(r, c_n),
+                safe(r, c_s),
+                safe(r, c_p),
+                safe(r, c_q),
             ])
     return rows, None
 
@@ -1688,12 +1626,12 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
         pk_val = safe(r, c_g)
         if norm_exact(pk_val) in target_set:
             rows.append([
-                pk_val,        # Primary Key
-                safe(r, c_n),  # Warna
-                safe(r, c_m),  # Origin
-                safe(r, c_r),  # Grade Pickle
-                safe(r, c_p),  # Thickness
-                safe(r, c_q),  # Size
+                pk_val,
+                safe(r, c_n),
+                safe(r, c_m),
+                safe(r, c_r),
+                safe(r, c_p),
+                safe(r, c_q),
             ])
     return rows, None
 
@@ -2234,13 +2172,10 @@ def render_page_overview_wip():
     if BANNER_IMG_URL:
         st.markdown(f'<div class="overview-banner-box"><img src="{BANNER_IMG_URL}" alt="Banner Overview WIP"></div>', unsafe_allow_html=True)
 
-    tab_ringkasan, tab_historis_tls, tab_tls_hf = st.tabs([
+    tab_ringkasan, tab_tls_hf = st.tabs([
         "Ringkasan 1 Page",
-        "Historis TLS",
         "TLS Hasil Finish",
     ])
-
-    hist_df, hist_errors = load_historis_tls_data()
 
     with tab_ringkasan:
         try:
@@ -2406,64 +2341,6 @@ def render_page_overview_wip():
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
-    with tab_historis_tls:
-        for err_msg in hist_errors:
-            st.warning(err_msg)
-
-        hc1, hc2, hc3, hc4 = st.columns([2.2, 1.8, 1.9, 0.7], vertical_alignment="bottom")
-        with hc1:
-            po_opts = unique_exact_opts_multi(hist_df["No PO"]) if not hist_df.empty else []
-            if "hist_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hist_filter_po_ms"], list):
-                st.session_state["hist_filter_po_ms"] = []
-            st.session_state["hist_filter_po_ms"] = [v for v in st.session_state["hist_filter_po_ms"] if v in po_opts]
-            sel_po = st.multiselect(
-                "Filter No PO",
-                po_opts,
-                key="hist_filter_po_ms",
-                placeholder="Semua No PO (bisa > 2)",
-            )
-        with hc2:
-            warna_opts = unique_exact_opts_multi(hist_df["Warna"]) if not hist_df.empty else []
-            if "hist_filter_warna_ms" not in st.session_state or not isinstance(st.session_state["hist_filter_warna_ms"], list):
-                st.session_state["hist_filter_warna_ms"] = []
-            st.session_state["hist_filter_warna_ms"] = [v for v in st.session_state["hist_filter_warna_ms"] if v in warna_opts]
-            sel_warna = st.multiselect(
-                "Filter Warna",
-                warna_opts,
-                key="hist_filter_warna_ms",
-                placeholder="Semua Warna (bisa > 2)",
-            )
-        with hc3:
-            only_tls = st.checkbox(
-                "Hanya tampilkan PO dengan TLS (Critical / Major / Minor)",
-                value=True,
-                key="hist_only_tls_chk",
-            )
-        with hc4:
-            if st.button("Reset", key="hist_reset_filters", use_container_width=True):
-                st.session_state["hist_filter_po_ms"] = []
-                st.session_state["hist_filter_warna_ms"] = []
-                st.session_state["hist_only_tls_chk"] = True
-                st.rerun()
-
-        view_df = hist_df.copy()
-        if only_tls and not view_df.empty:
-            view_df = view_df[view_df["_has_tls"]]
-        if sel_po and not view_df.empty:
-            po_targets = {norm_exact(v) for v in sel_po}
-            view_df = view_df[view_df["No PO"].fillna("").astype(str).str.strip().str.lower().isin(po_targets)]
-        if sel_warna and not view_df.empty:
-            warna_targets = {norm_exact(v) for v in sel_warna}
-            view_df = view_df[view_df["Warna"].fillna("").astype(str).str.strip().str.lower().isin(warna_targets)]
-
-        mode_label = "hanya PO dengan TLS" if only_tls else "semua PO (termasuk tanpa TLS)"
-        st.markdown(
-            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(view_df))}</b> baris PO '
-            f'({mode_label}) dari <code>{SHEET_PO_TAN}</code> &amp; <code>{SHEET_PO_RET}</code></div>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(render_historis_tls_table_html(view_df), unsafe_allow_html=True)
-
     with tab_tls_hf:
         hf_df, hf_err = load_tls_hasil_finish_data()
         if hf_err:
@@ -2573,14 +2450,13 @@ def render_page_overview_wip():
                 st.caption("Pilih satu **No PO** untuk melihat ringkasan status dan penelusuran asal PO.")
 
         if trace_po:
-            # --- 6 SCORECARD BERSIH (tanpa label Kolom) ---
+            # --- 6 SCORECARD BERSIH ---
             st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
 
             # Ambil data Tabel 1 & Tabel 2
             t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
             t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_po)
 
-            # Baris sejajar: Tabel 1 (kiri, ramping) & Chip Tabel 2 (kanan, tanpa primary key)
             col_t1, col_t2 = st.columns([8.2, 3.8], vertical_alignment="top")
             with col_t1:
                 st.markdown(
@@ -2609,7 +2485,7 @@ def render_page_overview_wip():
                     st.warning(t2_err)
                 st.markdown(render_tabel_2_chips_html(t2_rows), unsafe_allow_html=True)
 
-            # --- TABEL 3: REKAP PO TANNING (full width) ---
+            # --- TABEL 3: REKAP PO TANNING ---
             t3_keys = [row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
@@ -2626,7 +2502,11 @@ def render_page_overview_wip():
                 unsafe_allow_html=True,
             )
 
-            # --- BAGIAN 4: GABUNGAN TLS & REMARK (MODEL KARTU MODERN, BUKAN TABEL) ---
+            # --- BAGIAN 4: GABUNGAN TLS & REMARK (ON-DEMAND, MODEL KARTU MODERN) ---
+            hist_df, hist_errors = load_historis_tls_data()
+            for err_msg in hist_errors:
+                st.warning(err_msg)
+
             t1_pks = list(dict.fromkeys([row[0] for row in t1_rows if row and str(row[0]).strip()])) or [trace_po]
             t3_pks = list(dict.fromkeys([row[0] for row in t3_rows if row and str(row[0]).strip()])) or t3_keys
             t4_items = collect_tabel_4_tls_items(hist_df, t1_pks, t3_pks)
