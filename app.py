@@ -1338,9 +1338,10 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_u = col_to_idx_0("U")
     c_aj = col_to_idx_0("AJ")
     c_cf = col_to_idx_0("CF")
-    c_db = col_to_idx_0("DB")
-    c_dc = col_to_idx_0("DC")
-    c_dd = col_to_idx_0("DD")
+    # Kewajaran dipindah ke Kolom DZ - EB
+    c_dz = col_to_idx_0("DZ")
+    c_ea = col_to_idx_0("EA")
+    c_eb = col_to_idx_0("EB")
 
     rows: list[dict] = []
     for r in range(9, raw.shape[0]):
@@ -1359,9 +1360,9 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         if r_on:
             tls_labels.append("Merah")
 
-        w1_on = is_checked(safe_cell(r, c_db))
-        w2_on = is_checked(safe_cell(r, c_dc))
-        tw_on = is_checked(safe_cell(r, c_dd))
+        w1_on = is_checked(safe_cell(r, c_dz))
+        w2_on = is_checked(safe_cell(r, c_ea))
+        tw_on = is_checked(safe_cell(r, c_eb))
 
         kewajaran_labels = []
         if w1_on:
