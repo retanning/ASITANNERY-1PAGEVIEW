@@ -55,11 +55,11 @@ MASTER_TCWB_SHEET_TC = "TC"
 MASTER_TCWB_SHEET_WB = "WB"
 GVIZ_MASTER_TC_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
-    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
+    f"/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
 )
 GVIZ_MASTER_WB_URL = (
     f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
-    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
+    f"/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
 )
 
 # --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 3: REKAP PO TANNING) ---
@@ -1012,6 +1012,11 @@ def norm_exact(val) -> str:
     return str(val).strip().lower()
 
 
+def norm_po_key(val) -> str:
+    """Normalisasi kunci PO tanpa spasi berlebih agar pencocokan antar sheet lebih akurat."""
+    return re.sub(r"\s+", "", str(val).strip()).lower()
+
+
 def is_checked(val: str) -> bool:
     return str(val).strip().upper() in {"TRUE", "1", "YA", "YES", "✓", "☑"}
 
@@ -1183,12 +1188,12 @@ def collect_tabel_4_tls_items(
     if hist_df.empty:
         return []
 
-    ret_targets = {norm_exact(k) for k in ret_pks if str(k).strip() and str(k).strip() != "-"}
-    tan_targets = {norm_exact(k) for k in tan_pks if str(k).strip() and str(k).strip() != "-"}
+    ret_targets = {norm_po_key(k) for k in ret_pks if str(k).strip() and str(k).strip() != "-"}
+    tan_targets = {norm_po_key(k) for k in tan_pks if str(k).strip() and str(k).strip() != "-"}
 
     items: list[dict] = []
     seen = set()
-    po_series = hist_df["No PO"].fillna("").astype(str).str.strip().str.lower()
+    po_series = hist_df["No PO"].fillna("").astype(str).map(norm_po_key)
 
     # 1) TLS PO Retanning (dari primary key Tabel 1)
     if ret_targets:
@@ -1469,9 +1474,9 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
 def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     """6 Scorecard bersih tanpa sub-label Kolom P/Q/R/DB/DC/DD/U/AJ/CF/O."""
-    target = norm_exact(selected_po)
+    target = norm_po_key(selected_po)
     matched = (
-        hf_df[hf_df["No PO"].fillna("").astype(str).str.strip().str.lower() == target]
+        hf_df[hf_df["No PO"].fillna("").astype(str).map(norm_po_key) == target]
         if not hf_df.empty else pd.DataFrame()
     )
 
@@ -1572,10 +1577,12 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
     """
-    Membaca pasangan kolom (SF, %) dari Google Sheet TLS:
+    Membaca pasangan kolom (%, SF) dari Google Sheet TLS:
     - Header: Baris 6 (index 5)
     - Rentang: Kolom AL s/d CZ
     - Skip: Kolom CE dan CF
+    - Persentase (%): kolom pertama (c, misal BG untuk WTO Muda)
+    - SF: digeser satu kolom ke kanan (c + 1, misal BH untuk WTO Muda)
     - Data: Mulai Baris 10 (index 9), cocokkan No PO di Kolom B
     """
     try:
@@ -1593,10 +1600,10 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
         return ""
 
     c_po = col_to_idx_0("B")
-    target_po = norm_exact(selected_po)
+    target_po = norm_po_key(selected_po)
     matched_rows = [
         r for r in range(9, raw.shape[0])
-        if norm_exact(safe_cell(r, c_po)) == target_po
+        if norm_po_key(safe_cell(r, c_po)) == target_po
     ]
 
     if not matched_rows:
@@ -1613,18 +1620,18 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
             c += 1
             continue
 
-        c_sf = c
-        c_pct = c + 1
-        if c_pct > end_col:
+        c_pct = c
+        c_sf = c + 1
+        if c_sf > end_col:
             break
 
-        if c_pct in skip_cols:
+        if c_sf in skip_cols:
             c += 1
             continue
 
-        header_name = safe_cell(5, c_sf)  # Baris 6
+        header_name = safe_cell(5, c_pct)  # Baris 6
         if not header_name:
-            header_name = safe_cell(5, c_pct)
+            header_name = safe_cell(5, c_sf)
 
         if not header_name:
             c += 2
@@ -1708,8 +1715,8 @@ def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
     for row in t2_rows:
         if len(row) > 1:
             val = str(row[1]).strip()
-            if val and val != "-" and norm_exact(val) not in seen:
-                seen.add(norm_exact(val))
+            if val and val != "-" and norm_po_key(val) not in seen:
+                seen.add(norm_po_key(val))
                 hasil_list.append(val)
 
     if not hasil_list:
@@ -1728,7 +1735,7 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
     except Exception as e:
         return [], f"Gagal membaca Master PO Retanning (`{MASTER_PO_RET_SHEET}`): {e}"
 
-    target = norm_exact(selected_po)
+    target = norm_po_key(selected_po)
     c_f = col_to_idx_0("F")
     c_i, c_j, c_l, c_m, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "L", "M", "N", "P", "Q", "S"))
 
@@ -1737,7 +1744,7 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
 
     rows = []
     for r in range(1, raw.shape[0]):
-        if norm_exact(safe(r, c_f)) == target:
+        if norm_po_key(safe(r, c_f)) == target:
             lbr_raw = safe(r, c_l)
             sf_raw = safe(r, c_m)
             rows.append([
@@ -1770,7 +1777,7 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
     except Exception as e:
         return [], sheet_name, f"Gagal membaca sheet `{sheet_name}`: {e}"
 
-    target = norm_exact(po_clean)
+    target = norm_po_key(po_clean)
     c_c = col_to_idx_0("C")
     c_j = col_to_idx_0("J")
 
@@ -1778,8 +1785,8 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
         return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
 
     rows = []
-    for r in range(1, raw.shape[0]):
-        if norm_exact(safe(r, c_c)) == target:
+    for r in range(0, raw.shape[0]):
+        if norm_po_key(safe(r, c_c)) == target:
             hasil = safe(r, c_j)
             rows.append([po_clean, hasil if hasil else "-"])
 
@@ -1791,8 +1798,8 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
     seen = set()
     for k in primary_keys:
         ks = str(k).strip()
-        if ks and ks != "-" and norm_exact(ks) not in seen:
-            seen.add(norm_exact(ks))
+        if ks and ks != "-" and norm_po_key(ks) not in seen:
+            seen.add(norm_po_key(ks))
             clean_keys.append(ks)
 
     if not clean_keys:
@@ -1803,7 +1810,7 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
     except Exception as e:
         return [], f"Gagal membaca sheet `{MASTER_REKAP_TAN_SHEET}`: {e}"
 
-    target_set = {norm_exact(k) for k in clean_keys}
+    target_set = {norm_po_key(k) for k in clean_keys}
     c_g = col_to_idx_0("G")
     c_m, c_n, c_p, c_q, c_r, c_s, c_t = map(col_to_idx_0, ("M", "N", "P", "Q", "R", "S", "T"))
 
@@ -1813,7 +1820,7 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
     rows = []
     for r in range(1, raw.shape[0]):
         pk_val = safe(r, c_g)
-        if norm_exact(pk_val) in target_set:
+        if norm_po_key(pk_val) in target_set:
             lbr_raw = safe(r, c_s)
             sf_raw = safe(r, c_t)
             rows.append([
