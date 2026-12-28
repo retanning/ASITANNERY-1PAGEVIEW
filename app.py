@@ -431,6 +431,68 @@ st.markdown(
         .trace-kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
     }}
 
+    /* Scorecard Persentase & Sqft Defect (Kolom AL - CZ, Skip CE & CF) */
+    .defect-kpi-grid {{
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 8px;
+        margin: 8px 0 14px 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+    .defect-kpi-card {{
+        background: #FFFFFF;
+        border: 1.5px solid #DCE2E6;
+        border-top: 3.5px solid #4E8D9C;
+        border-radius: 8px;
+        padding: 9px 8px 8px 8px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 76px;
+        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08);
+    }}
+    .defect-kpi-lbl {{
+        font-size: 9.8px;
+        font-weight: 800;
+        color: #123458;
+        line-height: 1.2;
+        margin-bottom: 4px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }}
+    .defect-kpi-pct {{
+        font-size: 18px;
+        font-weight: 900;
+        color: #123458;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+    }}
+    .defect-kpi-sf {{
+        font-size: 10px;
+        font-weight: 600;
+        color: #5C6B73;
+        margin-top: 3px;
+        font-variant-numeric: tabular-nums;
+    }}
+    /* Merah Soft jika persentase > 5% */
+    .defect-kpi-alert {{
+        background: linear-gradient(180deg, #FFF7F7 0%, #FBE4E4 100%);
+        border-color: #E6A8A8;
+        border-top-color: #C95B5B;
+    }}
+    .defect-kpi-alert .defect-kpi-lbl {{
+        color: #8A2C2C;
+    }}
+    .defect-kpi-alert .defect-kpi-pct {{
+        color: #A63232;
+    }}
+    .defect-kpi-alert .defect-kpi-sf {{
+        color: #9B5252;
+    }}
+
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
     .sc-tls-card.lvl-critical {{ background: linear-gradient(145deg, #FFF 0%, #FFF2F2 55%, #F8D0D0 100%); border-color: #E5A0A0; border-top-color: #C93B3B; color: #7A1C1C; }}
@@ -911,6 +973,19 @@ def parse_num(val) -> float:
         return 0.0
 
 
+def parse_pct_value(val: str) -> float:
+    """Mengubah teks persentase seperti '5,25%' atau '5.25%' menjadi angka float (5.25)."""
+    s = str(val).strip()
+    if not s or s.lower() == "nan" or s.startswith("#") or s == "-":
+        return 0.0
+    is_pct_sign = "%" in s
+    s_clean = s.replace("%", "").strip()
+    num = parse_num(s_clean)
+    if not is_pct_sign and 0 < abs(num) <= 1:
+        num *= 100.0
+    return num
+
+
 def format_sqft(val: float) -> str:
     return f"{val:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -1219,7 +1294,7 @@ def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
 
 
 # ==============================================================================
-# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY)
+# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY & DEFECT AL-CZ)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
@@ -1492,6 +1567,110 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
         '</div>'
         '</div>'
     )
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
+    """
+    Membaca pasangan kolom (SF, %) dari Google Sheet TLS:
+    - Header: Baris 6 (index 5)
+    - Rentang: Kolom AL s/d CZ
+    - Skip: Kolom CE dan CF
+    - Data: Mulai Baris 10 (index 9), cocokkan No PO di Kolom B
+    """
+    try:
+        raw = load_csv_raw_cached(EXPORT_TLS_HF_URL)
+    except Exception as e:
+        return [], f"Gagal membaca data defect dari sheet TLS: {e}"
+
+    if raw.empty:
+        return [], None
+
+    def safe_cell(r: int, c: int) -> str:
+        if r < raw.shape[0] and c < raw.shape[1]:
+            val = str(raw.iat[r, c]).strip()
+            return "" if val.lower() == "nan" else val
+        return ""
+
+    c_po = col_to_idx_0("B")
+    target_po = norm_exact(selected_po)
+    matched_rows = [
+        r for r in range(9, raw.shape[0])
+        if norm_exact(safe_cell(r, c_po)) == target_po
+    ]
+
+    if not matched_rows:
+        return [], None
+
+    start_col = col_to_idx_0("AL")
+    end_col = col_to_idx_0("CZ")
+    skip_cols = {col_to_idx_0("CE"), col_to_idx_0("CF")}
+
+    items: list[dict] = []
+    c = start_col
+    while c <= end_col:
+        if c in skip_cols:
+            c += 1
+            continue
+
+        c_sf = c
+        c_pct = c + 1
+        if c_pct > end_col:
+            break
+
+        if c_pct in skip_cols:
+            c += 1
+            continue
+
+        header_name = safe_cell(5, c_sf)  # Baris 6
+        if not header_name:
+            header_name = safe_cell(5, c_pct)
+
+        if not header_name:
+            c += 2
+            continue
+
+        sf_total = sum(parse_num(safe_cell(r, c_sf)) for r in matched_rows)
+
+        pct_raw = "-"
+        for r in matched_rows:
+            v = safe_cell(r, c_pct)
+            if v and not v.startswith("#"):
+                pct_raw = v
+                break
+
+        pct_num = parse_pct_value(pct_raw)
+        pct_disp = pct_raw if pct_raw != "-" else "0,00%"
+        if "%" not in pct_disp and pct_raw != "-":
+            pct_disp = f"{pct_num:,.2f}%".replace(",", "X").replace(".", ",").replace("X", ".")
+
+        items.append({
+            "label": header_name,
+            "sf": sf_total,
+            "pct_disp": pct_disp,
+            "pct_num": pct_num,
+        })
+        c += 2
+
+    return items, None
+
+
+def render_defect_scorecards_html(items: list[dict]) -> str:
+    if not items:
+        return '<div class="trace-empty-banner">Data analisa defect (AL–CZ) tidak ditemukan untuk No PO ini.</div>'
+
+    cards_html = ""
+    for it in items:
+        alert_cls = "defect-kpi-alert" if it["pct_num"] > 5.0 else ""
+        sf_disp = format_sqft(it["sf"])
+        cards_html += (
+            f'<div class="defect-kpi-card {alert_cls}">'
+            f'<div class="defect-kpi-lbl" title="{it["label"]}">{it["label"]}</div>'
+            f'<div class="defect-kpi-pct">{it["pct_disp"]}</div>'
+            f'<div class="defect-kpi-sf">{sf_disp} SF</div>'
+            f'</div>'
+        )
+    return f'<div class="defect-kpi-grid">{cards_html}</div>'
 
 
 # ==============================================================================
@@ -2447,7 +2626,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (6 SCORECARD + [TABEL 1 | CHIP TABEL 2] + TABEL 3 + KARTU TABEL 4)
+        # PANEL TRACEABILITY PO (6 SCORECARD + DEFECT AL-CZ + [TABEL 1 | CHIP TABEL 2] + TABEL 3 + KARTU TABEL 4)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -2466,6 +2645,18 @@ def render_page_overview_wip():
         if trace_po:
             # --- 6 SCORECARD BERSIH ---
             st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
+
+            # --- SCORECARD ANALISA DEFECT TLS (KOLOM AL - CZ, SKIP CE & CF) ---
+            defect_items, defect_err = load_tls_defect_metrics(trace_po)
+            st.markdown(
+                f'<div class="trace-section-title" style="margin-top:12px;">'
+                f'Analisa Defect Hasil Finish ({trace_po})'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            if defect_err:
+                st.warning(defect_err)
+            st.markdown(render_defect_scorecards_html(defect_items), unsafe_allow_html=True)
 
             # Ambil data Tabel 1 & Tabel 2
             t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
