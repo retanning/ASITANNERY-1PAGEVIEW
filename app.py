@@ -652,6 +652,123 @@ st.markdown(
         text-align: center;
     }}
 
+    /* Kartu Modern Tabel 4 (TLS & Remark PO Retanning + PO Tanning) */
+    .t4-tls-grid {{
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 10px;
+        margin-top: 6px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+    .t4-tls-card {{
+        background: #FFFFFF;
+        border: 1.5px solid #DCE2E6;
+        border-left: 5px solid #4E8D9C;
+        border-radius: 10px;
+        padding: 11px 13px;
+        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }}
+    .t4-tls-card:hover {{
+        transform: translateY(-2px);
+        box-shadow: 0 5px 14px rgba(18, 52, 88, 0.14);
+    }}
+    .t4-card-critical {{
+        border-left-color: #C93B3B;
+        border-color: #E5A0A0;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFF5F5 100%);
+    }}
+    .t4-card-major {{
+        border-left-color: #D97724;
+        border-color: #EBB682;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFF8F0 100%);
+    }}
+    .t4-card-minor {{
+        border-left-color: #C9A21A;
+        border-color: #E5CE6E;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF2 100%);
+    }}
+    .t4-card-top {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }}
+    .t4-source-tag {{
+        font-size: 9.8px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }}
+    .t4-src-ret {{
+        background: #123458;
+        color: #EDF7BD;
+    }}
+    .t4-src-tan {{
+        background: #4E8D9C;
+        color: #FFFFFF;
+    }}
+    .t4-card-section {{
+        font-size: 13px;
+        font-weight: 900;
+        color: #123458;
+        line-height: 1.25;
+    }}
+    .t4-card-meta {{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.8px;
+        color: #486581;
+        font-weight: 700;
+    }}
+    .t4-po-pill {{
+        background: #EDF7BD;
+        color: #123458;
+        border: 1px solid #85C79A;
+        padding: 1.5px 7px;
+        border-radius: 6px;
+        font-size: 10.5px;
+        font-weight: 800;
+    }}
+    .t4-card-remark {{
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(18, 52, 88, 0.12);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 11.4px;
+        color: #1F2933;
+        line-height: 1.38;
+        word-break: break-word;
+    }}
+    .t4-remark-lbl {{
+        display: block;
+        font-size: 9.3px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #4E8D9C;
+        margin-bottom: 2px;
+    }}
+    .t4-empty-card {{
+        background: linear-gradient(135deg, #F3FBF6 0%, #FFFFFF 100%);
+        border: 1.5px dashed #85C79A;
+        border-radius: 10px;
+        padding: 14px 16px;
+        text-align: center;
+        color: #1B4D2E;
+        font-size: 12px;
+        font-weight: 700;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+
     /* Floating Mascot Chatbot */
     @keyframes mascot-float {{ 0% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} 100% {{ transform: translateY(0); }} }}
     div[data-testid="stPopover"] {{ position: fixed !important; bottom: 65px !important; right: 24px !important; z-index: 9999 !important; width: auto !important; }}
@@ -876,6 +993,15 @@ RET_TLS_COLUMN_SPECS = [
     ("ret_finish_rem", "REMARK", "FE"),
 ]
 
+RET_TLS_PAIRS = [
+    ("ret_shav_tan_tls", "ret_shav_tan_rem", "Shaving Tanning PO A"),
+    ("ret_depickle_tls", "ret_depickle_rem", "Depickle PO A"),
+    ("ret_tanning_tls", "ret_tanning_rem", "Tanning PO A"),
+    ("ret_shav_ret_tls", "ret_shav_ret_rem", "Shaving Retanning"),
+    ("ret_retan_tls", "ret_retan_rem", "Retanning"),
+    ("ret_finish_tls", "ret_finish_rem", "Finishing"),
+]
+
 
 def detect_tls_level(text: str) -> str | None:
     up = str(text).strip().upper()
@@ -1022,6 +1148,129 @@ def render_historis_tls_table_html(df: pd.DataFrame) -> str:
         f'<tbody>{body_rows}</tbody>'
         '</table></div>'
     )
+
+
+# ==============================================================================
+# HELPER TABEL 4 (REKAP TLS & REMARK: PO RETANNING + PO TANNING, MODEL KARTU)
+# ==============================================================================
+def collect_tabel_4_tls_items(
+    hist_df: pd.DataFrame,
+    ret_pks: list[str],
+    tan_pks: list[str],
+) -> list[dict]:
+    """Mengumpulkan seluruh temuan TLS & Remark dari PO Retanning (PK Tabel 1) & PO Tanning (PK Tabel 3)."""
+    if hist_df.empty:
+        return []
+
+    ret_targets = {norm_exact(k) for k in ret_pks if str(k).strip() and str(k).strip() != "-"}
+    tan_targets = {norm_exact(k) for k in tan_pks if str(k).strip() and str(k).strip() != "-"}
+
+    items: list[dict] = []
+    seen = set()
+    po_series = hist_df["No PO"].fillna("").astype(str).str.strip().str.lower()
+
+    # 1) TLS PO Retanning (dari primary key Tabel 1)
+    if ret_targets:
+        ret_df = hist_df[po_series.isin(ret_targets)]
+        for _, row in ret_df.iterrows():
+            no_po = str(row.get("No PO", "")).strip()
+            posisi = str(row.get("Posisi", "")).strip()
+            for tls_col, rem_col, section_lbl in RET_TLS_PAIRS:
+                tls_val = str(row.get(tls_col, "")).strip()
+                rem_val = str(row.get(rem_col, "")).strip()
+                tls_lv = detect_tls_level(tls_val)
+                if tls_lv is None and not rem_val:
+                    continue
+                sig = ("RET", norm_exact(no_po), section_lbl, tls_lv or tls_val, rem_val)
+                if sig in seen:
+                    continue
+                seen.add(sig)
+                items.append({
+                    "source": "PO Retanning",
+                    "source_cls": "t4-src-ret",
+                    "no_po": no_po,
+                    "section": f"TLS {section_lbl}",
+                    "level": tls_lv or (tls_val if tls_val else "-"),
+                    "remark": rem_val if rem_val else "-",
+                    "posisi": posisi,
+                })
+
+    # 2) TLS PO Tanning (dari primary key Tabel 3)
+    if tan_targets:
+        tan_df = hist_df[po_series.isin(tan_targets)]
+        for _, row in tan_df.iterrows():
+            no_po = str(row.get("No PO", "")).strip()
+            posisi = str(row.get("Posisi", "")).strip()
+            tls_val = str(row.get("TLS Tanning", "")).strip()
+            rem_val = str(row.get("Remark", "")).strip()
+            tls_lv = detect_tls_level(tls_val)
+            if tls_lv is None and not rem_val:
+                continue
+            sig = ("TAN", norm_exact(no_po), "TLS Tanning", tls_lv or tls_val, rem_val)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            items.append({
+                "source": "PO Tanning",
+                "source_cls": "t4-src-tan",
+                "no_po": no_po,
+                "section": "TLS Tanning",
+                "level": tls_lv or (tls_val if tls_val else "-"),
+                "remark": rem_val if rem_val else "-",
+                "posisi": posisi,
+            })
+
+    # Urutkan dari level paling berat: Critical -> Major -> Minor -> lainnya
+    pri_map = {"critical": 1, "major": 2, "minor": 3}
+    items.sort(key=lambda x: (pri_map.get(str(x["level"]).lower(), 4), x["source"], x["no_po"], x["section"]))
+    return items
+
+
+def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
+    """Merender temuan TLS & Remark dalam desain kartu modern (bukan tabel)."""
+    if not items:
+        return (
+            '<div class="t4-empty-card">'
+            'Tidak ada catatan TLS maupun Remark pada PO Retanning (Tabel 1) maupun PO Tanning (Tabel 3).'
+            '</div>'
+        )
+
+    cards_html = ""
+    for it in items:
+        lv_low = str(it["level"]).strip().lower()
+        if lv_low == "critical":
+            card_cls = "t4-card-critical"
+            badge_html = '<span class="badge-tls-critical">Critical</span>'
+        elif lv_low == "major":
+            card_cls = "t4-card-major"
+            badge_html = '<span class="badge-tls-major">Major</span>'
+        elif lv_low == "minor":
+            card_cls = "t4-card-minor"
+            badge_html = '<span class="badge-tls-minor">Minor</span>'
+        else:
+            card_cls = ""
+            badge_html = f'<span class="t4-po-pill">{it["level"]}</span>'
+
+        pos_html = f'<span>• {it["posisi"]}</span>' if it["posisi"] else ""
+        cards_html += (
+            f'<div class="t4-tls-card {card_cls}">'
+            f'<div class="t4-card-top">'
+            f'<span class="t4-source-tag {it["source_cls"]}">{it["source"]}</span>'
+            f'{badge_html}'
+            f'</div>'
+            f'<div class="t4-card-section">{it["section"]}</div>'
+            f'<div class="t4-card-meta">'
+            f'<span class="t4-po-pill">{it["no_po"]}</span>'
+            f'{pos_html}'
+            f'</div>'
+            f'<div class="t4-card-remark">'
+            f'<span class="t4-remark-lbl">Remark</span>'
+            f'{it["remark"]}'
+            f'</div>'
+            f'</div>'
+        )
+
+    return f'<div class="t4-tls-grid">{cards_html}</div>'
 
 
 # ==============================================================================
@@ -2307,7 +2556,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (6 SCORECARD + [TABEL 1 | CHIP TABEL 2] + TABEL 3)
+        # PANEL TRACEABILITY PO (6 SCORECARD + [TABEL 1 | CHIP TABEL 2] + TABEL 3 + KARTU TABEL 4)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -2376,6 +2625,19 @@ def render_page_overview_wip():
                 ),
                 unsafe_allow_html=True,
             )
+
+            # --- BAGIAN 4: GABUNGAN TLS & REMARK (MODEL KARTU MODERN, BUKAN TABEL) ---
+            t1_pks = list(dict.fromkeys([row[0] for row in t1_rows if row and str(row[0]).strip()])) or [trace_po]
+            t3_pks = list(dict.fromkeys([row[0] for row in t3_rows if row and str(row[0]).strip()])) or t3_keys
+            t4_items = collect_tabel_4_tls_items(hist_df, t1_pks, t3_pks)
+
+            st.markdown(
+                f'<div class="trace-section-title" style="margin-top:14px;">'
+                f'Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(render_tabel_4_tls_cards_html(t4_items), unsafe_allow_html=True)
 
 
 # ==============================================================================
