@@ -1,161 +1,467 @@
+import base64
 import datetime
 import re
 import smtplib
+import urllib.parse
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-# ==============================================================================
-# KONFIGURASI HALAMAN & KONSTANTA (sesuaikan URL/path dengan file aslimu)
-# ==============================================================================
 st.set_page_config(
-    page_title="ASI Tannery — WIP & Inventory Monitoring",
-    page_icon="🐑",
+    page_title="ASI Tannery - 1 Page View Monitoring",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Sheet Names & URLs
+SHEET_ID = "1SWR-BNKIWcPttwikJFJBcNmZAHJez_CuFXIMwz_W4_g"
 SHEET_1PV = "1 Page View"
-EXPORT_1PV_URL = ""
-GVIZ_1PV_URL = ""
+GID_1PV = "1131837077"
+EXPORT_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID_1PV}"
+GVIZ_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_1PV)}"
 
 SHEET_PO_TAN = "PO TANNING"
+GVIZ_PO_TAN_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_TAN)}"
+
 SHEET_PO_RET = "PO RETANNING"
-GVIZ_PO_TAN_URL = ""
-GVIZ_PO_RET_URL = ""
+GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
 
-EXPORT_TLS_HF_URL = ""
-
-MASTER_PO_RET_SHEET = "PO RETANNING"
-GVIZ_MASTER_PO_RET_URL = ""
-
-MASTER_TCWB_SHEET_TC = "TC"
-MASTER_TCWB_SHEET_WB = "WB"
-GVIZ_MASTER_TC_URL = ""
-GVIZ_MASTER_WB_URL = ""
-
-MASTER_REKAP_TAN_SHEET = "REKAP PO TANNING"
-EXPORT_MASTER_REKAP_TAN_URL = ""
-
-# Assets
-BANNER_IMG_URL = ""
-MASCOT_IMG_PATH = ""
-MASCOT_IMG_URL = ""
-MASCOT_BTN_BG_CSS = (
-    f"background-image: url('{MASCOT_IMG_URL}');" if MASCOT_IMG_URL else ""
+# --- SUMBER DATA TAB TLS HASIL FINISH ---
+TLS_HF_SHEET_ID = "1G9YDvp1y2ZTsYpy1kutTuJH32X-Hn0aPo_g49PmcO1w"
+TLS_HF_GID = "1415415438"
+EXPORT_TLS_HF_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TLS_HF_SHEET_ID}"
+    f"/export?format=csv&gid={TLS_HF_GID}"
 )
 
-# ==============================================================================
-# CSS STYLING
-# ==============================================================================
+# --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 1: PO RETANNING) ---
+MASTER_PO_RET_SHEET_ID = "1XVpCzIJxETOCgQDylW88Cq9UtVZlfp8QRxRF5_h-GOY"
+MASTER_PO_RET_GID = "397593779"
+MASTER_PO_RET_SHEET = "PO RETANNING"
+GVIZ_MASTER_PO_RET_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_PO_RET_SHEET_ID}"
+    f"/export?format=csv&gid={MASTER_PO_RET_GID}"
+)
+
+# --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 2: TC / WB) ---
+MASTER_TCWB_SHEET_ID = "1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0"
+MASTER_TCWB_SHEET_TC = "TC"
+MASTER_TCWB_SHEET_WB = "WB"
+GVIZ_MASTER_TC_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_TC)}"
+)
+GVIZ_MASTER_WB_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(MASTER_TCWB_SHEET_WB)}"
+)
+
+# --- SUMBER DATA MASTER TRACEABILITY PO (TABEL 3: REKAP PO TANNING) ---
+MASTER_REKAP_TAN_SHEET_ID = "1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g"
+MASTER_REKAP_TAN_GID = "1282292707"
+MASTER_REKAP_TAN_SHEET = "REKAP PO TANNING"
+EXPORT_MASTER_REKAP_TAN_URL = (
+    f"https://docs.google.com/spreadsheets/d/{MASTER_REKAP_TAN_SHEET_ID}"
+    f"/export?format=csv&gid={MASTER_REKAP_TAN_GID}"
+)
+
+
+# --- HELPER GAMBAR LOKAL ---
+def find_local_image(filename: str) -> Path | None:
+    for candidate in (Path(__file__).parent / filename, Path(filename)):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+@st.cache_data(show_spinner=False)
+def get_mascot_image_info(filename: str = "Maskot_Tannery.png") -> tuple[str, str | None]:
+    img_path = find_local_image(filename)
+    if img_path:
+        return f"data:image/png;base64,{base64.b64encode(img_path.read_bytes()).decode()}", str(img_path)
+    return "", None
+
+
+@st.cache_data(show_spinner=False)
+def get_banner_image_url(filename: str = "Banner_1.jpeg") -> str:
+    img_path = find_local_image(filename)
+    if img_path:
+        return f"data:image/jpeg;base64,{base64.b64encode(img_path.read_bytes()).decode()}"
+    return ""
+
+
+# Ikon Refresh gaya Google Chrome (SVG putih modern)
+CHROME_REFRESH_ICON_URL = (
+    "data:image/svg+xml;utf8,"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E8EAED'>"
+    "<path d='M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8"
+    "s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18"
+    "c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z'/>"
+    "</svg>"
+)
+
+MASCOT_IMG_URL, MASCOT_IMG_PATH = get_mascot_image_info("Maskot_Tannery.png")
+BANNER_IMG_URL = get_banner_image_url("Banner_1.jpeg")
+MASCOT_BTN_BG_CSS = (
+    f"background-image: url('{MASCOT_IMG_URL}') !important;"
+    if MASCOT_IMG_URL
+    else "background: linear-gradient(135deg, #4A1414 0%, #C94E4E 100%) !important;"
+)
+
+# --- STYLING UTAMA ---
 st.markdown(
     f"""
     <style>
-    /* Sidebar Styling */
+    .block-container {{ padding: 0.9rem 1rem 1.5rem 1rem; max-width: 100%; }}
+    [data-testid="stHorizontalBlock"] {{ gap: 0.6rem !important; }}
+
+    /* ==========================================================
+       SIDEBAR GELAP MODERN (GAYA DASHBOARD WIP INVENTORY)
+       ========================================================== */
+    section[data-testid="stSidebar"] {{
+        background: linear-gradient(180deg, #0D2540 0%, #123458 55%, #0F2B49 100%) !important;
+        border-right: 1px solid rgba(133, 199, 154, 0.25) !important;
+        box-shadow: 2px 0 12px rgba(13, 37, 64, 0.22) !important;
+    }}
+    section[data-testid="stSidebar"] > div:first-child {{
+        padding: 1.35rem 1rem 0 1rem;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100dvh !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding-bottom: 14px !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+        gap: 0.2rem !important;
+    }}
+
+    /* Tombol Panah Collapse / Sembunyikan Sidebar -> Putih */
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stSidebarHeader"] button,
+    section[data-testid="stSidebar"] button[aria-label*="Collapse"],
+    section[data-testid="stSidebar"] button[aria-label*="Hide"],
+    section[data-testid="stSidebar"] button[aria-label*="Close"] {{
+        color: #FFFFFF !important;
+    }}
+    [data-testid="stSidebarCollapseButton"] button svg,
+    [data-testid="stSidebarHeader"] button svg,
+    [data-testid="stSidebarCollapseButton"] button span,
+    [data-testid="stSidebarHeader"] button span,
+    section[data-testid="stSidebar"] button[aria-label*="Collapse"] svg,
+    section[data-testid="stSidebar"] button[aria-label*="Hide"] svg,
+    section[data-testid="stSidebar"] button[aria-label*="Close"] svg {{
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+        stroke: #FFFFFF !important;
+    }}
+
+    /* Header / Brand Sidebar */
     .sb-brand-wrap {{
-        text-align: center;
-        padding: 10px 6px 12px 6px;
-        border-bottom: 2px solid #B7DABB;
-        margin-bottom: 12px;
+        padding: 0 0 12px 0;
+        margin: 0 0 12px 0;
+        border-bottom: 1px solid rgba(237, 247, 189, 0.20);
     }}
-    .sb-header-title {{ font-size: 18px; font-weight: 900; color: #4A1414; letter-spacing: 0.6px; }}
-    .sb-header-sub {{ font-size: 11px; font-weight: 600; color: #5C3A3A; margin-top: 2px; }}
-    .sb-nav-label {{ font-size: 10.5px; font-weight: 800; color: #8B1A1A; text-transform: uppercase; letter-spacing: 0.8px; margin: 6px 0 6px 4px; }}
-    .sb-active-card {{
-        background: linear-gradient(90deg, #4A1414 0%, #6E2121 100%);
-        color: #F8FCAC;
-        padding: 9px 12px;
-        border-radius: 7px;
-        margin-bottom: 6px;
+    .sb-header-title {{
+        font-size: 18px;
         font-weight: 800;
-        font-size: 13px;
-        border-left: 4px solid #B7DABB;
+        color: #EDF7BD;
+        letter-spacing: 0.4px;
+        margin: 0;
+        line-height: 1.2;
     }}
-    .sb-footer-box {{ font-size: 11px; color: #4A1414; line-height: 1.25; }}
-    .sb-footer-sub {{ display: block; font-size: 10px; color: #5C3A3A; }}
+    .sb-header-sub {{
+        font-size: 11px;
+        font-weight: 500;
+        color: #85C79A;
+        margin-top: 4px;
+        letter-spacing: 0.25px;
+    }}
+    .sb-nav-label {{
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: rgba(237, 247, 189, 0.58);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        line-height: 1.4;
+        margin: 0 0 10px 2px !important;
+        padding: 0 !important;
+    }}
 
-    /* Banner Overview */
-    .overview-banner-box {{
-        width: 100%;
-        border-radius: 10px;
-        overflow: hidden;
-        margin-bottom: 10px;
-        border: 1.5px solid #123458;
+    /* Tombol Menu Tidak Aktif */
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
+        background: transparent !important;
+        color: rgba(255, 255, 255, 0.86) !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        font-weight: 600 !important;
+        font-size: 13.5px !important;
+        padding: 0.62rem 0.65rem !important;
+        min-height: 40px !important;
+        margin: 2px 0 2px 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        width: 100% !important;
+        transition: all 0.2s ease !important;
     }}
-    .overview-banner-box img {{ width: 100%; display: block; }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] > div,
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] [data-testid="stMarkdownContainer"],
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        text-align: left !important;
+        width: 100% !important;
+        margin: 0 !important;
+        color: inherit !important;
+    }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
+        color: #EDF7BD !important;
+        border-bottom-color: #85C79A !important;
+        padding-left: 0.9rem !important;
+    }}
 
-    /* Overview KPI Summary */
-    .ov-summary-grid {{
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 8px;
+    /* Item Menu Aktif */
+    .sb-active-card {{
+        border-left: 3.5px solid #85C79A;
+        border-bottom: 1.5px solid rgba(133, 199, 154, 0.45);
+        background: rgba(78, 141, 156, 0.22);
+        padding: 0.62rem 0.65rem;
+        min-height: 40px;
+        margin: 4px 0 4px 0;
+        border-radius: 0 6px 0 0;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        text-align: left;
     }}
+    .sb-active-text {{
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #EDF7BD;
+        text-align: left;
+    }}
+
+    /* Footer Sidebar Terkunci di Bawah */
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
+        margin-top: auto !important;
+        width: 100% !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
+        border-top: 1px solid rgba(237, 247, 189, 0.20) !important;
+        padding: 12px 2px 6px 2px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.45rem !important;
+        background: transparent !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"] {{
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child,
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"]:last-child {{
+        align-items: flex-end !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stElementContainer,
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stButton {{
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }}
+    .sb-footer-box {{
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 11.5px;
+        color: rgba(237, 247, 189, 0.88);
+        line-height: 1.35;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }}
+    .sb-footer-sub {{
+        display: block;
+        font-size: 10px;
+        color: #85C79A;
+        font-weight: 500;
+        margin-top: 1px;
+    }}
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
+        background: transparent url("{CHROME_REFRESH_ICON_URL}") center/20px 20px no-repeat !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 50% !important;
+        width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: transparent !important;
+        transition: transform 0.35s ease, background-color 0.2s ease !important;
+    }}
+    section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover,
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{
+        background-color: rgba(255, 255, 255, 0.14) !important;
+        transform: rotate(180deg);
+    }}
+
+    /* Banner Overview & Divider */
+    .overview-banner-box {{ width: 100%; margin-bottom: 10px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(74,20,20,0.14); line-height: 0; }}
+    .overview-banner-box img {{ width: 100%; height: 180px; display: block; object-fit: cover; object-position: 50% 22%; }}
+    .sc-row-divider {{ height: 1px; width: 100%; border: none; background: linear-gradient(90deg, transparent 0%, #B8C2CC 15%, #B8C2CC 85%, transparent 100%); box-shadow: 0 2px 5px rgba(74,20,20,0.16); margin: 8px 0 14px 0; }}
+
+    /* Top Summary Strip */
+    .ov-summary-grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 100%; align-items: stretch; }}
     .ov-sum-card {{
         background: #FFFFFF;
-        border: 1.5px solid #123458;
-        border-top: 4px solid #123458;
-        border-radius: 8px;
-        padding: 7px 9px;
+        border-radius: 9px;
+        padding: 8px 10px;
         text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 70px;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }}
-    .ov-sum-po {{ border-top-color: #123458; }}
-    .ov-sum-sqft {{ border-top-color: #4E8D9C; }}
-    .ov-sum-minor {{ border-top-color: #F4D03F; }}
-    .ov-sum-major {{ border-top-color: #D97724; }}
-    .ov-sum-critical {{ border-top-color: #C93B3B; }}
-    .ov-sum-lbl {{ font-size: 10px; font-weight: 800; color: #486581; text-transform: uppercase; }}
-    .ov-sum-val {{ font-size: 15.5px; font-weight: 900; color: #123458; font-variant-numeric: tabular-nums; margin-top: 2px; }}
+    .ov-sum-lbl {{ font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.15; }}
+    .ov-sum-val {{ font-size: 16px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .ov-sum-po {{ border: 1.5px solid #111111; border-top: 3.5px solid #111111; color: #111111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32); }}
+    .ov-sum-sqft {{ border: 1.5px solid #111111; border-top: 3.5px solid #111111; color: #111111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32); }}
+    .ov-sum-minor {{ border: 1.5px solid #C9A21A; border-top: 3.5px solid #C9A21A; color: #6E5200; background: linear-gradient(180deg, #FFFDF2 0%, #FCF3C7 100%); box-shadow: 0 4px 12px rgba(201, 162, 26, 0.38); }}
+    .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
+    .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
 
-    /* Traceability KPI Grid */
+    /* Mini Scorecard Strip di atas Tabel 1 (Traceability PO) */
     .trace-kpi-grid {{
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 8px;
         margin: 8px 0 12px 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }}
     .trace-kpi-card {{
         background: #FFFFFF;
-        border: 1.5px solid #123458;
-        border-top: 4px solid #4E8D9C;
+        border: 1.5px solid #4E8D9C;
+        border-top: 4px solid #123458;
         border-radius: 8px;
-        padding: 7px 10px;
+        padding: 8px 10px;
         text-align: center;
-        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 66px;
+        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.10);
     }}
-    .trace-kpi-hijau {{ background: #EEF9F2; border-top-color: #2E8B57; }}
-    .trace-kpi-orange {{ background: #FFF5EC; border-top-color: #D97724; }}
-    .trace-kpi-merah {{ background: #FDEDEC; border-top-color: #C93B3B; }}
-    .trace-kpi-susut {{ border-top-color: #123458; }}
-    .trace-kpi-lbl {{ font-size: 9.8px; font-weight: 800; color: #486581; text-transform: uppercase; letter-spacing: 0.3px; }}
-    .trace-kpi-val {{ font-size: 13.5px; font-weight: 900; color: #123458; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .trace-kpi-lbl {{
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        color: #123458;
+        margin-bottom: 4px;
+        line-height: 1.15;
+    }}
+    .trace-kpi-val {{
+        font-size: 15px;
+        font-weight: 900;
+        color: #123458;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }}
+    .trace-kpi-sub {{
+        font-size: 9px;
+        font-weight: 600;
+        color: #4E8D9C;
+        margin-top: 2px;
+    }}
+    .trace-kpi-hijau {{
+        background: linear-gradient(180deg, #F3FBF6 0%, #D9F2E1 100%);
+        border-color: #85C79A;
+        border-top-color: #2E8B57;
+    }}
+    .trace-kpi-hijau .trace-kpi-lbl, .trace-kpi-hijau .trace-kpi-val {{ color: #1B4D2E; }}
+    .trace-kpi-orange {{
+        background: linear-gradient(180deg, #FFF8F0 0%, #FDE3C7 100%);
+        border-color: #EBB682;
+        border-top-color: #D97724;
+    }}
+    .trace-kpi-orange .trace-kpi-lbl, .trace-kpi-orange .trace-kpi-val {{ color: #7C350B; }}
+    .trace-kpi-merah {{
+        background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%);
+        border-color: #E5A0A0;
+        border-top-color: #C93B3B;
+    }}
+    .trace-kpi-merah .trace-kpi-lbl, .trace-kpi-merah .trace-kpi-val {{ color: #7A1C1C; }}
+    .trace-kpi-susut {{
+        background: linear-gradient(180deg, #FDFEF6 0%, #EDF7BD 100%);
+        border-color: #85C79A;
+        border-top-color: #123458;
+    }}
+    @media (max-width: 900px) {{
+        .trace-kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+    }}
 
     /* Scorecard TLS */
-    .sc-row-divider {{ border-top: 1.5px dashed #BCCCDC; margin: 10px 0 12px 0; }}
-    .sc-tls-card {{
-        border-radius: 10px;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-        border: 1.5px solid rgba(18, 52, 88, 0.18);
-        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08);
-    }}
-    .lvl-safe {{ background: #E9F7EF; border-left: 6px solid #2E8B57; }}
-    .lvl-minor {{ background: #FEF9E7; border-left: 6px solid #F4D03F; }}
-    .lvl-major {{ background: #FDF2E9; border-left: 6px solid #D97724; }}
-    .lvl-critical {{ background: #FDEDEC; border-left: 6px solid #C93B3B; }}
-    .sc-tls-header {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
-    .sc-tls-title {{ font-size: 11.5px; font-weight: 900; color: #123458; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-    .sc-tls-badge {{ font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 10px; background: rgba(18, 52, 88, 0.1); color: #123458; white-space: nowrap; }}
-    .sc-tls-metrics {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }}
-    .sc-tls-metric-box {{ background: rgba(255,255,255,0.75); border-radius: 6px; padding: 4px 6px; text-align: center; }}
-    .sc-tls-metric-lbl {{ font-size: 9px; font-weight: 700; color: #486581; text-transform: uppercase; }}
-    .sc-tls-metric-val {{ font-size: 13.5px; font-weight: 900; color: #123458; font-variant-numeric: tabular-nums; }}
-    .sc-tls-divider {{ font-size: 8.8px; font-weight: 800; color: #486581; text-align: center; letter-spacing: 0.6px; margin: 4px 0; }}
-    .sc-tls-counts {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }}
-    .sc-tls-pill {{ background: rgba(255,255,255,0.85); border-radius: 6px; padding: 3px 4px; text-align: center; font-size: 9.5px; font-weight: 700; color: #123458; }}
-    .sc-tls-pill b {{ display: block; font-size: 12.5px; font-weight: 900; }}
+    .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
+    .sc-tls-card.lvl-critical {{ background: linear-gradient(145deg, #FFF 0%, #FFF2F2 55%, #F8D0D0 100%); border-color: #E5A0A0; border-top-color: #C93B3B; color: #7A1C1C; }}
+    .sc-tls-card.lvl-critical .sc-tls-badge {{ background: #C93B3B; color: #FFF; }}
+    .sc-tls-card.lvl-critical .sc-tls-header {{ border-bottom-color: rgba(201,59,59,0.22); }}
+    .sc-tls-card.lvl-critical .sc-tls-metric-box, .sc-tls-card.lvl-critical .sc-tls-pill {{ background: rgba(255,255,255,0.72); border: 1px solid rgba(201,59,59,0.16); }}
+    .sc-tls-card.lvl-major {{ background: linear-gradient(145deg, #FFF 0%, #FFF6EE 55%, #FBD9B8 100%); border-color: #EBB682; border-top-color: #D97724; color: #7C350B; }}
+    .sc-tls-card.lvl-major .sc-tls-badge {{ background: #D97724; color: #FFF; }}
+    .sc-tls-card.lvl-major .sc-tls-header {{ border-bottom-color: rgba(217,119,36,0.22); }}
+    .sc-tls-card.lvl-major .sc-tls-metric-box, .sc-tls-card.lvl-major .sc-tls-pill {{ background: rgba(255,255,255,0.72); border: 1px solid rgba(217,119,36,0.16); }}
+    .sc-tls-card.lvl-minor {{ background: linear-gradient(145deg, #FFF 0%, #FFFDF0 55%, #F9ECAD 100%); border-color: #E5CE6E; border-top-color: #C9A21A; color: #5C4600; }}
+    .sc-tls-card.lvl-minor .sc-tls-badge {{ background: #C9A21A; color: #FFF; }}
+    .sc-tls-card.lvl-minor .sc-tls-header {{ border-bottom-color: rgba(201,162,26,0.24); }}
+    .sc-tls-card.lvl-minor .sc-tls-metric-box, .sc-tls-card.lvl-minor .sc-tls-pill {{ background: rgba(255,255,255,0.75); border: 1px solid rgba(201,162,26,0.18); }}
+    .sc-tls-card.lvl-safe {{ background: linear-gradient(145deg, #FFF 0%, #F1FAF4 55%, #C9E8D3 100%); border-color: #93C9A5; border-top-color: #2E8B57; color: #1B4D2E; }}
+    .sc-tls-card.lvl-safe .sc-tls-badge {{ background: #2E8B57; color: #FFF; }}
+    .sc-tls-card.lvl-safe .sc-tls-header {{ border-bottom-color: rgba(46,139,87,0.22); }}
+    .sc-tls-card.lvl-safe .sc-tls-metric-box, .sc-tls-card.lvl-safe .sc-tls-pill {{ background: rgba(255,255,255,0.75); border: 1px solid rgba(46,139,87,0.16); }}
+    .sc-tls-header {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1.5px solid rgba(0,0,0,0.12); padding-bottom: 6px; margin-bottom: 10px; }}
+    .sc-tls-title {{ font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .sc-tls-badge {{ font-size: 8.8px; font-weight: 800; padding: 2.5px 7px; border-radius: 12px; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; }}
+    .sc-tls-metrics {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; margin-bottom: 10px; }}
+    .sc-tls-metric-box {{ border-radius: 7px; padding: 7px 6px; }}
+    .sc-tls-metric-lbl {{ font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.85; }}
+    .sc-tls-metric-val {{ font-size: 18px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }}
+    .sc-tls-divider {{ font-size: 10px; font-weight: 800; text-transform: uppercase; opacity: 0.85; margin-bottom: 5px; text-align: center; }}
+    .sc-tls-counts {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }}
+    .sc-tls-pill {{ border-radius: 6px; padding: 5px 4px; font-size: 10px; font-weight: 700; line-height: 1.25; }}
+    .sc-tls-pill b {{ display: block; font-size: 15px; font-weight: 900; }}
 
     /* Dropdown List PO Problem */
     details.sc-tls-details {{ margin-top: 8px; border-top: 1px dashed rgba(0,0,0,0.16); padding-top: 6px; }}
@@ -231,19 +537,6 @@ st.markdown(
     table.hist-tls-table tbody tr:nth-child(even) td {{ background: #F7FAFC; }}
     table.hist-tls-table tbody tr:hover td {{ background: #EDF7BD; }}
 
-    /* Versi Ramping khusus Tabel 1 */
-    table.hist-tls-compact {{
-        font-size: 10.6px;
-        line-height: 1.22;
-    }}
-    table.hist-tls-compact thead th {{
-        padding: 6px 7px;
-        font-size: 9.8px;
-    }}
-    table.hist-tls-compact tbody td {{
-        padding: 4px 6px;
-    }}
-
     /* Freeze No PO (kiri: 0px) */
     table.hist-tls-table th.hist-sticky-1,
     table.hist-tls-table td.hist-sticky-1 {{
@@ -287,13 +580,13 @@ st.markdown(
 
     /* Traceability Panel */
     .trace-section-title {{
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 800;
         color: #123458;
         border-left: 4px solid #4E8D9C;
         padding: 4px 10px;
-        margin: 10px 0 6px 0;
-        background: linear-gradient(90deg, rgba(237,247,189,0.6) 0%, transparent 100%);
+        margin: 14px 0 6px 0;
+        background: linear-gradient(90deg, rgba(237,247,189,0.55) 0%, transparent 100%);
         border-radius: 0 6px 6px 0;
     }}
     .trace-empty-banner {{
@@ -304,51 +597,6 @@ st.markdown(
         font-size: 12px;
         padding: 10px 14px;
         border-radius: 8px;
-        text-align: center;
-    }}
-
-    /* Panel Chip / Badge untuk Tabel 2 (Tanpa Bentuk Tabel) */
-    .t2-chip-panel {{
-        background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F9 100%);
-        border: 1.5px solid #4E8D9C;
-        border-radius: 8px;
-        padding: 9px 10px;
-        min-height: 54px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-        align-items: center;
-        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08);
-    }}
-    .t2-chip {{
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #123458;
-        color: #EDF7BD;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 11.8px;
-        font-weight: 800;
-        padding: 5px 12px;
-        border-radius: 999px;
-        border: 1.5px solid #4E8D9C;
-        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.16);
-        letter-spacing: 0.2px;
-        white-space: nowrap;
-    }}
-    .t2-chip-dot {{
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #85C79A;
-        display: inline-block;
-        flex-shrink: 0;
-    }}
-    .t2-chip-empty {{
-        color: #486581;
-        font-size: 12px;
-        font-weight: 700;
-        width: 100%;
         text-align: center;
     }}
 
@@ -768,6 +1016,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_dd = col_to_idx_0("DD")
 
     rows: list[dict] = []
+    # Baris 10 Excel = index 9
     for r in range(9, raw.shape[0]):
         no_po = safe_cell(r, c_po)
         if not no_po:
@@ -898,15 +1147,12 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
 def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     target = norm_exact(selected_po)
-    matched = (
-        hf_df[hf_df["No PO"].fillna("").astype(str).str.strip().str.lower() == target]
-        if not hf_df.empty else pd.DataFrame()
-    )
+    matched = hf_df[hf_df["No PO"].fillna("").astype(str).str.strip().str.lower() == target] if not hf_df.empty else pd.DataFrame()
 
     if matched.empty:
         return (
             '<div class="trace-kpi-grid">'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Status TLS</div><div class="trace-kpi-val">-</div></div>'
+            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">TLS</div><div class="trace-kpi-val">-</div></div>'
             '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Kewajaran</div><div class="trace-kpi-val">-</div></div>'
             '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang A</div><div class="trace-kpi-val">-</div></div>'
             '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang Re</div><div class="trace-kpi-val">-</div></div>'
@@ -915,6 +1161,7 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
             '</div>'
         )
 
+    # Scorecard 1: TLS (Merah / Orange / Hijau)
     p_on = bool(matched["TLS_Hijau"].any())
     q_on = bool(matched["TLS_Orange"].any())
     r_on = bool(matched["TLS_Merah"].any())
@@ -926,8 +1173,16 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     if p_on:
         tls_list.append("Hijau")
     tls_text = ", ".join(tls_list) if tls_list else "-"
-    tls_card_cls = "trace-kpi-merah" if r_on else ("trace-kpi-orange" if q_on else ("trace-kpi-hijau" if p_on else ""))
+    if r_on:
+        tls_card_cls = "trace-kpi-merah"
+    elif q_on:
+        tls_card_cls = "trace-kpi-orange"
+    elif p_on:
+        tls_card_cls = "trace-kpi-hijau"
+    else:
+        tls_card_cls = ""
 
+    # Scorecard 2: Wajar 1 (DB) / Wajar 2 (DC) / Tidak Wajar (DD)
     w1_on = bool(matched["Wajar_1"].any())
     w2_on = bool(matched["Wajar_2"].any())
     tw_on = bool(matched["Tidak_Wajar"].any())
@@ -939,7 +1194,14 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
     if tw_on:
         kw_list.append("Tidak Wajar")
     kw_text = ", ".join(kw_list) if kw_list else "-"
-    kw_card_cls = "trace-kpi-merah" if tw_on else ("trace-kpi-orange" if w2_on else ("trace-kpi-hijau" if w1_on else ""))
+    if tw_on:
+        kw_card_cls = "trace-kpi-merah"
+    elif w2_on:
+        kw_card_cls = "trace-kpi-orange"
+    elif w1_on:
+        kw_card_cls = "trace-kpi-hijau"
+    else:
+        kw_card_cls = ""
 
     def first_non_empty(series: pd.Series) -> str:
         for v in series:
@@ -958,26 +1220,32 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
         f'<div class="trace-kpi-card {tls_card_cls}">'
         '<div class="trace-kpi-lbl">Status TLS</div>'
         f'<div class="trace-kpi-val" title="{tls_text}">{tls_text}</div>'
+        '<div class="trace-kpi-sub">Kolom P / Q / R</div>'
         '</div>'
         f'<div class="trace-kpi-card {kw_card_cls}">'
         '<div class="trace-kpi-lbl">Kewajaran</div>'
         f'<div class="trace-kpi-val" title="{kw_text}">{kw_text}</div>'
+        '<div class="trace-kpi-sub">Kolom DB / DC / DD</div>'
         '</div>'
         '<div class="trace-kpi-card">'
         '<div class="trace-kpi-lbl">Gudang A</div>'
         f'<div class="trace-kpi-val">{gd_a}</div>'
+        '<div class="trace-kpi-sub">Kolom U</div>'
         '</div>'
         '<div class="trace-kpi-card">'
         '<div class="trace-kpi-lbl">Gudang Re</div>'
         f'<div class="trace-kpi-val">{gd_re}</div>'
+        '<div class="trace-kpi-sub">Kolom AJ</div>'
         '</div>'
         '<div class="trace-kpi-card">'
         '<div class="trace-kpi-lbl">Gudang O</div>'
         f'<div class="trace-kpi-val">{gd_o}</div>'
+        '<div class="trace-kpi-sub">Kolom CF</div>'
         '</div>'
         '<div class="trace-kpi-card trace-kpi-susut">'
         '<div class="trace-kpi-lbl">%Susut</div>'
         f'<div class="trace-kpi-val">{susut}</div>'
+        '<div class="trace-kpi-sub">Kolom O</div>'
         '</div>'
         '</div>'
     )
@@ -991,12 +1259,7 @@ def load_csv_raw_cached(url: str) -> pd.DataFrame:
     return pd.read_csv(url, header=None, dtype=str).fillna("")
 
 
-def render_simple_trace_table_html(
-    headers: list[str],
-    rows: list[list[str]],
-    max_height: int = 260,
-    compact: bool = False,
-) -> str:
+def render_simple_trace_table_html(headers: list[str], rows: list[list[str]], max_height: int = 260) -> str:
     if not rows:
         return '<div class="trace-empty-banner">-</div>'
     th_html = "".join(f"<th>{h}</th>" for h in headers)
@@ -1004,35 +1267,18 @@ def render_simple_trace_table_html(
     for r in rows:
         tds = "".join(f"<td class='hist-nowrap'>{val if str(val).strip() else '-'}</td>" for val in r)
         tr_html += f"<tr>{tds}</tr>"
-    table_cls = "hist-tls-table hist-tls-compact" if compact else "hist-tls-table"
     return (
-        f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="{table_cls}">'
+        f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="hist-tls-table">'
         f'<thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>'
     )
 
 
-def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
-    """Menampilkan hanya hasil Tabel 2 sebagai pill/chip modern (bukan tabel)."""
-    hasil_list = []
-    seen = set()
-    for row in t2_rows:
-        if len(row) > 1:
-            val = str(row[1]).strip()
-            if val and val != "-" and norm_exact(val) not in seen:
-                seen.add(norm_exact(val))
-                hasil_list.append(val)
-
-    if not hasil_list:
-        return '<div class="t2-chip-panel"><div class="t2-chip-empty">-</div></div>'
-
-    chips_html = "".join(
-        f'<span class="t2-chip"><span class="t2-chip-dot"></span>{val}</span>'
-        for val in hasil_list
-    )
-    return f'<div class="t2-chip-panel">{chips_html}</div>'
-
-
 def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str | None]:
+    """
+    Spreadsheet PO Retanning (gid=397593779) - sheet PO RETANNING
+    Pencarian No PO di Kolom F.
+    Kolom output: Artikel (I), Origin (J), Jenis (N), Grade Finish (S), Thickness (P), Size (Q)
+    """
     try:
         raw = load_csv_raw_cached(GVIZ_MASTER_PO_RET_URL)
     except Exception as e:
@@ -1050,17 +1296,24 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
         if norm_exact(safe(r, c_f)) == target:
             rows.append([
                 selected_po,
-                safe(r, c_i),
-                safe(r, c_j),
-                safe(r, c_n),
-                safe(r, c_s),
-                safe(r, c_p),
-                safe(r, c_q),
+                safe(r, c_i),  # Artikel
+                safe(r, c_j),  # Origin
+                safe(r, c_n),  # Jenis
+                safe(r, c_s),  # Grade Finish
+                safe(r, c_p),  # Thickness
+                safe(r, c_q),  # Size
             ])
     return rows, None
 
 
 def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | None]:
+    """
+    Spreadsheet TC/WB (ID: 1qurw5-nVyqpOnQCfhSfSh0h6nLNBpyjQGXR-AMbbZ-0)
+    - Huruf awal 'C' -> sheet TC
+    - Huruf awal 'B' -> sheet WB
+    - Huruf awal 'A' / lainnya -> strip "-"
+    Pencarian Primary Key di Kolom C, hasil yang ditampilkan Kolom J.
+    """
     po_clean = primary_key.strip()
     prefix = po_clean[0].upper() if po_clean else ""
 
@@ -1093,6 +1346,17 @@ def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | 
 
 
 def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[str]], str | None]:
+    """
+    Spreadsheet REKAP PO TANNING (ID: 1ugVNpsW_cEQoqLDQOWF0WlN0iQhKnSPmfHMJnssdM8g, gid=1282292707)
+    Primary key berasal dari kolom Hasil (Kolom J) pada Tabel 2.
+    Pencarian Primary Key di Kolom G.
+    Kolom output:
+    - Warna (Kolom N)
+    - Origin (Kolom M)
+    - Grade Pickle (Kolom R)
+    - Thickness (Kolom P)
+    - Size (Kolom Q)
+    """
     clean_keys = []
     seen = set()
     for k in primary_keys:
@@ -1121,12 +1385,12 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
         pk_val = safe(r, c_g)
         if norm_exact(pk_val) in target_set:
             rows.append([
-                pk_val,
-                safe(r, c_n),
-                safe(r, c_m),
-                safe(r, c_r),
-                safe(r, c_p),
-                safe(r, c_q),
+                pk_val,        # Primary Key (Kolom G)
+                safe(r, c_n),  # Warna (Kolom N)
+                safe(r, c_m),  # Origin (Kolom M)
+                safe(r, c_r),  # Grade Pickle (Kolom R)
+                safe(r, c_p),  # Thickness (Kolom P)
+                safe(r, c_q),  # Size (Kolom Q)
             ])
     return rows, None
 
@@ -1438,6 +1702,7 @@ def load_tls_scorecard_summary(
 
         if not any((art_val, ori_val, jns_val, lot_raw, safe_cell(r, c_sqft), tls_val)):
             continue
+
         if t_art and norm_exact(art_val) not in t_art:
             continue
         if t_jns and norm_exact(jns_val) not in t_jns:
@@ -1453,14 +1718,11 @@ def load_tls_scorecard_summary(
 
         val_up = tls_val.upper()
         if "CRITICAL" in val_up:
-            critical_cnt += 1
-            level, badge_cls, pri = "Critical", "badge-tls-critical", 1
+            critical_cnt += 1; level, badge_cls, pri = "Critical", "badge-tls-critical", 1
         elif "MAJOR" in val_up:
-            major_cnt += 1
-            level, badge_cls, pri = "Major", "badge-tls-major", 2
+            major_cnt += 1; level, badge_cls, pri = "Major", "badge-tls-major", 2
         elif "MINOR" in val_up:
-            minor_cnt += 1
-            level, badge_cls, pri = "Minor", "badge-tls-minor", 3
+            minor_cnt += 1; level, badge_cls, pri = "Minor", "badge-tls-minor", 3
         else:
             continue
 
@@ -1547,14 +1809,11 @@ def build_tls_scorecard_from_block(
         for _, row in df.iterrows():
             val_up = str(row.get("Light", "")).strip().upper()
             if "CRITICAL" in val_up:
-                critical_cnt += 1
-                level, badge_cls, pri = "Critical", "badge-tls-critical", 1
+                critical_cnt += 1; level, badge_cls, pri = "Critical", "badge-tls-critical", 1
             elif "MAJOR" in val_up:
-                major_cnt += 1
-                level, badge_cls, pri = "Major", "badge-tls-major", 2
+                major_cnt += 1; level, badge_cls, pri = "Major", "badge-tls-major", 2
             elif "MINOR" in val_up:
-                minor_cnt += 1
-                level, badge_cls, pri = "Minor", "badge-tls-minor", 3
+                minor_cnt += 1; level, badge_cls, pri = "Minor", "badge-tls-minor", 3
             else:
                 continue
 
@@ -1712,11 +1971,26 @@ def render_page_overview_wip():
             with col_filter:
                 fc1, fc2, fc3, fc4 = st.columns([1.9, 1.0, 1.0, 0.7], vertical_alignment="bottom")
                 with fc1:
-                    sel_artikel = st.multiselect("Artikel", opts_artikel, key="ov_filter_artikel_ms", placeholder="Semua Artikel")
+                    sel_artikel = st.multiselect(
+                        "Artikel (C6)",
+                        opts_artikel,
+                        key="ov_filter_artikel_ms",
+                        placeholder="Semua Artikel",
+                    )
                 with fc2:
-                    sel_grade = st.multiselect("Grade", opts_grade, key="ov_filter_grade_ms", placeholder="Semua Grade")
+                    sel_grade = st.multiselect(
+                        "Grade (C7)",
+                        opts_grade,
+                        key="ov_filter_grade_ms",
+                        placeholder="Semua Grade",
+                    )
                 with fc3:
-                    sel_jenis = st.multiselect("Jenis", opts_jenis, key="ov_filter_jenis_ms", placeholder="Semua Jenis")
+                    sel_jenis = st.multiselect(
+                        "Jenis (C8)",
+                        opts_jenis,
+                        key="ov_filter_jenis_ms",
+                        placeholder="Semua Jenis",
+                    )
                 with fc4:
                     if st.button("Reset", key="ov_reset_filters", use_container_width=True):
                         st.session_state["ov_filter_artikel_ms"] = []
@@ -1786,11 +2060,26 @@ def render_page_overview_wip():
                 st.markdown(
                     f"""
                     <div class="ov-summary-grid">
-                        <div class="ov-sum-card ov-sum-po"><div class="ov-sum-lbl">Total PO</div><div class="ov-sum-val">{format_int(sum_po)}</div></div>
-                        <div class="ov-sum-card ov-sum-sqft"><div class="ov-sum-lbl">Total Sqft</div><div class="ov-sum-val" title="{format_sqft(sum_sqft)}">{format_sqft(sum_sqft)}</div></div>
-                        <div class="ov-sum-card ov-sum-minor"><div class="ov-sum-lbl">Total Minor</div><div class="ov-sum-val">{format_int(sum_minor)}</div></div>
-                        <div class="ov-sum-card ov-sum-major"><div class="ov-sum-lbl">Total Major</div><div class="ov-sum-val">{format_int(sum_major)}</div></div>
-                        <div class="ov-sum-card ov-sum-critical"><div class="ov-sum-lbl">Total Critical</div><div class="ov-sum-val">{format_int(sum_critical)}</div></div>
+                        <div class="ov-sum-card ov-sum-po">
+                            <div class="ov-sum-lbl">Total PO</div>
+                            <div class="ov-sum-val">{format_int(sum_po)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-sqft">
+                            <div class="ov-sum-lbl">Total Sqft</div>
+                            <div class="ov-sum-val" title="{format_sqft(sum_sqft)}">{format_sqft(sum_sqft)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-minor">
+                            <div class="ov-sum-lbl">Total Minor</div>
+                            <div class="ov-sum-val">{format_int(sum_minor)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-major">
+                            <div class="ov-sum-lbl">Total Major</div>
+                            <div class="ov-sum-val">{format_int(sum_major)}</div>
+                        </div>
+                        <div class="ov-sum-card ov-sum-critical">
+                            <div class="ov-sum-lbl">Total Critical</div>
+                            <div class="ov-sum-val">{format_int(sum_critical)}</div>
+                        </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -1802,6 +2091,7 @@ def render_page_overview_wip():
                 for col, info in zip(cols, row_cards):
                     with col:
                         st.markdown(render_tls_scorecard_html(info), unsafe_allow_html=True)
+
                 if i + 4 < len(cards):
                     st.markdown('<div class="sc-row-divider"></div>', unsafe_allow_html=True)
         except Exception as e:
@@ -1817,15 +2107,29 @@ def render_page_overview_wip():
             if "hist_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hist_filter_po_ms"], list):
                 st.session_state["hist_filter_po_ms"] = []
             st.session_state["hist_filter_po_ms"] = [v for v in st.session_state["hist_filter_po_ms"] if v in po_opts]
-            sel_po = st.multiselect("Filter No PO", po_opts, key="hist_filter_po_ms", placeholder="Semua No PO")
+            sel_po = st.multiselect(
+                "Filter No PO",
+                po_opts,
+                key="hist_filter_po_ms",
+                placeholder="Semua No PO (bisa > 2)",
+            )
         with hc2:
             warna_opts = unique_exact_opts_multi(hist_df["Warna"]) if not hist_df.empty else []
             if "hist_filter_warna_ms" not in st.session_state or not isinstance(st.session_state["hist_filter_warna_ms"], list):
                 st.session_state["hist_filter_warna_ms"] = []
             st.session_state["hist_filter_warna_ms"] = [v for v in st.session_state["hist_filter_warna_ms"] if v in warna_opts]
-            sel_warna = st.multiselect("Filter Warna", warna_opts, key="hist_filter_warna_ms", placeholder="Semua Warna")
+            sel_warna = st.multiselect(
+                "Filter Warna",
+                warna_opts,
+                key="hist_filter_warna_ms",
+                placeholder="Semua Warna (bisa > 2)",
+            )
         with hc3:
-            only_tls = st.checkbox("Hanya tampilkan PO dengan TLS (Critical / Major / Minor)", value=True, key="hist_only_tls_chk")
+            only_tls = st.checkbox(
+                "Hanya tampilkan PO dengan TLS (Critical / Major / Minor)",
+                value=True,
+                key="hist_only_tls_chk",
+            )
         with hc4:
             if st.button("Reset", key="hist_reset_filters", use_container_width=True):
                 st.session_state["hist_filter_po_ms"] = []
@@ -1862,24 +2166,44 @@ def render_page_overview_wip():
             if "hf_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_po_ms"], list):
                 st.session_state["hf_filter_po_ms"] = []
             st.session_state["hf_filter_po_ms"] = [v for v in st.session_state["hf_filter_po_ms"] if v in hf_po_opts]
-            sel_hf_po = st.multiselect("Filter No PO", hf_po_opts, key="hf_filter_po_ms", placeholder="Semua No PO")
+            sel_hf_po = st.multiselect(
+                "Filter No PO",
+                hf_po_opts,
+                key="hf_filter_po_ms",
+                placeholder="Semua No PO",
+            )
         with hf_c2:
             hf_warna_opts = unique_exact_opts_multi(hf_df["Warna"]) if not hf_df.empty else []
             if "hf_filter_warna_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_warna_ms"], list):
                 st.session_state["hf_filter_warna_ms"] = []
             st.session_state["hf_filter_warna_ms"] = [v for v in st.session_state["hf_filter_warna_ms"] if v in hf_warna_opts]
-            sel_hf_warna = st.multiselect("Filter Warna", hf_warna_opts, key="hf_filter_warna_ms", placeholder="Semua Warna")
+            sel_hf_warna = st.multiselect(
+                "Filter Warna",
+                hf_warna_opts,
+                key="hf_filter_warna_ms",
+                placeholder="Semua Warna",
+            )
         with hf_c3:
             hf_jenis_opts = unique_exact_opts_multi(hf_df["Jenis"]) if not hf_df.empty else []
             if "hf_filter_jenis_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_jenis_ms"], list):
                 st.session_state["hf_filter_jenis_ms"] = []
             st.session_state["hf_filter_jenis_ms"] = [v for v in st.session_state["hf_filter_jenis_ms"] if v in hf_jenis_opts]
-            sel_hf_jenis = st.multiselect("Filter Jenis", hf_jenis_opts, key="hf_filter_jenis_ms", placeholder="Semua Jenis")
+            sel_hf_jenis = st.multiselect(
+                "Filter Jenis",
+                hf_jenis_opts,
+                key="hf_filter_jenis_ms",
+                placeholder="Semua Jenis",
+            )
         with hf_c4:
             hf_tls_opts = ["Hijau", "Orange", "Merah", "Kosong"]
             if "hf_filter_tls_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_tls_ms"], list):
                 st.session_state["hf_filter_tls_ms"] = []
-            sel_hf_tls = st.multiselect("Filter TLS", hf_tls_opts, key="hf_filter_tls_ms", placeholder="Semua TLS")
+            sel_hf_tls = st.multiselect(
+                "Filter TLS",
+                hf_tls_opts,
+                key="hf_filter_tls_ms",
+                placeholder="Semua TLS",
+            )
         with hf_c5:
             if st.button("Reset", key="hf_reset_filters", use_container_width=True):
                 st.session_state["hf_filter_po_ms"] = []
@@ -1914,7 +2238,7 @@ def render_page_overview_wip():
         cnt_orange = int(hf_view["TLS_Orange"].sum()) if not hf_view.empty else 0
         cnt_merah = int(hf_view["TLS_Merah"].sum()) if not hf_view.empty else 0
         st.markdown(
-            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO • '
+            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO (scroll untuk lihat semua, tampilan 10 baris) • '
             f'<span class="badge-tls-green">Hijau: {format_int(cnt_hijau)}</span> '
             f'<span class="badge-tls-orange">Orange: {format_int(cnt_orange)}</span> '
             f'<span class="badge-tls-red">Merah: {format_int(cnt_merah)}</span></div>',
@@ -1923,7 +2247,7 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO (6 SCORECARD + [TABEL 1 | CHIP TABEL 2] + TABEL 3)
+        # PANEL TRACEABILITY PO (6 SCORECARD + TABEL 1, TABEL 2 & TABEL 3)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
@@ -1937,49 +2261,49 @@ def render_page_overview_wip():
             )
         with tr_col2:
             if not trace_po:
-                st.caption("Pilih satu **No PO** untuk melihat ringkasan status dan penelusuran asal PO.")
+                st.caption("Pilih satu **No PO** untuk memanggil ringkasan TLS & detail dari Master Data (`PO RETANNING`, `TC/WB`, & `REKAP PO TANNING`).")
 
         if trace_po:
-            # 6 Scorecard (bersih tanpa label Kolom)
+            # --- 6 SCORECARD KECIL DARI SHEET TLS ---
             st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
 
-            # Ambil data Tabel 1 & Tabel 2
+            # --- TABEL 1: PO RETANNING ---
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
+                unsafe_allow_html=True,
+            )
             t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
+            if t1_err:
+                st.warning(t1_err)
+            st.markdown(
+                render_simple_trace_table_html(
+                    ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
+                    t1_rows,
+                ),
+                unsafe_allow_html=True,
+            )
+
+            # --- TABEL 2: TC / WB ---
             t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_po)
+            t2_title_extra = f" • Sheet {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""
+            st.markdown(
+                f'<div class="trace-section-title">Tabel 2 — Rincian PO ({trace_po}){t2_title_extra}</div>',
+                unsafe_allow_html=True,
+            )
+            if t2_err:
+                st.warning(t2_err)
+            st.markdown(
+                render_simple_trace_table_html(
+                    ["Primary Key", "Hasil"],
+                    t2_rows,
+                ),
+                unsafe_allow_html=True,
+            )
 
-            # Baris sejajar: Tabel 1 (kiri, ramping) & Chip Tabel 2 (kanan, tanpa primary key)
-            col_t1, col_t2 = st.columns([8.2, 3.8], vertical_alignment="top")
-            with col_t1:
-                st.markdown(
-                    f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
-                    unsafe_allow_html=True,
-                )
-                if t1_err:
-                    st.warning(t1_err)
-                st.markdown(
-                    render_simple_trace_table_html(
-                        ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size"],
-                        t1_rows,
-                        max_height=220,
-                        compact=True,
-                    ),
-                    unsafe_allow_html=True,
-                )
-
-            with col_t2:
-                t2_sheet_info = f" • {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""
-                st.markdown(
-                    f'<div class="trace-section-title">Asal PO Tanning{t2_sheet_info}</div>',
-                    unsafe_allow_html=True,
-                )
-                if t2_err:
-                    st.warning(t2_err)
-                st.markdown(render_tabel_2_chips_html(t2_rows), unsafe_allow_html=True)
-
-            # Tabel 3: Rekap PO Tanning (full width)
+            # --- TABEL 3: REKAP PO TANNING ---
             t3_keys = [row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]
             st.markdown(
-                f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
+                f'<div class="trace-section-title">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
                 unsafe_allow_html=True,
             )
             t3_rows, t3_err = lookup_tabel_3_rekap_po_tanning(t3_keys)
@@ -2041,8 +2365,7 @@ def render_stage_table(block: dict) -> str:
     for idx_h, h in enumerate(headers):
         h_low = h.lower()
         if h_low in LOT_COLS or (not has_lot_col and idx_h == 0 and not count_placed):
-            html += f'<td class="cell-num">{format_int(block["partai_cnt"])}</td>'
-            count_placed = True
+            html += f'<td class="cell-num">{format_int(block["partai_cnt"])}</td>'; count_placed = True
         elif h_low in COUNT_COLS:
             html += f'<td class="cell-num">{format_int(block["qty_sum"])}</td>'
         elif h_low in SQFT_COLS:
@@ -2092,18 +2415,12 @@ def render_page_1_page_view():
     )
 
     f1, f2, f3, f4, f5, f6 = st.columns([2.2, 1.1, 1.0, 1.0, 1.3, 0.9])
-    with f1:
-        sel_artikel = st.selectbox("Artikel", get_unique_opts_ci(combined_df, {"artikel"}))
-    with f2:
-        sel_origin = st.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
-    with f3:
-        sel_jenis = st.selectbox("Jenis", get_unique_opts_ci(combined_df, {"jenis"}))
-    with f4:
-        sel_grade = st.selectbox("Grade", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
-    with f5:
-        sel_spo = st.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
-    with f6:
-        cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
+    with f1: sel_artikel = st.selectbox("Artikel (C6)", get_unique_opts_ci(combined_df, {"artikel"}))
+    with f2: sel_origin = st.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
+    with f3: sel_jenis = st.selectbox("Jenis (C8)", get_unique_opts_ci(combined_df, {"jenis"}))
+    with f4: sel_grade = st.selectbox("Grade (C7)", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
+    with f5: sel_spo = st.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
+    with f6: cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
 
     is_unfiltered = all(x == "Semua" for x in (sel_artikel, sel_origin, sel_jenis, sel_grade, sel_spo))
     filter_pairs = [
@@ -2118,16 +2435,8 @@ def render_page_1_page_view():
     for b in blocks:
         fdf = apply_exact_filters(b["df"], filter_pairs)
         has_lot_col = any(h.lower() in LOT_COLS for h in b["headers"])
-        partai_cnt = (
-            b["sheet_sub_lot"]
-            if (is_unfiltered and b["sheet_sub_lot"] is not None)
-            else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
-        )
-        sqft_sum = (
-            b["sheet_sub_sqft"]
-            if (is_unfiltered and b["sheet_sub_sqft"] is not None)
-            else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
-        )
+        partai_cnt = b["sheet_sub_lot"] if (is_unfiltered and b["sheet_sub_lot"] is not None) else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
+        sqft_sum = b["sheet_sub_sqft"] if (is_unfiltered and b["sheet_sub_sqft"] is not None) else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
         qty_sum = float(fdf["_qty_num"].sum()) if not fdf.empty else 0.0
         filtered_blocks.append({**b, "fdf": fdf, "partai_cnt": partai_cnt, "sqft_sum": sqft_sum, "qty_sum": qty_sum})
 
@@ -2138,19 +2447,15 @@ def render_page_1_page_view():
         s_i = e_i = None
         for i, b in enumerate(blks):
             lbl = f"{b['code']} {b['name']}".lower()
-            if s_i is None and any(k in lbl for k in start_kws):
-                s_i = i
-            if any(k in lbl for k in end_kws):
-                e_i = i
+            if s_i is None and any(k in lbl for k in start_kws): s_i = i
+            if any(k in lbl for k in end_kws): e_i = i
         out, seen = [], set()
         if s_i is not None and e_i is not None and s_i <= e_i:
             for i in range(s_i, e_i + 1):
-                seen.add(i)
-                out.append(blks[i])
+                seen.add(i); out.append(blks[i])
         for i, b in enumerate(blks):
             if i not in seen and any(k in f"{b['code']} {b['name']}".lower() for k in fb_kws):
-                seen.add(i)
-                out.append(b)
+                seen.add(i); out.append(b)
         return out
 
     k_lot_c15 = int(round(parse_num(raw_sheet.iat[14, 2]))) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
@@ -2233,10 +2538,8 @@ def reset_chatbot():
 
 
 def init_chatbot_state():
-    if "cb_step" not in st.session_state:
-        reset_chatbot()
-    if "room_user" not in st.session_state:
-        st.session_state["room_user"] = None
+    if "cb_step" not in st.session_state: reset_chatbot()
+    if "room_user" not in st.session_state: st.session_state["room_user"] = None
 
 
 def get_gsheet_workbook():
@@ -2251,8 +2554,7 @@ def get_gsheet_workbook():
 def send_complaint_email(data: dict) -> tuple[bool, str]:
     try:
         cfg = st.secrets.get("email", None)
-        if not cfg:
-            return False, "Konfigurasi `[email]` belum ada di `secrets.toml`."
+        if not cfg: return False, "Konfigurasi `[email]` belum ada di `secrets.toml`."
         recipients = list(dict.fromkeys([e.strip() for e in data.get("email_tujuan", "").split(",") if e.strip()]))
         if not recipients or any(not is_valid_email(e) for e in recipients):
             return False, "Alamat email tujuan tidak valid."
@@ -2264,9 +2566,7 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
         msg.attach(MIMEText(
             f"Waktu: {now_str}\nPelapor: {data.get('nama','-')}\nBagian: {data.get('bagian','-')}\n"
             f"PO/Partai: {data.get('po_partai','-')}\nUntuk Siapa: {data.get('dari_siapa','-')}\n"
-            f"Tujuan: {data.get('tujuan_label','-')}\nKeluhan:\n{data.get('keluhan','-')}\n",
-            "plain",
-            "utf-8",
+            f"Tujuan: {data.get('tujuan_label','-')}\nKeluhan:\n{data.get('keluhan','-')}\n", "plain", "utf-8"
         ))
         with smtplib.SMTP_SSL(cfg.get("smtp_host", "smtp.gmail.com"), int(cfg.get("smtp_port", 465)), timeout=15) as s:
             s.login(cfg["sender"], cfg["app_password"])
@@ -2279,20 +2579,14 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
 def archive_to_gsheet(data: dict) -> tuple[bool, str]:
     try:
         sh, err = get_gsheet_workbook()
-        if sh is None:
-            return False, err
+        if sh is None: return False, err
         import gspread
         tab = st.secrets.get("gsheet_log", {}).get("tab_name", "Log Keluhan")
-        try:
-            ws = sh.worksheet(tab)
+        try: ws = sh.worksheet(tab)
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=tab, rows=1000, cols=8)
             ws.append_row(["Timestamp", "Nama Pelapor", "Bagian", "Nomor PO/Partai", "Keluhan", "Email Tujuan", "Status", "Untuk Siapa"])
-        ws.append_row([
-            datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            data.get("nama", "-"), data.get("bagian", "-"), data.get("po_partai", "-"),
-            data.get("keluhan", "-"), data.get("email_tujuan", "-"), "OPEN", data.get("dari_siapa", "-"),
-        ])
+        ws.append_row([datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), data.get("nama","-"), data.get("bagian","-"), data.get("po_partai","-"), data.get("keluhan","-"), data.get("email_tujuan","-"), "OPEN", data.get("dari_siapa","-")])
         return True, f"Tersimpan di `{tab}`"
     except Exception as e:
         return False, f"Gagal arsip: {e}"
@@ -2302,11 +2596,9 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
 def load_two_way_messages() -> tuple[list[dict], str]:
     try:
         sh, err = get_gsheet_workbook()
-        if sh is None:
-            return [], err
+        if sh is None: return [], err
         import gspread
-        try:
-            ws = sh.worksheet(TWO_WAY_TAB)
+        try: ws = sh.worksheet(TWO_WAY_TAB)
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=TWO_WAY_TAB, rows=2000, cols=4)
             ws.append_row(["Timestamp", "Nama", "Bagian", "Pesan"])
@@ -2319,11 +2611,9 @@ def load_two_way_messages() -> tuple[list[dict], str]:
 def append_two_way_message(nama: str, bagian: str, pesan: str) -> tuple[bool, str]:
     try:
         sh, err = get_gsheet_workbook()
-        if sh is None:
-            return False, err
+        if sh is None: return False, err
         import gspread
-        try:
-            ws = sh.worksheet(TWO_WAY_TAB)
+        try: ws = sh.worksheet(TWO_WAY_TAB)
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=TWO_WAY_TAB, rows=2000, cols=4)
             ws.append_row(["Timestamp", "Nama", "Bagian", "Pesan"])
@@ -2341,7 +2631,7 @@ def open_dombing_dialog():
     st.markdown(f'<div class="cb-header">{img_html}<div>Dombing<small>Teman Jauh ELON • Lapor Kendala</small></div></div>', unsafe_allow_html=True)
     with st.container(height=320, border=False):
         for msg in st.session_state["cb_messages"]:
-            with st.chat_message(msg["role"], avatar=MASCOT_IMG_PATH if (msg["role"] == "assistant" and MASCOT_IMG_PATH) else None):
+            with st.chat_message(msg["role"], avatar=MASCOT_IMG_PATH if msg["role"] == "assistant" else None):
                 st.markdown(msg["content"])
 
     step = st.session_state["cb_step"]
@@ -2355,17 +2645,12 @@ def open_dombing_dialog():
                 for t in sel_teams:
                     if t != MANUAL_OPTION:
                         em = DEPT_EMAIL_MAP[t]
-                        if em not in emails:
-                            emails.append(em)
+                        if em not in emails: emails.append(em)
                         labels.append(f"{t} ({em})")
                 if MANUAL_OPTION in sel_teams:
                     for em in [e.strip() for e in manual_raw.split(",") if e.strip()]:
-                        if is_valid_email(em) and em not in emails:
-                            emails.append(em)
-                            labels.append(em)
-                if not emails:
-                    st.warning("Pilih minimal 1 tujuan.")
-                    return
+                        if is_valid_email(em) and em not in emails: emails.append(em); labels.append(em)
+                if not emails: st.warning("Pilih minimal 1 tujuan."); return
                 st.session_state["cb_data"]["email_tujuan"] = ", ".join(emails)
                 st.session_state["cb_data"]["tujuan_label"] = ", ".join(labels)
                 st.session_state["cb_messages"].append({"role": "user", "content": ", ".join(labels)})
@@ -2395,12 +2680,10 @@ def open_dombing_dialog():
                 st.rerun(scope="fragment")
         with c2:
             if st.button("🔄 Ulangi", use_container_width=True):
-                reset_chatbot()
-                st.rerun(scope="fragment")
+                reset_chatbot(); st.rerun(scope="fragment")
     else:
         if st.button("➕ Buat Laporan Baru", use_container_width=True):
-            reset_chatbot()
-            st.rerun(scope="fragment")
+            reset_chatbot(); st.rerun(scope="fragment")
 
 
 @st.dialog("Chat User • Tim Tannery")
@@ -2418,38 +2701,28 @@ def open_two_way_chat_dialog():
         return
 
     c1, c2, c3 = st.columns([2.6, 0.9, 1.3], vertical_alignment="center")
-    with c1:
-        st.caption(f"**{user['nama']}** ({user['bagian']})")
+    with c1: st.caption(f"**{user['nama']}** ({user['bagian']})")
     with c2:
-        if st.button("↻", key="tw_ref", use_container_width=True):
-            load_two_way_messages.clear()
-            st.rerun(scope="fragment")
+        if st.button("↻", key="tw_ref", use_container_width=True): load_two_way_messages.clear(); st.rerun(scope="fragment")
     with c3:
-        if st.button("Ganti", key="tw_chg", use_container_width=True):
-            st.session_state["room_user"] = None
-            st.rerun(scope="fragment")
+        if st.button("Ganti", key="tw_chg", use_container_width=True): st.session_state["room_user"] = None; st.rerun(scope="fragment")
 
     msgs, err = load_two_way_messages()
-    if err:
-        st.warning(err)
+    if err: st.warning(err)
     else:
         with st.container(height=290, border=True):
             for r in msgs:
-                is_me = str(r.get("Nama", "")).strip().lower() == user["nama"].lower()
+                is_me = str(r.get("Nama","")).strip().lower() == user["nama"].lower()
                 with st.chat_message("user" if is_me else "assistant"):
                     st.markdown(f"**{r.get('Nama','-')}** · *{r.get('Bagian','-')}*  \n{r.get('Pesan','')}")
     with st.form("tw_send_form", clear_on_submit=True):
         cm, cb = st.columns([4, 1.2])
-        with cm:
-            p = st.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan...")
-        with cb:
-            s = st.form_submit_button("Kirim", use_container_width=True)
+        with cm: p = st.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan...")
+        with cb: s = st.form_submit_button("Kirim", use_container_width=True)
     if s and p.strip():
         ok, em = append_two_way_message(user["nama"], user["bagian"], p.strip())
-        if ok:
-            st.rerun(scope="fragment")
-        else:
-            st.error(em)
+        if ok: st.rerun(scope="fragment")
+        else: st.error(em)
 
 
 def render_floating_chatbot():
@@ -2459,12 +2732,10 @@ def render_floating_chatbot():
         c1, c2 = st.columns(2)
         with c1:
             if st.button("🤖 Chat Dombing", key="menu_open_dombing", use_container_width=True):
-                st.session_state["open_dialog_now"] = "dombing"
-                st.rerun()
+                st.session_state["open_dialog_now"] = "dombing"; st.rerun()
         with c2:
             if st.button("💬 Chat User", key="menu_open_two_way", use_container_width=True):
-                st.session_state["open_dialog_now"] = "two_way"
-                st.rerun()
+                st.session_state["open_dialog_now"] = "two_way"; st.rerun()
 
 
 # --- ROUTING ---
