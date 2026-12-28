@@ -23,7 +23,11 @@ EXPORT_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?form
 GVIZ_1PV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_1PV)}"
 
 SHEET_PO_TAN = "PO TANNING"
-GVIZ_PO_TAN_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_TAN)}"
+GID_PO_TAN = "2076428437"
+GVIZ_PO_TAN_URL = (
+    f"https://docs.google.com/spreadsheets/d/{SHEET_ID}"
+    f"/export?format=csv&gid={GID_PO_TAN}"
+)
 
 SHEET_PO_RET = "PO RETANNING"
 GVIZ_PO_RET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(SHEET_PO_RET)}"
