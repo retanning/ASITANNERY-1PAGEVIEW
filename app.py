@@ -1608,13 +1608,27 @@ def render_tls_scorecard_html(info: dict) -> str:
         inline_html = '<div class="sc-tls-safe-note">Tidak ada Minor, Major, maupun Critical Problem.</div>'
     else:
         th_partai = f"<th>{hdr.get('partai', 'Partai')}</th>" if show_partai else ""
-        rows_html = "".join(
-            f"<tr><td><span class='{it['badge_cls']}'>{it['status']}</span></td>"
-            f"{f'<td style=\"white-space:nowrap;font-weight:700;\">{it.get(\"partai\", \"-\")}</td>' if show_partai else ''}"
-            f"<td style='text-align:left;'>{it['artikel']}</td><td>{it['origin']}</td><td>{it['jenis']}</td><td style='text-align:right;white-space:nowrap;'>{format_sqft(it['sqft'])}</td></tr>"
-            for it in items
+        rows_html = ""
+        for it in items:
+            td_partai = (
+                f'<td style="white-space:nowrap;font-weight:700;">{it.get("partai", "-")}</td>'
+                if show_partai
+                else ""
+            )
+            rows_html += (
+                f"<tr><td><span class='{it['badge_cls']}'>{it['status']}</span></td>"
+                f"{td_partai}"
+                f"<td style='text-align:left;'>{it['artikel']}</td>"
+                f"<td>{it['origin']}</td>"
+                f"<td>{it['jenis']}</td>"
+                f"<td style='text-align:right;white-space:nowrap;'>{format_sqft(it['sqft'])}</td></tr>"
+            )
+        inline_html = (
+            f'<table class="tls-inline-table"><thead><tr><th>TLS</th>{th_partai}'
+            f'<th>{hdr.get("artikel", "Artikel")}</th><th>{hdr.get("origin", "Origin")}</th>'
+            f'<th>{hdr.get("jenis", "Jenis")}</th><th>{hdr.get("sqft", "Sqft")}</th>'
+            f'</tr></thead><tbody>{rows_html}</tbody></table>'
         )
-        inline_html = f'<table class="tls-inline-table"><thead><tr><th>TLS</th>{th_partai}<th>{hdr.get("artikel","Artikel")}</th><th>{hdr.get("origin","Origin")}</th><th>{hdr.get("jenis","Jenis")}</th><th>{hdr.get("sqft","Sqft")}</th></tr></thead><tbody>{rows_html}</tbody></table>'
     return f"""
     <div class="sc-tls-card {info['status_cls']}">
         <div class="sc-tls-header"><span class="sc-tls-title" title="{info['title']}">{info['title']}</span><span class="sc-tls-badge">{info['status_lbl']}</span></div>
@@ -1786,7 +1800,6 @@ def render_page_overview_wip():
             st.session_state["hf_tls_active_statuses"] = cur
             st.rerun()
 
-        # Baris Info + 3 Pill Kecil Estetik (st-key langsung menempel ke button)
         with st.container(key="hf_status_bar"):
             status_note = f" • Aktif: <b>{', '.join(active_statuses)}</b>" if active_statuses else ""
             c_txt, c_g, c_o, c_r, _c_sp = st.columns([3.0, 0.85, 0.92, 0.85, 4.38], vertical_alignment="center")
