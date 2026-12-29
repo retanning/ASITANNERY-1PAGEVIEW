@@ -97,6 +97,16 @@ DEFECT_COLUMN_MAP = [
     ("Beda Jenis", "CZ", "DA"),
 ]
 
+# --- PALET WARNA GRUP PO UNTUK ASAL PO TANNING (OPSI 1 + 3) ---
+T2_PO_PALETTE = [
+    {"accent": "#123458", "bg": "#EEF3F8", "badge_bg": "#123458", "badge_fg": "#EDF7BD", "dot": "#85C79A"},
+    {"accent": "#4E8D9C", "bg": "#EFF7F8", "badge_bg": "#4E8D9C", "badge_fg": "#FFFFFF", "dot": "#EDF7BD"},
+    {"accent": "#2E7D57", "bg": "#EFF8F3", "badge_bg": "#2E7D57", "badge_fg": "#FFFFFF", "dot": "#EDF7BD"},
+    {"accent": "#C97A1A", "bg": "#FDF5EA", "badge_bg": "#C97A1A", "badge_fg": "#FFFFFF", "dot": "#FFF2D6"},
+    {"accent": "#8B3A62", "bg": "#F9EFF4", "badge_bg": "#8B3A62", "badge_fg": "#FFFFFF", "dot": "#F8D6E6"},
+    {"accent": "#4F6D7A", "bg": "#F1F5F7", "badge_bg": "#4F6D7A", "badge_fg": "#FFFFFF", "dot": "#DCE6EC"},
+]
+
 
 # --- HELPER GAMBAR LOKAL ---
 def find_local_image(filename: str) -> Path | None:
@@ -688,32 +698,71 @@ st.markdown(
         text-align: center;
     }}
 
-    /* Panel Chip / Badge untuk Tabel 2 */
+    /* Panel Chip / Badge Grouped + Color Coded untuk Asal PO Tanning (Opsi 1 + 3) */
     .t2-chip-panel {{
         background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F9 100%);
         border: 1.5px solid #4E8D9C;
         border-radius: 8px;
-        padding: 9px 10px;
+        padding: 8px 10px;
         min-height: 54px;
+        max-height: 220px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08);
+    }}
+    .t2-group {{
+        border-left: 4px solid #123458;
+        border-radius: 0 7px 7px 0;
+        padding: 6px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }}
+    .t2-group-hdr {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }}
+    .t2-group-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 5px;
+        letter-spacing: 0.25px;
+        white-space: nowrap;
+    }}
+    .t2-group-cnt {{
+        font-size: 9.8px;
+        font-weight: 700;
+        color: #486581;
+        white-space: nowrap;
+    }}
+    .t2-group-chips {{
         display: flex;
         flex-wrap: wrap;
-        gap: 7px;
+        gap: 6px;
         align-items: center;
-        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08);
     }}
     .t2-chip {{
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: #123458;
-        color: #EDF7BD;
+        gap: 5px;
+        background: #FFFFFF;
+        color: #123458;
         font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 11.8px;
+        font-size: 11px;
         font-weight: 800;
-        padding: 5px 12px;
+        padding: 3.5px 10px;
         border-radius: 999px;
         border: 1.5px solid #4E8D9C;
-        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.16);
+        box-shadow: 0 1px 3px rgba(18, 52, 88, 0.12);
         letter-spacing: 0.2px;
         white-space: nowrap;
     }}
@@ -731,6 +780,7 @@ st.markdown(
         font-weight: 700;
         width: 100%;
         text-align: center;
+        padding: 8px 0;
     }}
 
     /* Kartu Modern Tabel 4 */
@@ -970,10 +1020,6 @@ def parse_num(val) -> float:
 
 
 def parse_int_id(val) -> int:
-    """
-    Parser khusus bilangan bulat (seperti kolom Lembar) agar format ribuan Indonesia/US
-    seperti '1.250' atau '1,250' tidak terbaca sebagai desimal 1.25 (yang dibulatkan jadi 1).
-    """
     if pd.isna(val):
         return 0
     s = str(val).strip()
@@ -1031,7 +1077,6 @@ def parse_pct_value(val: str) -> float:
 
 
 def parse_pct_optional(val: str) -> float | None:
-    """Mengembalikan nilai persen (0..100+) atau None jika sel kosong/error/strip."""
     if pd.isna(val):
         return None
     s = str(val).strip()
@@ -1085,12 +1130,10 @@ def norm_exact(val) -> str:
 
 
 def norm_po_key(val) -> str:
-    """Normalisasi kunci PO tanpa spasi/tanda baca berlebih agar pencocokan antar sheet lebih akurat."""
     return re.sub(r"[\s]+", "", str(val).strip()).lower()
 
 
 def split_po_tokens(raw_val: str) -> list[str]:
-    """Memecah jika dalam 1 sel kolom J terdapat beberapa nomor PO dipisah newline/koma/titik koma."""
     s = str(raw_val).strip()
     if not s or s == "-":
         return []
@@ -1183,7 +1226,6 @@ def detect_tls_level(text: str) -> str | None:
 
 @st.cache_data(ttl=300, show_spinner=False)
 def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
-    """Menggabungkan PO TANNING dan PO RETANNING untuk lookup Tabel 4 (on-demand)."""
     errors: list[str] = []
     raw_tan = pd.DataFrame()
     raw_ret = pd.DataFrame()
@@ -1415,7 +1457,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_u = col_to_idx_0("U")
     c_aj = col_to_idx_0("AJ")
     c_cf = col_to_idx_0("CF")
-    # Kewajaran dipindah ke Kolom DZ - EB
+    # Kewajaran di Kolom DZ - EB
     c_dz = col_to_idx_0("DZ")
     c_ea = col_to_idx_0("EA")
     c_eb = col_to_idx_0("EB")
@@ -1566,7 +1608,6 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_pos: list[str]) -
             '</div>'
         )
 
-    # Jika pilih lebih dari 1 PO -> Status TLS dan Kewajaran menjadi strip (-)
     if len(targets) > 1:
         tls_text = "-"
         tls_card_cls = ""
@@ -1613,7 +1654,6 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_pos: list[str]) -
         else:
             kw_card_cls = ""
 
-    # Average untuk Gudang A, Gudang Re, Gudang O, dan %Susut
     gd_a = avg_pct_display(matched["Gudang A"])
     gd_re = avg_pct_display(matched["Gudang Re"])
     gd_o = avg_pct_display(matched["Gudang O"])
@@ -1656,10 +1696,6 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_pos: list[str]) -
 
 
 def load_tls_defect_metrics(selected_pos: list[str]) -> tuple[list[dict], str | None]:
-    """
-    Membaca 22 defect hasil finish dari Google Sheet TLS sesuai mapping kolom eksplisit
-    pada DEFECT_COLUMN_MAP (SF dijumlahkan, % dihitung rata-rata) untuk seluruh No PO terpilih.
-    """
     try:
         raw = load_csv_raw_cached(EXPORT_TLS_HF_URL)
     except Exception as e:
@@ -1742,7 +1778,6 @@ def load_csv_raw_cached(url: str) -> pd.DataFrame:
 
 
 def fetch_csv_raw_safe(url: str) -> pd.DataFrame:
-    """Ambil CSV dari cache, dan jika ternyata kosong coba baca ulang tanpa cache."""
     df = load_csv_raw_cached(url)
     if df.empty:
         load_csv_raw_cached.clear()
@@ -1771,23 +1806,54 @@ def render_simple_trace_table_html(
 
 
 def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
-    hasil_list = []
-    seen = set()
-    for row in t2_rows:
-        if len(row) > 1:
-            val = str(row[1]).strip()
-            if val and val != "-" and norm_po_key(val) not in seen:
-                seen.add(norm_po_key(val))
-                hasil_list.append(val)
+    """
+    Opsi 1 + 3: Mengelompokkan asal PO Tanning (TC/WB) per No PO Retanning
+    dengan aksen warna unik untuk setiap grup No PO.
+    """
+    grouped: dict[str, list[str]] = {}
+    seen_per_po: dict[str, set[str]] = {}
 
-    if not hasil_list:
+    for row in t2_rows:
+        if len(row) < 2:
+            continue
+        po_ret = str(row[0]).strip()
+        po_tan = str(row[1]).strip()
+        if not po_ret or not po_tan or po_tan == "-":
+            continue
+        if po_ret not in grouped:
+            grouped[po_ret] = []
+            seen_per_po[po_ret] = set()
+        tk = norm_po_key(po_tan)
+        if tk not in seen_per_po[po_ret]:
+            seen_per_po[po_ret].add(tk)
+            grouped[po_ret].append(po_tan)
+
+    if not grouped:
         return '<div class="t2-chip-panel"><div class="t2-chip-empty">-</div></div>'
 
-    chips_html = "".join(
-        f'<span class="t2-chip"><span class="t2-chip-dot"></span>{val}</span>'
-        for val in hasil_list
-    )
-    return f'<div class="t2-chip-panel">{chips_html}</div>'
+    groups_html = ""
+    for idx, (po_ret, tan_list) in enumerate(grouped.items()):
+        pal = T2_PO_PALETTE[idx % len(T2_PO_PALETTE)]
+        chips_html = "".join(
+            f'<span class="t2-chip" style="border-color:{pal["accent"]}; color:{pal["accent"]};">'
+            f'<span class="t2-chip-dot" style="background:{pal["accent"]};"></span>'
+            f'{val}</span>'
+            for val in tan_list
+        )
+        cnt_lbl = f"{len(tan_list)} asal"
+        groups_html += (
+            f'<div class="t2-group" style="border-left-color:{pal["accent"]}; background:{pal["bg"]};">'
+            f'<div class="t2-group-hdr">'
+            f'<span class="t2-group-badge" style="background:{pal["badge_bg"]}; color:{pal["badge_fg"]};">'
+            f'<span class="t2-chip-dot" style="background:{pal["dot"]};"></span>'
+            f'{po_ret}</span>'
+            f'<span class="t2-group-cnt">{cnt_lbl}</span>'
+            f'</div>'
+            f'<div class="t2-group-chips">{chips_html}</div>'
+            f'</div>'
+        )
+
+    return f'<div class="t2-chip-panel">{groups_html}</div>'
 
 
 def lookup_tabel_1_po_retanning(selected_pos: list[str]) -> tuple[list[list[str]], str | None]:
@@ -1844,7 +1910,7 @@ def lookup_tabel_2_tc_wb(primary_keys: list[str]) -> tuple[list[list[str]], str,
     sheets_used = []
     errors = []
     rows = []
-    seen_tok = set()
+    seen_pair = set()
 
     def scan_sheet(url: str, sheet_name: str, targets: set[str]):
         if not targets:
@@ -1861,12 +1927,13 @@ def lookup_tabel_2_tc_wb(primary_keys: list[str]) -> tuple[list[list[str]], str,
             if r >= raw.shape[0] or c_c >= raw.shape[1]:
                 continue
             pk_val = str(raw.iat[r, c_c]).strip()
-            if norm_po_key(pk_val) in targets:
+            pk_norm = norm_po_key(pk_val)
+            if pk_norm in targets:
                 raw_hasil = str(raw.iat[r, c_j]).strip() if c_j < raw.shape[1] else ""
                 for tok in split_po_tokens(raw_hasil):
-                    tk = norm_po_key(tok)
-                    if tk not in seen_tok:
-                        seen_tok.add(tk)
+                    pair_key = (pk_norm, norm_po_key(tok))
+                    if pair_key not in seen_pair:
+                        seen_pair.add(pair_key)
                         rows.append([pk_val, tok])
 
     scan_sheet(GVIZ_MASTER_TC_URL, MASTER_TCWB_SHEET_TC, tc_targets)
