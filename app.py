@@ -507,7 +507,6 @@ st.markdown(
     .hist-nowrap {{ white-space: nowrap; text-align: center; }}
     .hist-num {{ white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }}
     .hist-left {{ text-align: left; min-width: 135px; }}
-    .hist-count-info {{ font-size: 12px; font-weight: 700; color: #123458; margin: 0; line-height: 24px; white-space: nowrap; }}
 
     .trace-section-title {{ font-size: 12.5px; font-weight: 800; color: #123458; border-left: 4px solid #4E8D9C; padding: 4px 10px; margin: 10px 0 6px 0; background: linear-gradient(90deg, rgba(237,247,189,0.6) 0%, transparent 100%); border-radius: 0 6px 6px 0; }}
     .trace-empty-banner {{ background: #F7FAFC; border: 1px dashed #9FB3C8; color: #486581; font-weight: 700; font-size: 12px; padding: 10px 14px; border-radius: 8px; text-align: center; }}
@@ -1697,7 +1696,7 @@ def render_page_overview_wip():
     if BANNER_IMG_URL:
         st.markdown(f'<div class="overview-banner-box"><img src="{BANNER_IMG_URL}" alt="Banner Overview WIP"></div>', unsafe_allow_html=True)
 
-    tab_ringkasan, tab_tls_hf = st.tabs(["Ringkasan 1 Page", "TLS Hasil Finish"])
+    tab_ringkasan, tab_tls_hf, tab_trace = st.tabs(["Ringkasan 1 Page", "TLS Hasil Finish", "Traceability PO"])
 
     with tab_ringkasan:
         try:
@@ -1783,8 +1782,9 @@ def render_page_overview_wip():
         except Exception as e:
             st.error(f"Gagal membaca sheet `{SHEET_1PV}`: {e}")
 
+    hf_df, hf_err = load_tls_hasil_finish_data()
+
     with tab_tls_hf:
-        hf_df, hf_err = load_tls_hasil_finish_data()
         if hf_err:
             st.error(hf_err)
 
@@ -1875,12 +1875,7 @@ def render_page_overview_wip():
             defect_pills_html = f'<div class="hf-defect-alert-wrap">{pills}</div>'
 
         with st.container(key="hf_status_bar"):
-            c_txt, c_g, c_o, c_r, c_def = st.columns([2.0, 0.7, 0.7, 0.7, 5.9], vertical_alignment="center")
-            with c_txt:
-                st.markdown(
-                    f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO</div>',
-                    unsafe_allow_html=True,
-                )
+            c_g, c_o, c_r, c_def = st.columns([0.7, 0.7, 0.7, 7.9], vertical_alignment="center")
             with c_g:
                 k_g = "btn_tls_hijau_on" if "Hijau" in active_statuses else "btn_tls_hijau_off"
                 if st.button(f"Hijau: {format_int(cnt_hijau)}", key=k_g):
@@ -1908,7 +1903,10 @@ def render_page_overview_wip():
                 if i + 3 < len(HF_CHART_SPECS):
                     st.markdown('<div style="height:6px;"></div>', unsafe_allow_html=True)
 
-        st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
+    with tab_trace:
+        if hf_err:
+            st.error(hf_err)
+
         tr_col1, tr_col2 = st.columns([4.5, 5.5], vertical_alignment="bottom")
         with tr_col1:
             trace_po_opts = unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else []
