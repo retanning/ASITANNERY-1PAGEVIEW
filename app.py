@@ -969,6 +969,58 @@ def parse_num(val) -> float:
         return 0.0
 
 
+def parse_int_id(val) -> int:
+    """
+    Parser khusus bilangan bulat (seperti kolom Lembar) agar format ribuan Indonesia/US
+    seperti '1.250' atau '1,250' tidak terbaca sebagai desimal 1.25 (yang dibulatkan jadi 1).
+    """
+    if pd.isna(val):
+        return 0
+    s = str(val).strip()
+    if not s or s.startswith("#"):
+        return 0
+    # Jika terdapat keduanya titik dan koma, tentukan pemisah desimal di bagian akhir
+    if "," in s and "." in s:
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+        try:
+            return int(round(float(s)))
+        except ValueError:
+            return 0
+    # Jika hanya ada titik: '1.250' -> ribuan (3 digit setelah titik), '125.00' -> desimal
+    if "." in s:
+        parts = s.split(".")
+        if len(parts) == 2 and len(parts[1]) in (1, 2):
+            try:
+                return int(round(float(s)))
+            except ValueError:
+                return 0
+        s = s.replace(".", "")
+        try:
+            return int(round(float(s)))
+        except ValueError:
+            return 0
+    # Jika hanya ada koma: '1,250' -> ribuan, '125,00' -> desimal
+    if "," in s:
+        parts = s.split(",")
+        if len(parts) == 2 and len(parts[1]) in (1, 2):
+            try:
+                return int(round(float(s.replace(",", "."))))
+            except ValueError:
+                return 0
+        s = s.replace(",", "")
+        try:
+            return int(round(float(s)))
+        except ValueError:
+            return 0
+    try:
+        return int(round(float(s)))
+    except ValueError:
+        return 0
+
+
 def parse_pct_value(val: str) -> float:
     s = str(val).strip()
     if not s or s.lower() == "nan" or s.startswith("#") or s == "-":
@@ -1440,7 +1492,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
     body_rows = ""
     for _, row in df.iterrows():
         lbr_raw = str(row["Lembar"]).strip()
-        lbr_disp = format_int(parse_num(lbr_raw)) if lbr_raw else ""
+        lbr_disp = format_int(parse_int_id(lbr_raw)) if lbr_raw else ""
         sqft_raw = str(row["Sqft"]).strip()
         sqft_disp = format_sqft(parse_num(sqft_raw)) if sqft_raw else ""
         tls_html = render_tls_hf_badge_html(
@@ -1731,7 +1783,7 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
                 safe(r, c_s),
                 safe(r, c_p),
                 safe(r, c_q),
-                format_int(parse_num(lbr_raw)) if lbr_raw else "",
+                format_int(parse_int_id(lbr_raw)) if lbr_raw else "",
                 format_sqft(parse_num(sf_raw)) if sf_raw else "",
             ])
     return rows, None
@@ -1817,7 +1869,7 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
                 safe(r, c_r),
                 safe(r, c_p),
                 safe(r, c_q),
-                format_int(parse_num(lbr_raw)) if lbr_raw else "",
+                format_int(parse_int_id(lbr_raw)) if lbr_raw else "",
                 format_sqft(parse_num(sf_raw)) if sf_raw else "",
             ])
     return rows, None
@@ -1963,7 +2015,7 @@ def load_and_parse_1pv():
             for cand_c in lot_cands:
                 cand_val = str(raw.iat[r + 1, cand_c]).strip()
                 if cand_val and not cand_val.startswith("#") and cand_val.replace(".", "").replace(",", "").strip().isdigit():
-                    sheet_sub_lot = int(round(parse_num(cand_val)))
+                    sheet_sub_lot = parse_int_id(cand_val)
                     break
 
         records = []
@@ -1987,9 +2039,9 @@ def load_and_parse_1pv():
                 if h_low in SQFT_COLS:
                     sqft_val = parse_num(cell_val)
                 elif h_low in LOT_COLS:
-                    lot_val = parse_num(cell_val)
+                    lot_val = parse_int_id(cell_val)
                 elif h_low in COUNT_COLS:
-                    qty_val = parse_num(cell_val)
+                    qty_val = parse_int_id(cell_val)
             row_dict["_sqft_num"] = sqft_val
             row_dict["_lot_num"] = lot_val
             row_dict["_qty_num"] = qty_val
@@ -2140,8 +2192,8 @@ def load_tls_scorecard_summary(
                 continue
 
         if is_filtered:
-            lot_num = parse_num(lot_raw)
-            filtered_lot += int(round(lot_num)) if lot_num > 0 else 1
+            lot_num = parse_int_id(lot_raw)
+            filtered_lot += lot_num if lot_num > 0 else 1
             filtered_sqft += sqft_val
 
         val_up = tls_val.upper()
@@ -2167,7 +2219,7 @@ def load_tls_scorecard_summary(
         total_lot = filtered_lot
         total_sqft = filtered_sqft
     else:
-        total_lot = int(round(parse_num(safe_cell(2, c_lot))))
+        total_lot = parse_int_id(safe_cell(2, c_lot))
         total_sqft = (
             sum(parse_num(safe_cell(r, c_sqft)) for r in range(r0, r1))
             if sqft_sum_range else parse_num(safe_cell(2, c_sqft))
@@ -2692,7 +2744,7 @@ def render_page_overview_wip():
                 st.warning(t3_err)
             st.markdown(
                 render_simple_trace_table_html(
-                    ["Primary Key", "Warna", "Origin", "Grade Pickle", "Thickness", "Size", "Lembar", "SF"],
+                    ["No. TC", "Warna", "Origin", "Grade Pickle", "Thickness", "Size", "Lembar", "SF"],
                     t3_rows,
                 ),
                 unsafe_allow_html=True,
@@ -2784,7 +2836,7 @@ def render_stage_table(block: dict) -> str:
                 if h_low in SQFT_COLS:
                     html += f'<td class="cell-num">{format_sqft(parse_num(val))}</td>'
                 elif h_low in LOT_COLS or h_low in COUNT_COLS:
-                    html += f'<td class="cell-num">{format_int(parse_num(val)) if val else ""}</td>'
+                    html += f'<td class="cell-num">{format_int(parse_int_id(val)) if val else ""}</td>'
                 elif h_low in {"artikel", "supplier", "arahan", "keterangan"}:
                     html += f'<td class="cell-wrap" title="{val}">{val}</td>'
                 else:
@@ -2874,7 +2926,7 @@ def render_page_1_page_view():
                 out.append(b)
         return out
 
-    k_lot_c15 = int(round(parse_num(raw_sheet.iat[14, 2]))) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
+    k_lot_c15 = parse_int_id(raw_sheet.iat[14, 2]) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
     k_sqft_d15 = float(parse_num(raw_sheet.iat[14, 3])) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 3 else 0.0
     k_blks = collect_kw(filtered_blocks, ["kontainer", "container"])
     sc3_lot = sum(b["partai_cnt"] for b in k_blks) if (not is_unfiltered and k_blks) else k_lot_c15
