@@ -72,6 +72,20 @@ EXPORT_MASTER_REKAP_TAN_URL = (
     f"/export?format=csv&gid={MASTER_REKAP_TAN_GID}"
 )
 
+# --- SUMBER DATA TRACEABILITY PROSES: RETANNING (DI BAWAH TABEL 4) ---
+TRACE_RET_SHEET_ID = "12GAm9i3e0cKmBkQAWo4BtFIdQMbCFrftQNU-nllRMec"
+TRACE_RET_SHEET_NAME = "Retanning"
+TRACE_RET_GID = "0"
+TRACE_RET_PO_COL = ""  # Opsional: isi huruf kolom No PO (mis. "D") jika ingin mengunci pencarian ke 1 kolom
+GVIZ_TRACE_RET_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TRACE_RET_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(TRACE_RET_SHEET_NAME)}"
+)
+EXPORT_TRACE_RET_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TRACE_RET_SHEET_ID}"
+    f"/export?format=csv&gid={TRACE_RET_GID}"
+)
+
 # --- MAPPING EKSPLISIT 22 DEFECT HASIL FINISH (Nama, Kolom SF, Kolom %) ---
 DEFECT_COLUMN_MAP = [
     ("Akar Bulu", "AL", "AM"),
@@ -372,7 +386,7 @@ st.markdown(
         color: #FFFFFF !important;
     }}
 
-    /* BADGE DEFECT >= 5%, DOWNGRADE & UPGRADE (SEPERTI TOMBOL, TIDAK BISA DIPENCET) */
+    /* BADGE DEFECT >= 5%, DOWNGRADE & UPGRADE */
     .hf-defect-alert-wrap {{
         display: flex;
         flex-wrap: wrap;
@@ -442,6 +456,18 @@ st.markdown(
     .defect-kpi-alert .defect-kpi-lbl {{ color: #8A2C2C; }}
     .defect-kpi-alert .defect-kpi-pct {{ color: #A63232; }}
     .defect-kpi-alert .defect-kpi-sf {{ color: #9B5252; }}
+
+    /* Scorecard Traceability Proses: Retanning (di bawah Tabel 4) */
+    .proc-ret-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; margin: 6px 0 14px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
+    .proc-ret-card {{ background: #FFFFFF; border: 1.5px solid #4E8D9C; border-top: 4px solid #123458; border-radius: 10px; padding: 11px 13px; box-shadow: 0 3px 10px rgba(18, 52, 88, 0.09); display: flex; flex-direction: column; gap: 8px; }}
+    .proc-ret-hdr {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1.5px solid #E2ECF0; padding-bottom: 6px; }}
+    .proc-ret-title {{ font-size: 12.5px; font-weight: 900; color: #123458; letter-spacing: 0.25px; }}
+    .proc-ret-po-badge {{ background: #EDF7BD; color: #123458; border: 1px solid #85C79A; font-size: 10.2px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
+    .proc-ret-metrics {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }}
+    .proc-ret-box {{ background: #F4F9FA; border: 1px solid #D5E4E8; border-radius: 7px; padding: 6px 9px; text-align: center; }}
+    .proc-ret-box-wide {{ grid-column: 1 / -1; background: linear-gradient(90deg, #EEF3F8 0%, #F4F9FA 100%); border-color: #B8CED6; }}
+    .proc-ret-lbl {{ font-size: 9.4px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; color: #4E8D9C; margin-bottom: 2px; }}
+    .proc-ret-val {{ font-size: 13px; font-weight: 900; color: #123458; font-variant-numeric: tabular-nums; word-break: break-word; line-height: 1.25; }}
 
     /* Scorecard TLS */
     .sc-tls-card {{ border-radius: 10px; padding: 12px 14px 10px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1.5px solid #DCE2E6; border-top-width: 4px; margin: 6px 0 10px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
@@ -1406,6 +1432,122 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 
 
 # ==============================================================================
+# TRACEABILITY PROSES: RETANNING (DI BAWAH TABEL 4)
+# ==============================================================================
+def lookup_traceability_retanning(selected_pos: list[str]) -> tuple[list[dict], str | None]:
+    target_map: dict[str, str] = {}
+    for p in selected_pos:
+        p_clean = str(p).strip()
+        if p_clean and p_clean != "-":
+            target_map.setdefault(norm_po_key(p_clean), p_clean)
+    if not target_map:
+        return [], None
+
+    raw = pd.DataFrame()
+    last_err = None
+    for url in (GVIZ_TRACE_RET_URL, EXPORT_TRACE_RET_URL):
+        try:
+            df_try = fetch_csv_raw_safe(url)
+            if not df_try.empty:
+                raw = df_try
+                break
+        except Exception as e:
+            last_err = e
+    if raw.empty:
+        return [], f"Gagal membaca sheet `{TRACE_RET_SHEET_NAME}` ({TRACE_RET_SHEET_ID}): {last_err}"
+
+    def safe(r: int, c: int) -> str:
+        if r < raw.shape[0] and c < raw.shape[1]:
+            val = str(raw.iat[r, c]).strip()
+            return "" if val.lower() == "nan" else val
+        return ""
+
+    c_tgl_proses = col_to_idx_0("G")
+    c_drum = col_to_idx_0("R")
+    c_tgl_bongkar = col_to_idx_0("U")
+    c_gr_sf = col_to_idx_0("V")
+    c_formula = col_to_idx_0("Y")
+    fixed_po_idx = col_to_idx_0(TRACE_RET_PO_COL) if TRACE_RET_PO_COL.strip() else None
+
+    target_keys = set(target_map.keys())
+    items: list[dict] = []
+    seen = set()
+
+    for r in range(1, raw.shape[0]):
+        matched_po = None
+        if fixed_po_idx is not None:
+            cell_val = safe(r, fixed_po_idx)
+            for tok in split_po_tokens(cell_val) or ([cell_val] if cell_val else []):
+                nk = norm_po_key(tok)
+                if nk in target_keys:
+                    matched_po = tok
+                    break
+        else:
+            for c_idx in range(min(raw.shape[1], 18)):
+                cell_val = safe(r, c_idx)
+                if not cell_val:
+                    continue
+                for tok in split_po_tokens(cell_val) or [cell_val]:
+                    nk = norm_po_key(tok)
+                    if nk in target_keys:
+                        matched_po = tok
+                        break
+                if matched_po:
+                    break
+
+        if not matched_po:
+            continue
+
+        tgl_proses = safe(r, c_tgl_proses)
+        gr_sf = safe(r, c_gr_sf)
+        formula = safe(r, c_formula)
+        drum = safe(r, c_drum)
+        tgl_bongkar = safe(r, c_tgl_bongkar)
+
+        if not any((tgl_proses, gr_sf, formula, drum, tgl_bongkar)):
+            continue
+
+        sig = (norm_po_key(matched_po), tgl_proses, gr_sf, formula, drum, tgl_bongkar)
+        if sig in seen:
+            continue
+        seen.add(sig)
+
+        items.append({
+            "no_po": matched_po,
+            "tgl_proses": tgl_proses or "-",
+            "gr_sf": gr_sf or "-",
+            "formula": formula or "-",
+            "drum": drum or "-",
+            "tgl_bongkar": tgl_bongkar or "-",
+        })
+
+    return items, None
+
+
+def render_traceability_retanning_cards_html(items: list[dict]) -> str:
+    if not items:
+        return '<div class="trace-empty-banner">Data Traceability Retanning tidak ditemukan untuk No PO yang dipilih.</div>'
+    cards_html = ""
+    for it in items:
+        cards_html += (
+            '<div class="proc-ret-card">'
+            '<div class="proc-ret-hdr">'
+            '<span class="proc-ret-title">Proses Retanning</span>'
+            f'<span class="proc-ret-po-badge">{it["no_po"]}</span>'
+            '</div>'
+            '<div class="proc-ret-metrics">'
+            f'<div class="proc-ret-box"><div class="proc-ret-lbl">Tanggal Proses</div><div class="proc-ret-val">{it["tgl_proses"]}</div></div>'
+            f'<div class="proc-ret-box"><div class="proc-ret-lbl">Tanggal Bongkar</div><div class="proc-ret-val">{it["tgl_bongkar"]}</div></div>'
+            f'<div class="proc-ret-box"><div class="proc-ret-lbl">Drum</div><div class="proc-ret-val">{it["drum"]}</div></div>'
+            f'<div class="proc-ret-box"><div class="proc-ret-lbl">Gr/SF</div><div class="proc-ret-val">{it["gr_sf"]}</div></div>'
+            f'<div class="proc-ret-box proc-ret-box-wide"><div class="proc-ret-lbl">Formula</div><div class="proc-ret-val">{it["formula"]}</div></div>'
+            '</div>'
+            '</div>'
+        )
+    return f'<div class="proc-ret-grid">{cards_html}</div>'
+
+
+# ==============================================================================
 # PARSER 1 PAGE VIEW
 # ==============================================================================
 HEADER_KEYWORDS = {"partai", "no. partai", "no partai", "lot", "total lot", "container", "no container", "no. container", "kontainer", "no kontainer", "no. kontainer", "bl", "artikel", "origin", "jenis", "grade", "grade finish", "sqft", "sf", "total sqft", "sq.ft", "sq ft", "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal", "supplier", "tgl", "tanggal", "eta", "status", "arahan", "keterangan", "ket", "kode"}
@@ -1867,7 +2009,6 @@ def render_page_overview_wip():
             st.session_state["hf_tls_active_statuses"] = cur
             st.rerun()
 
-        # Susun badge: Downgrade (DD) & Upgrade (DS) di sebelah kiri Susut (hanya %), lalu Susut & defect lain (>= 5%)
         pill_items = []
         if not hf_view.empty:
             dg_pct_vals = [n for v in hf_view["Downgrade Pct"] if (n := parse_pct_optional(v)) is not None]
@@ -1978,6 +2119,16 @@ def render_page_overview_wip():
             t4_items = collect_tabel_4_tls_items(hist_df, t1_pks, t3_pks)
             st.markdown(f'<div class="trace-section-title" style="margin-top:14px;">Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan</div>', unsafe_allow_html=True)
             st.markdown(render_tabel_4_tls_cards_html(t4_items), unsafe_allow_html=True)
+
+            # --- TRACEABILITY PROSES: RETANNING (DI BAWAH TABEL 4) ---
+            ret_proc_items, ret_proc_err = lookup_traceability_retanning(t1_pks)
+            st.markdown(
+                f'<div class="trace-section-title" style="margin-top:14px;">Traceability Retanning ({po_title_str}) • {len(ret_proc_items)} data proses</div>',
+                unsafe_allow_html=True,
+            )
+            if ret_proc_err:
+                st.warning(ret_proc_err)
+            st.markdown(render_traceability_retanning_cards_html(ret_proc_items), unsafe_allow_html=True)
 
 
 # ==============================================================================
