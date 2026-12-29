@@ -100,35 +100,27 @@ DEFECT_COLUMN_MAP = [
 
 # --- SPESIFIKASI 19 GRAFIK LINE CHART DI DALAM EXPANDER (3 PER BARIS) ---
 HF_CHART_SPECS = [
-    # Baris 1
     ("Gudang A", "Ingrade (%)", "#123458"),
     ("Gudang Re", "Gudang Re (%)", "#4E8D9C"),
     ("Gudang O", "Gudang O (%)", "#2E7D57"),
-    # Baris 2
     ("Susut", "Susut (%)", "#123458"),
     ("Tipis", "Tipis (%)", "#4E8D9C"),
     ("R", "R (%)", "#2E7D57"),
-    # Baris 3
     ("RPK", "RPK (%)", "#123458"),
     ("RPS", "RPS (%)", "#4E8D9C"),
     ("Belang", "Belang (%)", "#2E7D57"),
-    # Baris 4
     ("Akar Bulu", "Akar Bulu (%)", "#123458"),
     ("Gembos", "Gembos (%)", "#4E8D9C"),
     ("Kaku", "Kaku (%)", "#2E7D57"),
-    # Baris 5
     ("Tebal", "Tebal (%)", "#123458"),
     ("TP", "TP (%)", "#4E8D9C"),
     ("WTO Muda", "WTO Muda (%)", "#2E7D57"),
-    # Baris 6
     ("WTO Tua", "WTO Tua (%)", "#123458"),
     ("Rumput", "Rumput (%)", "#4E8D9C"),
     ("Mangkak", "Mangkak (%)", "#2E7D57"),
-    # Baris 7
     ("Beda Jenis", "Beda Jenis (%)", "#123458"),
 ]
 
-# --- PALET WARNA GRUP PO UNTUK ASAL PO TANNING (OPSI 1 + 3) ---
 T2_PO_PALETTE = [
     {"accent": "#123458", "bg": "#EEF3F8", "badge_bg": "#123458", "badge_fg": "#EDF7BD", "dot": "#85C79A"},
     {"accent": "#4E8D9C", "bg": "#EFF7F8", "badge_bg": "#4E8D9C", "badge_fg": "#FFFFFF", "dot": "#EDF7BD"},
@@ -139,7 +131,6 @@ T2_PO_PALETTE = [
 ]
 
 
-# --- HELPER GAMBAR LOKAL ---
 def find_local_image(filename: str) -> Path | None:
     for candidate in (Path(__file__).parent / filename, Path(filename)):
         if candidate.exists():
@@ -187,222 +178,73 @@ st.markdown(
     .block-container {{ padding: 0.9rem 1rem 1.5rem 1rem; max-width: 100%; }}
     [data-testid="stHorizontalBlock"] {{ gap: 0.6rem !important; }}
 
-    /* ==========================================================
-       SIDEBAR GELAP MODERN (GAYA DASHBOARD WIP INVENTORY)
-       ========================================================== */
+    /* SIDEBAR GELAP MODERN */
     section[data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #0D2540 0%, #123458 55%, #0F2B49 100%) !important;
         border-right: 1px solid rgba(133, 199, 154, 0.25) !important;
         box-shadow: 2px 0 12px rgba(13, 37, 64, 0.22) !important;
     }}
-    section[data-testid="stSidebar"] > div:first-child {{
-        padding: 1.35rem 1rem 0 1rem;
-    }}
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-        display: flex !important;
-        flex-direction: column !important;
-        height: 100dvh !important;
-    }}
-    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
-        flex: 1 1 auto !important;
-        display: flex !important;
-        flex-direction: column !important;
-        padding-bottom: 14px !important;
-    }}
+    section[data-testid="stSidebar"] > div:first-child {{ padding: 1.35rem 1rem 0 1rem; }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{ display: flex !important; flex-direction: column !important; height: 100dvh !important; }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{ flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; padding-bottom: 14px !important; }}
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div,
     section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-        flex: 1 1 auto !important;
-        display: flex !important;
-        flex-direction: column !important;
-    }}
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-        gap: 0.2rem !important;
-    }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.2rem !important; }}
 
-    /* Tombol Panah Collapse / Sembunyikan Sidebar -> Putih */
     [data-testid="stSidebarCollapseButton"] button,
     [data-testid="stSidebarHeader"] button,
     section[data-testid="stSidebar"] button[aria-label*="Collapse"],
     section[data-testid="stSidebar"] button[aria-label*="Hide"],
-    section[data-testid="stSidebar"] button[aria-label*="Close"] {{
-        color: #FFFFFF !important;
-    }}
+    section[data-testid="stSidebar"] button[aria-label*="Close"] {{ color: #FFFFFF !important; }}
     [data-testid="stSidebarCollapseButton"] button svg,
     [data-testid="stSidebarHeader"] button svg,
     [data-testid="stSidebarCollapseButton"] button span,
     [data-testid="stSidebarHeader"] button span,
     section[data-testid="stSidebar"] button[aria-label*="Collapse"] svg,
     section[data-testid="stSidebar"] button[aria-label*="Hide"] svg,
-    section[data-testid="stSidebar"] button[aria-label*="Close"] svg {{
-        color: #FFFFFF !important;
-        fill: #FFFFFF !important;
-        stroke: #FFFFFF !important;
-    }}
+    section[data-testid="stSidebar"] button[aria-label*="Close"] svg {{ color: #FFFFFF !important; fill: #FFFFFF !important; stroke: #FFFFFF !important; }}
 
-    /* Header / Brand Sidebar */
-    .sb-brand-wrap {{
-        padding: 0 0 12px 0;
-        margin: 0 0 12px 0;
-        border-bottom: 1px solid rgba(237, 247, 189, 0.20);
-    }}
-    .sb-header-title {{
-        font-size: 18px;
-        font-weight: 800;
-        color: #EDF7BD;
-        letter-spacing: 0.4px;
-        margin: 0;
-        line-height: 1.2;
-    }}
-    .sb-header-sub {{
-        font-size: 11px;
-        font-weight: 500;
-        color: #85C79A;
-        margin-top: 4px;
-        letter-spacing: 0.25px;
-    }}
-    .sb-nav-label {{
-        display: block;
-        font-size: 10px;
-        font-weight: 700;
-        color: rgba(237, 247, 189, 0.58);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        line-height: 1.4;
-        margin: 0 0 10px 2px !important;
-        padding: 0 !important;
-    }}
+    .sb-brand-wrap {{ padding: 0 0 12px 0; margin: 0 0 12px 0; border-bottom: 1px solid rgba(237, 247, 189, 0.20); }}
+    .sb-header-title {{ font-size: 18px; font-weight: 800; color: #EDF7BD; letter-spacing: 0.4px; margin: 0; line-height: 1.2; }}
+    .sb-header-sub {{ font-size: 11px; font-weight: 500; color: #85C79A; margin-top: 4px; letter-spacing: 0.25px; }}
+    .sb-nav-label {{ display: block; font-size: 10px; font-weight: 700; color: rgba(237, 247, 189, 0.58); text-transform: uppercase; letter-spacing: 1px; line-height: 1.4; margin: 0 0 10px 2px !important; padding: 0 !important; }}
 
-    /* Tombol Menu Tidak Aktif */
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
-        background: transparent !important;
-        color: rgba(255, 255, 255, 0.86) !important;
-        border: none !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        font-weight: 600 !important;
-        font-size: 13.5px !important;
-        padding: 0.62rem 0.65rem !important;
-        min-height: 40px !important;
-        margin: 2px 0 2px 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        text-align: left !important;
-        width: 100% !important;
-        transition: all 0.2s ease !important;
+        background: transparent !important; color: rgba(255, 255, 255, 0.86) !important;
+        border: none !important; border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 0 !important; box-shadow: none !important; font-weight: 600 !important; font-size: 13.5px !important;
+        padding: 0.62rem 0.65rem !important; min-height: 40px !important; margin: 2px 0 !important;
+        display: flex !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; width: 100% !important; transition: all 0.2s ease !important;
     }}
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] > div,
     section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] [data-testid="stMarkdownContainer"],
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{
-        display: flex !important;
-        justify-content: flex-start !important;
-        align-items: center !important;
-        text-align: left !important;
-        width: 100% !important;
-        margin: 0 !important;
-        color: inherit !important;
-    }}
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
-        color: #EDF7BD !important;
-        border-bottom-color: #85C79A !important;
-        padding-left: 0.9rem !important;
-    }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] p {{ display: flex !important; justify-content: flex-start !important; align-items: center !important; text-align: left !important; width: 100% !important; margin: 0 !important; color: inherit !important; }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{ color: #EDF7BD !important; border-bottom-color: #85C79A !important; padding-left: 0.9rem !important; }}
 
-    /* Item Menu Aktif */
-    .sb-active-card {{
-        border-left: 3.5px solid #85C79A;
-        border-bottom: 1.5px solid rgba(133, 199, 154, 0.45);
-        background: rgba(78, 141, 156, 0.22);
-        padding: 0.62rem 0.65rem;
-        min-height: 40px;
-        margin: 4px 0 4px 0;
-        border-radius: 0 6px 0 0;
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        text-align: left;
-    }}
-    .sb-active-text {{
-        font-size: 13.5px;
-        font-weight: 800;
-        color: #EDF7BD;
-        text-align: left;
-    }}
+    .sb-active-card {{ border-left: 3.5px solid #85C79A; border-bottom: 1.5px solid rgba(133, 199, 154, 0.45); background: rgba(78, 141, 156, 0.22); padding: 0.62rem 0.65rem; min-height: 40px; margin: 4px 0; border-radius: 0 6px 0 0; display: flex; justify-content: flex-start; align-items: center; text-align: left; }}
+    .sb-active-text {{ font-size: 13.5px; font-weight: 800; color: #EDF7BD; text-align: left; }}
 
-    /* Footer Sidebar Terkunci di Bawah */
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{
-        margin-top: auto !important;
-        width: 100% !important;
-    }}
-    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
-        border-top: 1px solid rgba(237, 247, 189, 0.20) !important;
-        padding: 12px 2px 6px 2px !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.45rem !important;
-        background: transparent !important;
-    }}
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has([data-testid="stHorizontalBlock"]) {{ margin-top: auto !important; width: 100% !important; }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{ border-top: 1px solid rgba(237, 247, 189, 0.20) !important; padding: 12px 2px 6px 2px !important; display: flex !important; align-items: center !important; gap: 0.45rem !important; background: transparent !important; }}
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
-    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"] {{
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"] {{ display: flex !important; flex-direction: column !important; justify-content: center !important; padding: 0 !important; margin: 0 !important; }}
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child,
-    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"]:last-child {{
-        align-items: flex-end !important;
-    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > [data-testid="column"]:last-child {{ align-items: flex-end !important; }}
     section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stElementContainer,
-    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stButton {{
-        display: flex !important;
-        align-items: center !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }}
-    .sb-footer-box {{
-        padding: 0 !important;
-        margin: 0 !important;
-        font-size: 11.5px;
-        color: rgba(237, 247, 189, 0.88);
-        line-height: 1.35;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }}
-    .sb-footer-sub {{
-        display: block;
-        font-size: 10px;
-        color: #85C79A;
-        font-weight: 500;
-        margin-top: 1px;
-    }}
+    section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] div.stButton {{ display: flex !important; align-items: center !important; margin: 0 !important; padding: 0 !important; }}
+    .sb-footer-box {{ padding: 0 !important; margin: 0 !important; font-size: 11.5px; color: rgba(237, 247, 189, 0.88); line-height: 1.35; display: flex; flex-direction: column; justify-content: center; }}
+    .sb-footer-sub {{ display: block; font-size: 10px; color: #85C79A; font-weight: 500; margin-top: 1px; }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"],
     section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
         background: transparent url("{CHROME_REFRESH_ICON_URL}") center/20px 20px no-repeat !important;
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 50% !important;
-        width: 32px !important;
-        height: 32px !important;
-        min-height: 32px !important;
-        min-width: 32px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        color: transparent !important;
-        transition: transform 0.35s ease, background-color 0.2s ease !important;
+        border: none !important; box-shadow: none !important; border-radius: 50% !important;
+        width: 32px !important; height: 32px !important; min-height: 32px !important; min-width: 32px !important;
+        padding: 0 !important; margin: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+        color: transparent !important; transition: transform 0.35s ease, background-color 0.2s ease !important;
     }}
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover,
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{
-        background-color: rgba(255, 255, 255, 0.14) !important;
-        transform: rotate(180deg);
-    }}
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"]:hover {{ background-color: rgba(255, 255, 255, 0.14) !important; transform: rotate(180deg); }}
 
     /* Banner Overview & Divider */
     .overview-banner-box {{ width: 100%; margin-bottom: 10px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(74,20,20,0.14); line-height: 0; }}
@@ -411,17 +253,7 @@ st.markdown(
 
     /* Top Summary Strip */
     .ov-summary-grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 100%; align-items: stretch; }}
-    .ov-sum-card {{
-        background: #FFFFFF;
-        border-radius: 9px;
-        padding: 8px 10px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: 70px;
-        font-family: 'Segoe UI', Arial, sans-serif;
-    }}
+    .ov-sum-card {{ background: #FFFFFF; border-radius: 9px; padding: 8px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px; font-family: 'Segoe UI', Arial, sans-serif; }}
     .ov-sum-lbl {{ font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.15; }}
     .ov-sum-val {{ font-size: 16px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
     .ov-sum-po {{ border: 1.5px solid #111111; border-top: 3.5px solid #111111; color: #111111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32); }}
@@ -430,287 +262,120 @@ st.markdown(
     .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
     .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
 
-    /* ==========================================================
-       OPSI B: LIGHT MINIMALIST PILL UNTUK EXPANDER GRAFIK
-       ========================================================== */
+    /* OPSI B: LIGHT MINIMALIST PILL UNTUK EXPANDER GRAFIK */
     div[data-testid="stExpander"] {{
-        border: 1.5px solid #4E8D9C !important;
-        border-radius: 12px !important;
-        background: #FFFFFF !important;
-        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.06) !important;
-        overflow: hidden !important;
+        border: 1.5px solid #4E8D9C !important; border-radius: 12px !important;
+        background: #FFFFFF !important; box-shadow: 0 2px 8px rgba(18, 52, 88, 0.06) !important; overflow: hidden !important;
     }}
     div[data-testid="stExpander"] details > summary {{
-        background: #FFFFFF !important;
-        color: #123458 !important;
-        padding: 11px 16px !important;
-        border-radius: 10px !important;
-        font-weight: 800 !important;
-        font-size: 13px !important;
+        background: #FFFFFF !important; color: #123458 !important; padding: 11px 16px !important;
+        border-radius: 10px !important; font-weight: 800 !important; font-size: 13px !important;
         transition: background-color 0.2s ease, color 0.2s ease !important;
     }}
-    div[data-testid="stExpander"] details > summary:hover {{
-        background: #EEF5F7 !important;
-        color: #123458 !important;
-    }}
-    div[data-testid="stExpander"] details[open] > summary {{
-        background: #F4F9FA !important;
-        border-bottom: 1px solid #D5E4E8 !important;
-        border-radius: 10px 10px 0 0 !important;
-    }}
-    div[data-testid="stExpander"] details > summary svg {{
-        width: 20px !important;
-        height: 20px !important;
-        color: #4E8D9C !important;
-        fill: #4E8D9C !important;
-        stroke: #4E8D9C !important;
-        transition: transform 0.22s ease !important;
-    }}
-    div[data-testid="stExpander"] details > summary:hover svg {{
-        color: #123458 !important;
-        fill: #123458 !important;
-    }}
-    div[data-testid="stExpanderDetails"] {{
-        padding: 12px 14px 10px 14px !important;
-        background: #FFFFFF !important;
-    }}
+    div[data-testid="stExpander"] details > summary:hover {{ background: #EEF5F7 !important; color: #123458 !important; }}
+    div[data-testid="stExpander"] details[open] > summary {{ background: #F4F9FA !important; border-bottom: 1px solid #D5E4E8 !important; border-radius: 10px 10px 0 0 !important; }}
+    div[data-testid="stExpander"] details > summary svg {{ width: 20px !important; height: 20px !important; color: #4E8D9C !important; fill: #4E8D9C !important; stroke: #4E8D9C !important; transition: transform 0.22s ease !important; }}
+    div[data-testid="stExpander"] details > summary:hover svg {{ color: #123458 !important; fill: #123458 !important; }}
+    div[data-testid="stExpanderDetails"] {{ padding: 12px 14px 10px 14px !important; background: #FFFFFF !important; }}
 
     /* ==========================================================
-       TOMBOL MULTI-TOGGLE TLS (HIJAU / ORANGE / MERAH)
+       TOMBOL PILL KECIL & MODERN (ST-KEY) UNTUK HIJAU/ORANGE/MERAH
        ========================================================== */
-    .tls-toggle-wrap div.stButton > button {{
+    div[class*="st-key-btn_tls_"] button {{
         border-radius: 999px !important;
-        padding: 3px 12px !important;
-        min-height: 29px !important;
-        height: 29px !important;
-        font-size: 11.2px !important;
+        padding: 0 11px !important;
+        min-height: 24px !important;
+        height: 24px !important;
+        font-size: 10.6px !important;
         font-weight: 800 !important;
         letter-spacing: 0.2px !important;
-        transition: all 0.18s ease !important;
+        line-height: 1 !important;
+        transition: all 0.16s ease !important;
+        width: auto !important;
+    }}
+    div[class*="st-key-btn_tls_"] button p {{
+        font-size: 10.6px !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
         line-height: 1 !important;
     }}
-    /* Hijau */
-    .tls-btn-green-off div.stButton > button {{
-        background: #F1F8F4 !important;
-        color: #2E7D57 !important;
-        border: 1.5px solid #9CCBB0 !important;
-        box-shadow: none !important;
-        opacity: 0.82;
+    /* HIJAU */
+    div[class*="st-key-btn_tls_hijau_off"] button {{
+        background: #EFF8F3 !important; color: #24784B !important;
+        border: 1px solid #96CCA9 !important; box-shadow: none !important;
     }}
-    .tls-btn-green-off div.stButton > button:hover {{
-        opacity: 1;
-        border-color: #2E8B57 !important;
+    div[class*="st-key-btn_tls_hijau_off"] button:hover {{
+        background: #DCF2E5 !important; border-color: #2E8B57 !important;
     }}
-    .tls-btn-green-on div.stButton > button {{
-        background: linear-gradient(180deg, #32A067 0%, #24784B 100%) !important;
-        color: #FFFFFF !important;
-        border: 2px solid #FFFFFF !important;
-        box-shadow: 0 0 0 2px #2E8B57, 0 0 12px rgba(46, 139, 87, 0.65) !important;
-        opacity: 1;
+    div[class*="st-key-btn_tls_hijau_on"] button {{
+        background: #2E8B57 !important; color: #FFFFFF !important;
+        border: 1px solid #1E6B40 !important;
+        box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.24), 0 2px 8px rgba(46, 139, 87, 0.45) !important;
     }}
-    /* Orange */
-    .tls-btn-orange-off div.stButton > button {{
-        background: #FFF6EE !important;
-        color: #B45A14 !important;
-        border: 1.5px solid #E9B98D !important;
-        box-shadow: none !important;
-        opacity: 0.82;
+    /* ORANGE */
+    div[class*="st-key-btn_tls_orange_off"] button {{
+        background: #FFF6EE !important; color: #B45A14 !important;
+        border: 1px solid #E9B98D !important; box-shadow: none !important;
     }}
-    .tls-btn-orange-off div.stButton > button:hover {{
-        opacity: 1;
-        border-color: #D97724 !important;
+    div[class*="st-key-btn_tls_orange_off"] button:hover {{
+        background: #FDE5CE !important; border-color: #D97724 !important;
     }}
-    .tls-btn-orange-on div.stButton > button {{
-        background: linear-gradient(180deg, #EB8A34 0%, #C46312 100%) !important;
-        color: #FFFFFF !important;
-        border: 2px solid #FFFFFF !important;
-        box-shadow: 0 0 0 2px #D97724, 0 0 12px rgba(217, 119, 36, 0.65) !important;
-        opacity: 1;
+    div[class*="st-key-btn_tls_orange_on"] button {{
+        background: #D97724 !important; color: #FFFFFF !important;
+        border: 1px solid #B35A0F !important;
+        box-shadow: 0 0 0 2px rgba(217, 119, 36, 0.24), 0 2px 8px rgba(217, 119, 36, 0.45) !important;
     }}
-    /* Merah */
-    .tls-btn-red-off div.stButton > button {{
-        background: #FFF2F2 !important;
-        color: #A62E2E !important;
-        border: 1.5px solid #E4A6A6 !important;
-        box-shadow: none !important;
-        opacity: 0.82;
+    /* MERAH */
+    div[class*="st-key-btn_tls_merah_off"] button {{
+        background: #FFF2F2 !important; color: #A62E2E !important;
+        border: 1px solid #E4A6A6 !important; box-shadow: none !important;
     }}
-    .tls-btn-red-off div.stButton > button:hover {{
-        opacity: 1;
-        border-color: #C93B3B !important;
+    div[class*="st-key-btn_tls_merah_off"] button:hover {{
+        background: #FADADA !important; border-color: #C93B3B !important;
     }}
-    .tls-btn-red-on div.stButton > button {{
-        background: linear-gradient(180deg, #E04B4B 0%, #B42828 100%) !important;
-        color: #FFFFFF !important;
-        border: 2px solid #FFFFFF !important;
-        box-shadow: 0 0 0 2px #C93B3B, 0 0 12px rgba(201, 59, 59, 0.65) !important;
-        opacity: 1;
+    div[class*="st-key-btn_tls_merah_on"] button {{
+        background: #C93B3B !important; color: #FFFFFF !important;
+        border: 1px solid #9E2626 !important;
+        box-shadow: 0 0 0 2px rgba(201, 59, 59, 0.24), 0 2px 8px rgba(201, 59, 59, 0.45) !important;
+    }}
+    /* Rapikan baris info + pill di atas tabel */
+    div.st-key-hf_status_bar [data-testid="stHorizontalBlock"] {{
+        gap: 0.35rem !important;
+        align-items: center !important;
     }}
 
     /* Header & Badge Avg untuk 19 Line Chart */
-    .hf-chart-hdr {{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        background: #F4F8FA;
-        border: 1px solid #D5E1E8;
-        border-left: 4px solid #123458;
-        border-radius: 7px;
-        padding: 6px 10px;
-        margin-bottom: 6px;
-        font-family: 'Segoe UI', Arial, sans-serif;
-    }}
-    .hf-chart-title {{
-        font-size: 12px;
-        font-weight: 800;
-        color: #123458;
-        letter-spacing: 0.25px;
-    }}
-    .hf-chart-badge {{
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 11px;
-        font-weight: 900;
-        padding: 2.5px 9px;
-        border-radius: 999px;
-        color: #FFFFFF;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }}
+    .hf-chart-hdr {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #F4F8FA; border: 1px solid #D5E1E8; border-left: 4px solid #123458; border-radius: 7px; padding: 6px 10px; margin-bottom: 6px; font-family: 'Segoe UI', Arial, sans-serif; }}
+    .hf-chart-title {{ font-size: 12px; font-weight: 800; color: #123458; letter-spacing: 0.25px; }}
+    .hf-chart-badge {{ display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; padding: 2.5px 9px; border-radius: 999px; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }}
 
     /* Indikator Kotak Kecil Membulat untuk Kolom TLS (Tanpa Teks) */
-    .tls-sq {{
-        display: inline-block;
-        width: 18px;
-        height: 18px;
-        border-radius: 5px;
-        vertical-align: middle;
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
-    }}
+    .tls-sq {{ display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: middle; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }}
     .tls-sq-green {{ background: #2E8B57; }}
     .tls-sq-orange {{ background: #D97724; }}
     .tls-sq-red {{ background: #C93B3B; }}
 
     /* Mini Scorecard Strip di atas Tabel 1 (Traceability PO) */
-    .trace-kpi-grid {{
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 8px;
-        margin: 8px 0 12px 0;
-        font-family: 'Segoe UI', Arial, sans-serif;
-    }}
-    .trace-kpi-card {{
-        background: #FFFFFF;
-        border: 1.5px solid #4E8D9C;
-        border-top: 4px solid #123458;
-        border-radius: 8px;
-        padding: 9px 10px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: 60px;
-        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.10);
-    }}
-    .trace-kpi-lbl {{
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.35px;
-        color: #123458;
-        margin-bottom: 3px;
-        line-height: 1.15;
-    }}
-    .trace-kpi-val {{
-        font-size: 15.5px;
-        font-weight: 900;
-        color: #123458;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.2;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }}
-    .trace-kpi-hijau {{
-        background: linear-gradient(180deg, #F3FBF6 0%, #D9F2E1 100%);
-        border-color: #85C79A;
-        border-top-color: #2E8B57;
-    }}
+    .trace-kpi-grid {{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
+    .trace-kpi-card {{ background: #FFFFFF; border: 1.5px solid #4E8D9C; border-top: 4px solid #123458; border-radius: 8px; padding: 9px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 60px; box-shadow: 0 2px 6px rgba(18, 52, 88, 0.10); }}
+    .trace-kpi-lbl {{ font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; color: #123458; margin-bottom: 3px; line-height: 1.15; }}
+    .trace-kpi-val {{ font-size: 15.5px; font-weight: 900; color: #123458; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .trace-kpi-hijau {{ background: linear-gradient(180deg, #F3FBF6 0%, #D9F2E1 100%); border-color: #85C79A; border-top-color: #2E8B57; }}
     .trace-kpi-hijau .trace-kpi-lbl, .trace-kpi-hijau .trace-kpi-val {{ color: #1B4D2E; }}
-    .trace-kpi-orange {{
-        background: linear-gradient(180deg, #FFF8F0 0%, #FDE3C7 100%);
-        border-color: #EBB682;
-        border-top-color: #D97724;
-    }}
+    .trace-kpi-orange {{ background: linear-gradient(180deg, #FFF8F0 0%, #FDE3C7 100%); border-color: #EBB682; border-top-color: #D97724; }}
     .trace-kpi-orange .trace-kpi-lbl, .trace-kpi-orange .trace-kpi-val {{ color: #7C350B; }}
-    .trace-kpi-merah {{
-        background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%);
-        border-color: #E5A0A0;
-        border-top-color: #C93B3B;
-    }}
+    .trace-kpi-merah {{ background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); border-color: #E5A0A0; border-top-color: #C93B3B; }}
     .trace-kpi-merah .trace-kpi-lbl, .trace-kpi-merah .trace-kpi-val {{ color: #7A1C1C; }}
-    .trace-kpi-susut {{
-        background: linear-gradient(180deg, #FDFEF6 0%, #EDF7BD 100%);
-        border-color: #85C79A;
-        border-top-color: #123458;
-    }}
-    @media (max-width: 900px) {{
-        .trace-kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
-    }}
+    .trace-kpi-susut {{ background: linear-gradient(180deg, #FDFEF6 0%, #EDF7BD 100%); border-color: #85C79A; border-top-color: #123458; }}
+    @media (max-width: 900px) {{ .trace-kpi-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
 
     /* Scorecard Persentase & Sqft Defect (22 Defect) */
-    .defect-kpi-grid {{
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-        gap: 8px;
-        margin: 8px 0 14px 0;
-        font-family: 'Segoe UI', Arial, sans-serif;
-    }}
-    .defect-kpi-card {{
-        background: #FFFFFF;
-        border: 1.5px solid #DCE2E6;
-        border-top: 3.5px solid #4E8D9C;
-        border-radius: 8px;
-        padding: 9px 8px 8px 8px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: 76px;
-        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08);
-    }}
-    .defect-kpi-lbl {{
-        font-size: 9.8px;
-        font-weight: 800;
-        color: #123458;
-        line-height: 1.2;
-        margin-bottom: 4px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }}
-    .defect-kpi-pct {{
-        font-size: 18px;
-        font-weight: 900;
-        color: #123458;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.15;
-    }}
-    .defect-kpi-sf {{
-        font-size: 10px;
-        font-weight: 600;
-        color: #5C6B73;
-        margin-top: 3px;
-        font-variant-numeric: tabular-nums;
-    }}
-    .defect-kpi-alert {{
-        background: linear-gradient(180deg, #FFF7F7 0%, #FBE4E4 100%);
-        border-color: #E6A8A8;
-        border-top-color: #C95B5B;
-    }}
+    .defect-kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin: 8px 0 14px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
+    .defect-kpi-card {{ background: #FFFFFF; border: 1.5px solid #DCE2E6; border-top: 3.5px solid #4E8D9C; border-radius: 8px; padding: 9px 8px 8px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 76px; box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08); }}
+    .defect-kpi-lbl {{ font-size: 9.8px; font-weight: 800; color: #123458; line-height: 1.2; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+    .defect-kpi-pct {{ font-size: 18px; font-weight: 900; color: #123458; font-variant-numeric: tabular-nums; line-height: 1.15; }}
+    .defect-kpi-sf {{ font-size: 10px; font-weight: 600; color: #5C6B73; margin-top: 3px; font-variant-numeric: tabular-nums; }}
+    .defect-kpi-alert {{ background: linear-gradient(180deg, #FFF7F7 0%, #FBE4E4 100%); border-color: #E6A8A8; border-top-color: #C95B5B; }}
     .defect-kpi-alert .defect-kpi-lbl {{ color: #8A2C2C; }}
     .defect-kpi-alert .defect-kpi-pct {{ color: #A63232; }}
     .defect-kpi-alert .defect-kpi-sf {{ color: #9B5252; }}
@@ -745,7 +410,6 @@ st.markdown(
     .sc-tls-pill {{ border-radius: 6px; padding: 5px 4px; font-size: 10px; font-weight: 700; line-height: 1.25; }}
     .sc-tls-pill b {{ display: block; font-size: 15px; font-weight: 900; }}
 
-    /* Dropdown List PO Problem */
     details.sc-tls-details {{ margin-top: 8px; border-top: 1px dashed rgba(0,0,0,0.16); padding-top: 6px; }}
     details.sc-tls-details summary {{ list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10px; font-weight: 700; opacity: 0.9; user-select: none; padding: 2px; }}
     details.sc-tls-details summary::-webkit-details-marker {{ display: none; }}
@@ -764,327 +428,63 @@ st.markdown(
     .badge-tls-orange {{ background: #D97724; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
     .badge-tls-red {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
 
-    /* Tabel TLS & Traceability + Freeze HANYA Kolom No PO (Supaya Nyaman Digeser di HP) */
-    .hist-table-wrap {{
-        width: 100%;
-        max-height: 620px;
-        overflow: auto;
-        -webkit-overflow-scrolling: touch;
-        border: 1.5px solid #123458;
-        border-radius: 8px;
-        background: #FFFFFF;
-        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12);
-    }}
-    .hist-table-wrap-10 {{
-        width: 100%;
-        max-height: 335px;
-        overflow: auto;
-        -webkit-overflow-scrolling: touch;
-        border: 1.5px solid #123458;
-        border-radius: 8px;
-        background: #FFFFFF;
-        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12);
-    }}
-    table.hist-tls-table {{
-        width: max-content;
-        min-width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 11.5px;
-        line-height: 1.3;
-    }}
-    table.hist-tls-table thead th {{
-        position: sticky;
-        top: 0;
-        z-index: 3;
-        background: #123458;
-        color: #EDF7BD;
-        font-weight: 800;
-        padding: 8px 9px;
-        border-right: 1px solid #1F4975;
-        border-bottom: 1.5px solid #1F4975;
-        text-align: center;
-        white-space: nowrap;
-        text-transform: uppercase;
-        font-size: 10.5px;
-        letter-spacing: 0.25px;
-    }}
-    table.hist-tls-table tbody td {{
-        padding: 5px 8px;
-        border-right: 1px solid #DCE2E6;
-        border-bottom: 1px solid #DCE2E6;
-        color: #1F2933;
-        vertical-align: middle;
-        background: #FFFFFF;
-    }}
+    /* Tabel TLS & Traceability + Freeze HANYA Kolom No PO */
+    .hist-table-wrap {{ width: 100%; max-height: 620px; overflow: auto; -webkit-overflow-scrolling: touch; border: 1.5px solid #123458; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12); }}
+    .hist-table-wrap-10 {{ width: 100%; max-height: 335px; overflow: auto; -webkit-overflow-scrolling: touch; border: 1.5px solid #123458; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 8px rgba(18, 52, 88, 0.12); }}
+    table.hist-tls-table {{ width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; line-height: 1.3; }}
+    table.hist-tls-table thead th {{ position: sticky; top: 0; z-index: 3; background: #123458; color: #EDF7BD; font-weight: 800; padding: 8px 9px; border-right: 1px solid #1F4975; border-bottom: 1.5px solid #1F4975; text-align: center; white-space: nowrap; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.25px; }}
+    table.hist-tls-table tbody td {{ padding: 5px 8px; border-right: 1px solid #DCE2E6; border-bottom: 1px solid #DCE2E6; color: #1F2933; vertical-align: middle; background: #FFFFFF; }}
     table.hist-tls-table tbody tr:nth-child(even) td {{ background: #F7FAFC; }}
     table.hist-tls-table tbody tr:hover td {{ background: #EDF7BD; }}
+    table.hist-tls-compact {{ font-size: 10.6px; line-height: 1.22; }}
+    table.hist-tls-compact thead th {{ padding: 6px 7px; font-size: 9.8px; }}
+    table.hist-tls-compact tbody td {{ padding: 4px 6px; }}
 
-    table.hist-tls-compact {{
-        font-size: 10.6px;
-        line-height: 1.22;
-    }}
-    table.hist-tls-compact thead th {{
-        padding: 6px 7px;
-        font-size: 9.8px;
-    }}
-    table.hist-tls-compact tbody td {{
-        padding: 4px 6px;
-    }}
-
-    /* Freeze HANYA Kolom NO PO */
     table.hist-tls-table th.hist-sticky-1,
     table.hist-tls-table td.hist-sticky-1 {{
-        position: sticky;
-        left: 0;
-        width: 118px;
-        min-width: 118px;
-        max-width: 118px;
-        z-index: 2;
-        white-space: nowrap;
-        text-align: center;
-        font-weight: 700;
+        position: sticky; left: 0; width: 118px; min-width: 118px; max-width: 118px;
+        z-index: 2; white-space: nowrap; text-align: center; font-weight: 700;
         box-shadow: 3px 0 6px -2px rgba(18, 52, 88, 0.22);
     }}
-    table.hist-tls-table thead th.hist-sticky-1 {{
-        z-index: 5;
-        background: #123458;
-    }}
+    table.hist-tls-table thead th.hist-sticky-1 {{ z-index: 5; background: #123458; }}
     table.hist-tls-table th.hf-col-warna,
-    table.hist-tls-table td.hf-col-warna {{
-        min-width: 215px;
-        max-width: 255px;
-        text-align: left;
-    }}
-    .hf-col-tight {{
-        white-space: nowrap;
-        text-align: center;
-        width: 1%;
-        padding-left: 7px !important;
-        padding-right: 7px !important;
-    }}
-    .hf-num-center {{
-        white-space: nowrap;
-        text-align: center;
-        font-variant-numeric: tabular-nums;
-        font-weight: 600;
-    }}
-
+    table.hist-tls-table td.hf-col-warna {{ min-width: 215px; max-width: 255px; text-align: left; }}
+    .hf-col-tight {{ white-space: nowrap; text-align: center; width: 1%; padding-left: 7px !important; padding-right: 7px !important; }}
+    .hf-num-center {{ white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }}
     .hist-nowrap {{ white-space: nowrap; text-align: center; }}
     .hist-num {{ white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }}
     .hist-left {{ text-align: left; min-width: 135px; }}
-    .hist-count-info {{
-        font-size: 12px;
-        font-weight: 700;
-        color: #123458;
-        margin: 2px 0 4px 2px;
-    }}
+    .hist-count-info {{ font-size: 12px; font-weight: 700; color: #123458; margin: 0; line-height: 24px; white-space: nowrap; }}
 
-    /* Traceability Panel */
-    .trace-section-title {{
-        font-size: 12.5px;
-        font-weight: 800;
-        color: #123458;
-        border-left: 4px solid #4E8D9C;
-        padding: 4px 10px;
-        margin: 10px 0 6px 0;
-        background: linear-gradient(90deg, rgba(237,247,189,0.6) 0%, transparent 100%);
-        border-radius: 0 6px 6px 0;
-    }}
-    .trace-empty-banner {{
-        background: #F7FAFC;
-        border: 1px dashed #9FB3C8;
-        color: #486581;
-        font-weight: 700;
-        font-size: 12px;
-        padding: 10px 14px;
-        border-radius: 8px;
-        text-align: center;
-    }}
+    .trace-section-title {{ font-size: 12.5px; font-weight: 800; color: #123458; border-left: 4px solid #4E8D9C; padding: 4px 10px; margin: 10px 0 6px 0; background: linear-gradient(90deg, rgba(237,247,189,0.6) 0%, transparent 100%); border-radius: 0 6px 6px 0; }}
+    .trace-empty-banner {{ background: #F7FAFC; border: 1px dashed #9FB3C8; color: #486581; font-weight: 700; font-size: 12px; padding: 10px 14px; border-radius: 8px; text-align: center; }}
 
-    /* Panel Chip / Badge Grouped + Color Coded untuk Asal PO Tanning (Opsi 1 + 3) */
-    .t2-chip-panel {{
-        background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F9 100%);
-        border: 1.5px solid #4E8D9C;
-        border-radius: 8px;
-        padding: 8px 10px;
-        min-height: 54px;
-        max-height: 220px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08);
-    }}
-    .t2-group {{
-        border-left: 4px solid #123458;
-        border-radius: 0 7px 7px 0;
-        padding: 6px 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }}
-    .t2-group-hdr {{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-    }}
-    .t2-group-badge {{
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 10.5px;
-        font-weight: 800;
-        padding: 2px 9px;
-        border-radius: 5px;
-        letter-spacing: 0.25px;
-        white-space: nowrap;
-    }}
-    .t2-group-cnt {{
-        font-size: 9.8px;
-        font-weight: 700;
-        color: #486581;
-        white-space: nowrap;
-    }}
-    .t2-group-chips {{
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        align-items: center;
-    }}
-    .t2-chip {{
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: #FFFFFF;
-        color: #123458;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 11px;
-        font-weight: 800;
-        padding: 3.5px 10px;
-        border-radius: 999px;
-        border: 1.5px solid #4E8D9C;
-        box-shadow: 0 1px 3px rgba(18, 52, 88, 0.12);
-        letter-spacing: 0.2px;
-        white-space: nowrap;
-    }}
-    .t2-chip-dot {{
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #85C79A;
-        display: inline-block;
-        flex-shrink: 0;
-    }}
-    .t2-chip-empty {{
-        color: #486581;
-        font-size: 12px;
-        font-weight: 700;
-        width: 100%;
-        text-align: center;
-        padding: 8px 0;
-    }}
+    .t2-chip-panel {{ background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F9 100%); border: 1.5px solid #4E8D9C; border-radius: 8px; padding: 8px 10px; min-height: 54px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 6px rgba(18, 52, 88, 0.08); }}
+    .t2-group {{ border-left: 4px solid #123458; border-radius: 0 7px 7px 0; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }}
+    .t2-group-hdr {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; }}
+    .t2-group-badge {{ display: inline-flex; align-items: center; gap: 5px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 5px; letter-spacing: 0.25px; white-space: nowrap; }}
+    .t2-group-cnt {{ font-size: 9.8px; font-weight: 700; color: #486581; white-space: nowrap; }}
+    .t2-group-chips {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+    .t2-chip {{ display: inline-flex; align-items: center; gap: 5px; background: #FFFFFF; color: #123458; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 800; padding: 3.5px 10px; border-radius: 999px; border: 1.5px solid #4E8D9C; box-shadow: 0 1px 3px rgba(18, 52, 88, 0.12); letter-spacing: 0.2px; white-space: nowrap; }}
+    .t2-chip-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #85C79A; display: inline-block; flex-shrink: 0; }}
+    .t2-chip-empty {{ color: #486581; font-size: 12px; font-weight: 700; width: 100%; text-align: center; padding: 8px 0; }}
 
-    /* Kartu Modern Tabel 4 */
-    .t4-tls-grid {{
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-        gap: 10px;
-        margin-top: 6px;
-        font-family: 'Segoe UI', Arial, sans-serif;
-    }}
-    .t4-tls-card {{
-        background: #FFFFFF;
-        border: 1.5px solid #DCE2E6;
-        border-left: 5px solid #4E8D9C;
-        border-radius: 10px;
-        padding: 11px 13px;
-        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.08);
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }}
-    .t4-tls-card:hover {{
-        transform: translateY(-2px);
-        box-shadow: 0 5px 14px rgba(18, 52, 88, 0.14);
-    }}
-    .t4-card-critical {{
-        border-left-color: #C93B3B;
-        border-color: #E5A0A0;
-        background: linear-gradient(145deg, #FFFFFF 0%, #FFF5F5 100%);
-    }}
-    .t4-card-major {{
-        border-left-color: #D97724;
-        border-color: #EBB682;
-        background: linear-gradient(145deg, #FFFFFF 0%, #FFF8F0 100%);
-    }}
-    .t4-card-minor {{
-        border-left-color: #C9A21A;
-        border-color: #E5CE6E;
-        background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF2 100%);
-    }}
-    .t4-card-top {{
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-    }}
-    .t4-source-tag {{
-        font-size: 9.8px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.35px;
-        padding: 2.5px 8px;
-        border-radius: 999px;
-        white-space: nowrap;
-    }}
+    .t4-tls-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-top: 6px; font-family: 'Segoe UI', Arial, sans-serif; }}
+    .t4-tls-card {{ background: #FFFFFF; border: 1.5px solid #DCE2E6; border-left: 5px solid #4E8D9C; border-radius: 10px; padding: 11px 13px; box-shadow: 0 2px 8px rgba(18, 52, 88, 0.08); display: flex; flex-direction: column; gap: 7px; transition: transform 0.15s ease, box-shadow 0.15s ease; }}
+    .t4-tls-card:hover {{ transform: translateY(-2px); box-shadow: 0 5px 14px rgba(18, 52, 88, 0.14); }}
+    .t4-card-critical {{ border-left-color: #C93B3B; border-color: #E5A0A0; background: linear-gradient(145deg, #FFFFFF 0%, #FFF5F5 100%); }}
+    .t4-card-major {{ border-left-color: #D97724; border-color: #EBB682; background: linear-gradient(145deg, #FFFFFF 0%, #FFF8F0 100%); }}
+    .t4-card-minor {{ border-left-color: #C9A21A; border-color: #E5CE6E; background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF2 100%); }}
+    .t4-card-top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
+    .t4-source-tag {{ font-size: 9.8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; padding: 2.5px 8px; border-radius: 999px; white-space: nowrap; }}
     .t4-src-ret {{ background: #123458; color: #EDF7BD; }}
     .t4-src-tan {{ background: #4E8D9C; color: #FFFFFF; }}
     .t4-card-section {{ font-size: 13px; font-weight: 900; color: #123458; line-height: 1.25; }}
     .t4-card-meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 10.8px; color: #486581; font-weight: 700; }}
-    .t4-po-pill {{
-        background: #EDF7BD;
-        color: #123458;
-        border: 1px solid #85C79A;
-        padding: 1.5px 7px;
-        border-radius: 6px;
-        font-size: 10.5px;
-        font-weight: 800;
-    }}
-    .t4-card-remark {{
-        background: rgba(255, 255, 255, 0.85);
-        border: 1px solid rgba(18, 52, 88, 0.12);
-        border-radius: 7px;
-        padding: 7px 9px;
-        font-size: 11.4px;
-        color: #1F2933;
-        line-height: 1.38;
-        word-break: break-word;
-    }}
-    .t4-remark-lbl {{
-        display: block;
-        font-size: 9.3px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: #4E8D9C;
-        margin-bottom: 2px;
-    }}
-    .t4-empty-card {{
-        background: linear-gradient(135deg, #F3FBF6 0%, #FFFFFF 100%);
-        border: 1.5px dashed #85C79A;
-        border-radius: 10px;
-        padding: 14px 16px;
-        text-align: center;
-        color: #1B4D2E;
-        font-size: 12px;
-        font-weight: 700;
-        font-family: 'Segoe UI', Arial, sans-serif;
-    }}
+    .t4-po-pill {{ background: #EDF7BD; color: #123458; border: 1px solid #85C79A; padding: 1.5px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }}
+    .t4-card-remark {{ background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(18, 52, 88, 0.12); border-radius: 7px; padding: 7px 9px; font-size: 11.4px; color: #1F2933; line-height: 1.38; word-break: break-word; }}
+    .t4-remark-lbl {{ display: block; font-size: 9.3px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #4E8D9C; margin-bottom: 2px; }}
+    .t4-empty-card {{ background: linear-gradient(135deg, #F3FBF6 0%, #FFFFFF 100%); border: 1.5px dashed #85C79A; border-radius: 10px; padding: 14px 16px; text-align: center; color: #1B4D2E; font-size: 12px; font-weight: 700; font-family: 'Segoe UI', Arial, sans-serif; }}
 
     /* Floating Mascot Chatbot */
     @keyframes mascot-float {{ 0% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} 100% {{ transform: translateY(0); }} }}
@@ -1130,7 +530,6 @@ st.markdown(
     .sc-stage-lot {{ display: inline-block; background: #B7DABB; color: #4A1414; font-size: 10.5px; font-weight: 800; padding: 1px 8px; border-radius: 10px; margin-top: 3px; }}
     .sc-stage-sub {{ font-size: 9.5px; color: #5C3A3A; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
-    /* Tabel 1 Page View */
     .stage-wrapper {{ width: 100%; overflow: hidden; margin-bottom: 14px; border-radius: 7px; border: 1.5px solid #4A1414; background: #FFF; }}
     table.wip-table {{ width: 100%; table-layout: fixed; border-collapse: collapse; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.8px; line-height: 1.2; }}
     table.wip-table th, table.wip-table td {{ border: 1px solid #4A1414; padding: 2.5px 3px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; text-align: center !important; }}
@@ -1150,7 +549,6 @@ st.markdown(
     .cell-wrap {{ color: #2B1111; white-space: normal; word-break: break-word; font-size: 9.2px; }}
     hr {{ border: none; border-top: 2px solid #B7DABB; margin: 0.45rem 0 0.75rem 0; }}
 
-    /* Tabs Overview */
     .stApp div[data-testid="stTabs"] div[data-baseweb="tab-list"], .stApp .stTabs div[role="tablist"] {{ background: linear-gradient(180deg, #424242 0%, #2C2C2C 100%) !important; padding: 6px 10px 0 10px !important; border-radius: 6px !important; gap: 6px !important; }}
     .stApp div[data-testid="stTabs"] [role="tab"], .stApp .stTabs button[data-baseweb="tab"] {{ background: transparent !important; color: #FFF !important; padding: 10px 28px !important; border: none !important; border-radius: 7px 7px 0 0 !important; min-height: 40px !important; }}
     .stApp div[data-testid="stTabs"] [role="tab"] p, .stApp .stTabs button[data-baseweb="tab"] p {{ color: #FFF !important; font-weight: 700 !important; font-size: 13.5px !important; margin: 0 !important; }}
@@ -1231,10 +629,7 @@ def parse_int_id(val) -> int:
     if not s or s.startswith("#"):
         return 0
     if "," in s and "." in s:
-        if s.rfind(",") > s.rfind("."):
-            s = s.replace(".", "").replace(",", ".")
-        else:
-            s = s.replace(",", "")
+        s = s.replace(".", "").replace(",", ".") if s.rfind(",") > s.rfind(".") else s.replace(",", "")
         try:
             return int(round(float(s)))
         except ValueError:
@@ -1342,8 +737,7 @@ def split_po_tokens(raw_val: str) -> list[str]:
     s = str(raw_val).strip()
     if not s or s == "-":
         return []
-    parts = [p.strip() for p in re.split(r"[\r\n,;]+", s) if p.strip() and p.strip() != "-"]
-    return parts
+    return [p.strip() for p in re.split(r"[\r\n,;]+", s) if p.strip() and p.strip() != "-"]
 
 
 def is_checked(val: str) -> bool:
@@ -1388,9 +782,6 @@ def apply_exact_filters(df: pd.DataFrame, filter_pairs: list[tuple[list[str] | s
     return out
 
 
-# ==============================================================================
-# PARSER TLS PO TANNING + PO RETANNING (DIPANGGIL ON-DEMAND UNTUK TABEL 4)
-# ==============================================================================
 RET_TLS_COLUMN_SPECS = [
     ("ret_shav_tan_tls", "TLS SHAVING TANNING PO A", "ET"),
     ("ret_shav_tan_rem", "REMARK", "EU"),
@@ -1456,7 +847,6 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
     all_keys = base_keys + ret_keys
 
     rows: list[dict] = []
-
     if not raw_tan.empty:
         c_po, c_warna, c_ori, c_grd = map(col_to_idx_0, ("D", "E", "F", "H"))
         c_pos, c_tls, c_rem = map(col_to_idx_0, ("K", "M", "N"))
@@ -1464,16 +854,11 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
             no_po = safe_cell(raw_tan, r, c_po)
             if not no_po:
                 continue
-            tls_val = safe_cell(raw_tan, r, c_tls)
-            rem_val = safe_cell(raw_tan, r, c_rem)
             rec = {
-                "No PO": no_po,
-                "Warna": safe_cell(raw_tan, r, c_warna),
-                "Origin": safe_cell(raw_tan, r, c_ori),
-                "Grade": safe_cell(raw_tan, r, c_grd),
-                "Posisi": safe_cell(raw_tan, r, c_pos),
-                "TLS Tanning": tls_val,
-                "Remark": rem_val,
+                "No PO": no_po, "Warna": safe_cell(raw_tan, r, c_warna),
+                "Origin": safe_cell(raw_tan, r, c_ori), "Grade": safe_cell(raw_tan, r, c_grd),
+                "Posisi": safe_cell(raw_tan, r, c_pos), "TLS Tanning": safe_cell(raw_tan, r, c_tls),
+                "Remark": safe_cell(raw_tan, r, c_rem),
             }
             for rk in ret_keys:
                 rec[rk] = ""
@@ -1486,13 +871,9 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
             if not no_po:
                 continue
             rec = {
-                "No PO": no_po,
-                "Warna": safe_cell(raw_ret, r, c_warna),
-                "Origin": safe_cell(raw_ret, r, c_ori),
-                "Grade": safe_cell(raw_ret, r, c_grd),
-                "Posisi": safe_cell(raw_ret, r, c_pos),
-                "TLS Tanning": "",
-                "Remark": "",
+                "No PO": no_po, "Warna": safe_cell(raw_ret, r, c_warna),
+                "Origin": safe_cell(raw_ret, r, c_ori), "Grade": safe_cell(raw_ret, r, c_grd),
+                "Posisi": safe_cell(raw_ret, r, c_pos), "TLS Tanning": "", "Remark": "",
             }
             for rk, _, col_letter in RET_TLS_COLUMN_SPECS:
                 rec[rk] = safe_cell(raw_ret, r, col_to_idx_0(col_letter))
@@ -1500,31 +881,20 @@ def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
 
     if not rows:
         return pd.DataFrame(columns=all_keys), errors
-
     return pd.DataFrame(rows, columns=all_keys), errors
 
 
-# ==============================================================================
-# HELPER TABEL 4 (REKAP TLS & REMARK: PO RETANNING + PO TANNING, MODEL KARTU)
-# ==============================================================================
-def collect_tabel_4_tls_items(
-    hist_df: pd.DataFrame,
-    ret_pks: list[str],
-    tan_pks: list[str],
-) -> list[dict]:
+def collect_tabel_4_tls_items(hist_df: pd.DataFrame, ret_pks: list[str], tan_pks: list[str]) -> list[dict]:
     if hist_df.empty:
         return []
-
     ret_targets = {norm_po_key(k) for k in ret_pks if str(k).strip() and str(k).strip() != "-"}
     tan_targets = {norm_po_key(k) for k in tan_pks if str(k).strip() and str(k).strip() != "-"}
-
     items: list[dict] = []
     seen = set()
     po_series = hist_df["No PO"].fillna("").astype(str).map(norm_po_key)
 
     if ret_targets:
-        ret_df = hist_df[po_series.isin(ret_targets)]
-        for _, row in ret_df.iterrows():
+        for _, row in hist_df[po_series.isin(ret_targets)].iterrows():
             no_po = str(row.get("No PO", "")).strip()
             posisi = str(row.get("Posisi", "")).strip()
             for tls_col, rem_col, section_lbl in RET_TLS_PAIRS:
@@ -1538,18 +908,13 @@ def collect_tabel_4_tls_items(
                     continue
                 seen.add(sig)
                 items.append({
-                    "source": "PO Retanning",
-                    "source_cls": "t4-src-ret",
-                    "no_po": no_po,
-                    "section": f"TLS {section_lbl}",
-                    "level": tls_lv or (tls_val if tls_val else "-"),
-                    "remark": rem_val if rem_val else "-",
-                    "posisi": posisi,
+                    "source": "PO Retanning", "source_cls": "t4-src-ret", "no_po": no_po,
+                    "section": f"TLS {section_lbl}", "level": tls_lv or (tls_val if tls_val else "-"),
+                    "remark": rem_val if rem_val else "-", "posisi": posisi,
                 })
 
     if tan_targets:
-        tan_df = hist_df[po_series.isin(tan_targets)]
-        for _, row in tan_df.iterrows():
+        for _, row in hist_df[po_series.isin(tan_targets)].iterrows():
             no_po = str(row.get("No PO", "")).strip()
             posisi = str(row.get("Posisi", "")).strip()
             tls_val = str(row.get("TLS Tanning", "")).strip()
@@ -1562,13 +927,9 @@ def collect_tabel_4_tls_items(
                 continue
             seen.add(sig)
             items.append({
-                "source": "PO Tanning",
-                "source_cls": "t4-src-tan",
-                "no_po": no_po,
-                "section": "TLS Tanning",
-                "level": tls_lv or (tls_val if tls_val else "-"),
-                "remark": rem_val if rem_val else "-",
-                "posisi": posisi,
+                "source": "PO Tanning", "source_cls": "t4-src-tan", "no_po": no_po,
+                "section": "TLS Tanning", "level": tls_lv or (tls_val if tls_val else "-"),
+                "remark": rem_val if rem_val else "-", "posisi": posisi,
             })
 
     pri_map = {"critical": 1, "major": 2, "minor": 3}
@@ -1578,52 +939,32 @@ def collect_tabel_4_tls_items(
 
 def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
     if not items:
-        return (
-            '<div class="t4-empty-card">'
-            'Tidak ada catatan TLS maupun Remark pada PO Retanning (Tabel 1) maupun PO Tanning (Tabel 3).'
-            '</div>'
-        )
-
+        return '<div class="t4-empty-card">Tidak ada catatan TLS maupun Remark pada PO Retanning (Tabel 1) maupun PO Tanning (Tabel 3).</div>'
     cards_html = ""
     for it in items:
         lv_low = str(it["level"]).strip().lower()
         if lv_low == "critical":
-            card_cls = "t4-card-critical"
-            badge_html = '<span class="badge-tls-critical">Critical</span>'
+            card_cls, badge_html = "t4-card-critical", '<span class="badge-tls-critical">Critical</span>'
         elif lv_low == "major":
-            card_cls = "t4-card-major"
-            badge_html = '<span class="badge-tls-major">Major</span>'
+            card_cls, badge_html = "t4-card-major", '<span class="badge-tls-major">Major</span>'
         elif lv_low == "minor":
-            card_cls = "t4-card-minor"
-            badge_html = '<span class="badge-tls-minor">Minor</span>'
+            card_cls, badge_html = "t4-card-minor", '<span class="badge-tls-minor">Minor</span>'
         else:
-            card_cls = ""
-            badge_html = f'<span class="t4-po-pill">{it["level"]}</span>'
-
+            card_cls, badge_html = "", f'<span class="t4-po-pill">{it["level"]}</span>'
         pos_html = f'<span>• {it["posisi"]}</span>' if it["posisi"] else ""
         cards_html += (
             f'<div class="t4-tls-card {card_cls}">'
-            f'<div class="t4-card-top">'
-            f'<span class="t4-source-tag {it["source_cls"]}">{it["source"]}</span>'
-            f'{badge_html}'
-            f'</div>'
+            f'<div class="t4-card-top"><span class="t4-source-tag {it["source_cls"]}">{it["source"]}</span>{badge_html}</div>'
             f'<div class="t4-card-section">{it["section"]}</div>'
-            f'<div class="t4-card-meta">'
-            f'<span class="t4-po-pill">{it["no_po"]}</span>'
-            f'{pos_html}'
-            f'</div>'
-            f'<div class="t4-card-remark">'
-            f'<span class="t4-remark-lbl">Remark</span>'
-            f'{it["remark"]}'
-            f'</div>'
+            f'<div class="t4-card-meta"><span class="t4-po-pill">{it["no_po"]}</span>{pos_html}</div>'
+            f'<div class="t4-card-remark"><span class="t4-remark-lbl">Remark</span>{it["remark"]}</div>'
             f'</div>'
         )
-
     return f'<div class="t4-tls-grid">{cards_html}</div>'
 
 
 # ==============================================================================
-# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY & 19 LINE CHART DEFECT)
+# PARSER TAB TLS HASIL FINISH
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
@@ -1646,28 +987,10 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             return "" if val.lower() == "nan" else val
         return ""
 
-    c_po = col_to_idx_0("B")
-    c_gp = col_to_idx_0("D")
-    c_jns = col_to_idx_0("E")
-    c_ori = col_to_idx_0("F")
-    c_wrn = col_to_idx_0("G")
-    c_gf = col_to_idx_0("H")
-    c_thk = col_to_idx_0("I")
-    c_siz = col_to_idx_0("J")
-    c_lbr = col_to_idx_0("K")
-    c_sf = col_to_idx_0("L")
-    c_p = col_to_idx_0("P")
-    c_q = col_to_idx_0("Q")
-    c_r = col_to_idx_0("R")
-    c_o = col_to_idx_0("O")
-    c_u = col_to_idx_0("U")
-    c_aj = col_to_idx_0("AJ")
-    c_cf = col_to_idx_0("CF")
-    # Kewajaran di Kolom DZ - EB
-    c_dz = col_to_idx_0("DZ")
-    c_ea = col_to_idx_0("EA")
-    c_eb = col_to_idx_0("EB")
-
+    c_po, c_gp, c_jns, c_ori, c_wrn, c_gf = map(col_to_idx_0, ("B", "D", "E", "F", "G", "H"))
+    c_thk, c_siz, c_lbr, c_sf = map(col_to_idx_0, ("I", "J", "K", "L"))
+    c_p, c_q, c_r, c_o, c_u, c_aj, c_cf = map(col_to_idx_0, ("P", "Q", "R", "O", "U", "AJ", "CF"))
+    c_dz, c_ea, c_eb = map(col_to_idx_0, ("DZ", "EA", "EB"))
     defect_pct_indices = [(lbl, col_to_idx_0(pct_col)) for lbl, _, pct_col in DEFECT_COLUMN_MAP]
 
     rows: list[dict] = []
@@ -1675,57 +998,25 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         no_po = safe_cell(r, c_po)
         if not no_po:
             continue
-        p_on = is_checked(safe_cell(r, c_p))
-        q_on = is_checked(safe_cell(r, c_q))
-        r_on = is_checked(safe_cell(r, c_r))
-
-        tls_labels = []
-        if p_on:
-            tls_labels.append("Hijau")
-        if q_on:
-            tls_labels.append("Orange")
-        if r_on:
-            tls_labels.append("Merah")
-
-        w1_on = is_checked(safe_cell(r, c_dz))
-        w2_on = is_checked(safe_cell(r, c_ea))
-        tw_on = is_checked(safe_cell(r, c_eb))
-
-        kewajaran_labels = []
-        if w1_on:
-            kewajaran_labels.append("Wajar 1")
-        if w2_on:
-            kewajaran_labels.append("Wajar 2")
-        if tw_on:
-            kewajaran_labels.append("Tidak Wajar")
+        p_on, q_on, r_on = is_checked(safe_cell(r, c_p)), is_checked(safe_cell(r, c_q)), is_checked(safe_cell(r, c_r))
+        tls_labels = [lbl for on, lbl in ((p_on, "Hijau"), (q_on, "Orange"), (r_on, "Merah")) if on]
+        w1_on, w2_on, tw_on = is_checked(safe_cell(r, c_dz)), is_checked(safe_cell(r, c_ea)), is_checked(safe_cell(r, c_eb))
+        kewajaran_labels = [lbl for on, lbl in ((w1_on, "Wajar 1"), (w2_on, "Wajar 2"), (tw_on, "Tidak Wajar")) if on]
 
         rec = {
-            "No PO": no_po,
-            "Warna": safe_cell(r, c_wrn),
-            "Origin": safe_cell(r, c_ori),
-            "Jenis": safe_cell(r, c_jns),
-            "Grade Finish": safe_cell(r, c_gf),
-            "Thickness": safe_cell(r, c_thk),
-            "Size": safe_cell(r, c_siz),
-            "Grade Pickle": safe_cell(r, c_gp),
-            "Lembar": safe_cell(r, c_lbr),
-            "Sqft": safe_cell(r, c_sf),
-            "TLS_Hijau": p_on,
-            "TLS_Orange": q_on,
-            "TLS_Merah": r_on,
+            "No PO": no_po, "Warna": safe_cell(r, c_wrn), "Origin": safe_cell(r, c_ori),
+            "Jenis": safe_cell(r, c_jns), "Grade Finish": safe_cell(r, c_gf),
+            "Thickness": safe_cell(r, c_thk), "Size": safe_cell(r, c_siz),
+            "Grade Pickle": safe_cell(r, c_gp), "Lembar": safe_cell(r, c_lbr), "Sqft": safe_cell(r, c_sf),
+            "TLS_Hijau": p_on, "TLS_Orange": q_on, "TLS_Merah": r_on,
             "TLS Label": ", ".join(tls_labels) if tls_labels else "Kosong",
-            "Wajar_1": w1_on,
-            "Wajar_2": w2_on,
-            "Tidak_Wajar": tw_on,
+            "Wajar_1": w1_on, "Wajar_2": w2_on, "Tidak_Wajar": tw_on,
             "Kewajaran Label": ", ".join(kewajaran_labels) if kewajaran_labels else "-",
-            "Gudang A": safe_cell(r, c_u),
-            "Gudang Re": safe_cell(r, c_aj),
-            "Gudang O": safe_cell(r, c_cf),
-            "Susut": safe_cell(r, c_o),
+            "Gudang A": safe_cell(r, c_u), "Gudang Re": safe_cell(r, c_aj),
+            "Gudang O": safe_cell(r, c_cf), "Susut": safe_cell(r, c_o),
         }
         for d_lbl, d_idx in defect_pct_indices:
             rec[d_lbl] = safe_cell(r, d_idx)
-
         rows.append(rec)
 
     if not rows:
@@ -1734,7 +1025,6 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
 
 
 def render_tls_hf_badge_html(p_on: bool, q_on: bool, r_on: bool) -> str:
-    """Kotak kecil berwarna bersudut membulat tanpa teks Merah/Orange/Hijau."""
     badges = []
     if p_on:
         badges.append('<span class="tls-sq tls-sq-green" title="Hijau"></span>')
@@ -1742,9 +1032,7 @@ def render_tls_hf_badge_html(p_on: bool, q_on: bool, r_on: bool) -> str:
         badges.append('<span class="tls-sq tls-sq-orange" title="Orange"></span>')
     if r_on:
         badges.append('<span class="tls-sq tls-sq-red" title="Merah"></span>')
-    if not badges:
-        return "-"
-    return " ".join(badges)
+    return " ".join(badges) if badges else "-"
 
 
 def render_kewajaran_badge_html(w1_on: bool, w2_on: bool, tw_on: bool) -> str:
@@ -1755,46 +1043,23 @@ def render_kewajaran_badge_html(w1_on: bool, w2_on: bool, tw_on: bool) -> str:
         badges.append('<span class="badge-tls-orange">Wajar 2</span>')
     if tw_on:
         badges.append('<span class="badge-tls-red">Tidak Wajar</span>')
-    if not badges:
-        return "-"
-    return " ".join(badges)
+    return " ".join(badges) if badges else "-"
 
 
 def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
     if df.empty:
         return '<div class="sc-tls-safe-note" style="padding:18px;font-size:12px;">Tidak ada data yang sesuai dengan filter.</div>'
-
     headers = [
-        ("No PO", "hist-sticky-1"),
-        ("Warna", "hf-col-warna"),
-        ("Origin", "hf-col-tight"),
-        ("Jenis", ""),
-        ("Grade Finish", "hf-col-tight"),
-        ("Thickness", ""),
-        ("Size", ""),
-        ("Grade Pickle", "hf-col-tight"),
-        ("Lembar", ""),
-        ("Sqft", ""),
-        ("TLS", "hf-col-tight"),
-        ("Kewajaran", ""),
+        ("No PO", "hist-sticky-1"), ("Warna", "hf-col-warna"), ("Origin", "hf-col-tight"),
+        ("Jenis", ""), ("Grade Finish", "hf-col-tight"), ("Thickness", ""),
+        ("Size", ""), ("Grade Pickle", "hf-col-tight"), ("Lembar", ""),
+        ("Sqft", ""), ("TLS", "hf-col-tight"), ("Kewajaran", ""),
     ]
-    thead_html = "".join(
-        f"<th class='{cls}'>{lbl}</th>" if cls else f"<th>{lbl}</th>"
-        for lbl, cls in headers
-    )
-
+    thead_html = "".join(f"<th class='{cls}'>{lbl}</th>" if cls else f"<th>{lbl}</th>" for lbl, cls in headers)
     body_rows = ""
     for _, row in df.iterrows():
         lbr_raw = str(row["Lembar"]).strip()
-        lbr_disp = format_int(parse_int_id(lbr_raw)) if lbr_raw else ""
         sqft_raw = str(row["Sqft"]).strip()
-        sqft_disp = format_sqft(parse_num(sqft_raw)) if sqft_raw else ""
-        tls_html = render_tls_hf_badge_html(
-            bool(row["TLS_Hijau"]), bool(row["TLS_Orange"]), bool(row["TLS_Merah"])
-        )
-        kw_html = render_kewajaran_badge_html(
-            bool(row["Wajar_1"]), bool(row["Wajar_2"]), bool(row["Tidak_Wajar"])
-        )
         body_rows += (
             "<tr>"
             f"<td class='hist-sticky-1'>{row['No PO']}</td>"
@@ -1805,28 +1070,16 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
             f"<td class='hist-nowrap'>{row['Thickness']}</td>"
             f"<td class='hist-nowrap'>{row['Size']}</td>"
             f"<td class='hf-col-tight'>{row['Grade Pickle']}</td>"
-            f"<td class='hf-num-center'>{lbr_disp}</td>"
-            f"<td class='hf-num-center'>{sqft_disp}</td>"
-            f"<td class='hf-col-tight'>{tls_html}</td>"
-            f"<td class='hist-nowrap'>{kw_html}</td>"
+            f"<td class='hf-num-center'>{format_int(parse_int_id(lbr_raw)) if lbr_raw else ''}</td>"
+            f"<td class='hf-num-center'>{format_sqft(parse_num(sqft_raw)) if sqft_raw else ''}</td>"
+            f"<td class='hf-col-tight'>{render_tls_hf_badge_html(bool(row['TLS_Hijau']), bool(row['TLS_Orange']), bool(row['TLS_Merah']))}</td>"
+            f"<td class='hist-nowrap'>{render_kewajaran_badge_html(bool(row['Wajar_1']), bool(row['Wajar_2']), bool(row['Tidak_Wajar']))}</td>"
             "</tr>"
         )
-
-    return (
-        '<div class="hist-table-wrap-10"><table class="hist-tls-table">'
-        f'<thead><tr>{thead_html}</tr></thead>'
-        f'<tbody>{body_rows}</tbody>'
-        '</table></div>'
-    )
+    return f'<div class="hist-table-wrap-10"><table class="hist-tls-table"><thead><tr>{thead_html}</tr></thead><tbody>{body_rows}</tbody></table></div>'
 
 
-def render_gudang_line_chart(
-    df: pd.DataFrame,
-    value_col: str,
-    title: str,
-    line_color: str,
-) -> None:
-    """Merender header dengan badge Avg % diikuti Line Chart Altair (Sumbu X No PO & label % selalu tampil)."""
+def render_gudang_line_chart(df: pd.DataFrame, value_col: str, title: str, line_color: str) -> None:
     points = []
     if not df.empty:
         for idx, (_, row) in enumerate(df.iterrows()):
@@ -1840,13 +1093,11 @@ def render_gudang_line_chart(
                     "Label": format_pct_num(val),
                     "_order": idx,
                 })
-
     if not points:
         st.markdown(
             f'<div class="hf-chart-hdr" style="border-left-color:{line_color};">'
             f'<span class="hf-chart-title">{title}</span>'
-            f'<span class="hf-chart-badge" style="background:{line_color};">Avg: -</span>'
-            f'</div>',
+            f'<span class="hf-chart-badge" style="background:{line_color};">Avg: -</span></div>',
             unsafe_allow_html=True,
         )
         st.markdown('<div class="trace-empty-banner" style="padding:18px 10px;">Tidak ada data persen</div>', unsafe_allow_html=True)
@@ -1856,179 +1107,53 @@ def render_gudang_line_chart(
     avg_val = float(chart_df["Nilai"].mean())
     avg_disp = format_pct_num(avg_val)
     po_order = chart_df.sort_values("_order")["No PO"].tolist()
-
     st.markdown(
         f'<div class="hf-chart-hdr" style="border-left-color:{line_color};">'
         f'<span class="hf-chart-title">{title}</span>'
-        f'<span class="hf-chart-badge" style="background:{line_color};">Avg: {avg_disp}</span>'
-        f'</div>',
+        f'<span class="hf-chart-badge" style="background:{line_color};">Avg: {avg_disp}</span></div>',
         unsafe_allow_html=True,
     )
-
     base = alt.Chart(chart_df).encode(
-        x=alt.X(
-            "No PO:N",
-            sort=po_order,
-            title=None,
-            axis=alt.Axis(
-                labels=True,
-                labelAngle=-45,
-                labelFontSize=8.5,
-                ticks=True,
-                labelOverlap=False,
-            ),
-        ),
-        y=alt.Y(
-            "Nilai:Q",
-            title=None,
-            scale=alt.Scale(zero=False),
-            axis=alt.Axis(format=".1f", labelFontSize=9.5),
-        ),
+        x=alt.X("No PO:N", sort=po_order, title=None, axis=alt.Axis(labels=True, labelAngle=-45, labelFontSize=8.5, ticks=True, labelOverlap=False)),
+        y=alt.Y("Nilai:Q", title=None, scale=alt.Scale(zero=False), axis=alt.Axis(format=".1f", labelFontSize=9.5)),
     )
-
-    line_layer = base.mark_line(
-        color=line_color,
-        strokeWidth=2.2,
-        point=alt.OverlayMarkDef(color=line_color, size=34),
-    ).encode(
-        tooltip=[
-            alt.Tooltip("No PO:N", title="No PO"),
-            alt.Tooltip("Warna:N", title="Warna"),
-            alt.Tooltip("Origin:N", title="Origin"),
-            alt.Tooltip("Label:N", title=f"{title}"),
-        ]
+    line_layer = base.mark_line(color=line_color, strokeWidth=2.2, point=alt.OverlayMarkDef(color=line_color, size=34)).encode(
+        tooltip=[alt.Tooltip("No PO:N", title="No PO"), alt.Tooltip("Warna:N", title="Warna"), alt.Tooltip("Origin:N", title="Origin"), alt.Tooltip("Label:N", title=title)]
     )
-
-    avg_df = pd.DataFrame([{"avg": avg_val, "avg_label": avg_disp}])
-    avg_rule = (
-        alt.Chart(avg_df)
-        .mark_rule(color="#C93B3B", strokeDash=[5, 4], strokeWidth=1.6)
-        .encode(
-            y="avg:Q",
-            tooltip=[alt.Tooltip("avg_label:N", title=f"Rata-rata {title}")],
-        )
+    avg_rule = alt.Chart(pd.DataFrame([{"avg": avg_val, "avg_label": avg_disp}])).mark_rule(color="#C93B3B", strokeDash=[5, 4], strokeWidth=1.6).encode(
+        y="avg:Q", tooltip=[alt.Tooltip("avg_label:N", title=f"Rata-rata {title}")]
     )
-
-    text_layer = base.mark_text(
-        align="center",
-        baseline="bottom",
-        dy=-7,
-        fontSize=8.5,
-        fontWeight="bold",
-        color="#123458",
-    ).encode(text="Label:N")
-
-    chart = (
-        alt.layer(line_layer, avg_rule, text_layer)
-        .properties(height=230)
-        .configure_view(stroke="#DCE2E6", strokeWidth=1)
-        .configure_axis(gridColor="#EAEFF2")
-    )
-    st.altair_chart(chart, use_container_width=True)
+    text_layer = base.mark_text(align="center", baseline="bottom", dy=-7, fontSize=8.5, fontWeight="bold", color="#123458").encode(text="Label:N")
+    st.altair_chart(alt.layer(line_layer, avg_rule, text_layer).properties(height=230).configure_view(stroke="#DCE2E6", strokeWidth=1).configure_axis(gridColor="#EAEFF2"), use_container_width=True)
 
 
 def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_pos: list[str]) -> str:
     targets = {norm_po_key(p) for p in selected_pos if str(p).strip()}
-    matched = (
-        hf_df[hf_df["No PO"].fillna("").astype(str).map(norm_po_key).isin(targets)]
-        if (not hf_df.empty and targets) else pd.DataFrame()
-    )
-
+    matched = hf_df[hf_df["No PO"].fillna("").astype(str).map(norm_po_key).isin(targets)] if (not hf_df.empty and targets) else pd.DataFrame()
     if matched.empty:
-        return (
-            '<div class="trace-kpi-grid">'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Status TLS</div><div class="trace-kpi-val">-</div></div>'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Kewajaran</div><div class="trace-kpi-val">-</div></div>'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang A</div><div class="trace-kpi-val">-</div></div>'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang Re</div><div class="trace-kpi-val">-</div></div>'
-            '<div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang O</div><div class="trace-kpi-val">-</div></div>'
-            '<div class="trace-kpi-card trace-kpi-susut"><div class="trace-kpi-lbl">%Susut</div><div class="trace-kpi-val">-</div></div>'
-            '</div>'
-        )
+        return '<div class="trace-kpi-grid"><div class="trace-kpi-card"><div class="trace-kpi-lbl">Status TLS</div><div class="trace-kpi-val">-</div></div><div class="trace-kpi-card"><div class="trace-kpi-lbl">Kewajaran</div><div class="trace-kpi-val">-</div></div><div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang A</div><div class="trace-kpi-val">-</div></div><div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang Re</div><div class="trace-kpi-val">-</div></div><div class="trace-kpi-card"><div class="trace-kpi-lbl">Gudang O</div><div class="trace-kpi-val">-</div></div><div class="trace-kpi-card trace-kpi-susut"><div class="trace-kpi-lbl">%Susut</div><div class="trace-kpi-val">-</div></div></div>'
 
     if len(targets) > 1:
-        tls_text = "-"
-        tls_card_cls = ""
-        kw_text = "-"
-        kw_card_cls = ""
+        tls_text, tls_card_cls, kw_text, kw_card_cls = "-", "", "-", ""
     else:
-        p_on = bool(matched["TLS_Hijau"].any())
-        q_on = bool(matched["TLS_Orange"].any())
-        r_on = bool(matched["TLS_Merah"].any())
-        tls_list = []
-        if r_on:
-            tls_list.append("Merah")
-        if q_on:
-            tls_list.append("Orange")
-        if p_on:
-            tls_list.append("Hijau")
+        p_on, q_on, r_on = bool(matched["TLS_Hijau"].any()), bool(matched["TLS_Orange"].any()), bool(matched["TLS_Merah"].any())
+        tls_list = [lbl for on, lbl in ((r_on, "Merah"), (q_on, "Orange"), (p_on, "Hijau")) if on]
         tls_text = ", ".join(tls_list) if tls_list else "-"
-        if r_on:
-            tls_card_cls = "trace-kpi-merah"
-        elif q_on:
-            tls_card_cls = "trace-kpi-orange"
-        elif p_on:
-            tls_card_cls = "trace-kpi-hijau"
-        else:
-            tls_card_cls = ""
-
-        w1_on = bool(matched["Wajar_1"].any())
-        w2_on = bool(matched["Wajar_2"].any())
-        tw_on = bool(matched["Tidak_Wajar"].any())
-        kw_list = []
-        if w1_on:
-            kw_list.append("Wajar 1")
-        if w2_on:
-            kw_list.append("Wajar 2")
-        if tw_on:
-            kw_list.append("Tidak Wajar")
+        tls_card_cls = "trace-kpi-merah" if r_on else ("trace-kpi-orange" if q_on else ("trace-kpi-hijau" if p_on else ""))
+        w1_on, w2_on, tw_on = bool(matched["Wajar_1"].any()), bool(matched["Wajar_2"].any()), bool(matched["Tidak_Wajar"].any())
+        kw_list = [lbl for on, lbl in ((w1_on, "Wajar 1"), (w2_on, "Wajar 2"), (tw_on, "Tidak Wajar")) if on]
         kw_text = ", ".join(kw_list) if kw_list else "-"
-        if tw_on:
-            kw_card_cls = "trace-kpi-merah"
-        elif w2_on:
-            kw_card_cls = "trace-kpi-orange"
-        elif w1_on:
-            kw_card_cls = "trace-kpi-hijau"
-        else:
-            kw_card_cls = ""
-
-    gd_a = avg_pct_display(matched["Gudang A"])
-    gd_re = avg_pct_display(matched["Gudang Re"])
-    gd_o = avg_pct_display(matched["Gudang O"])
-    susut = avg_pct_display(matched["Susut"])
+        kw_card_cls = "trace-kpi-merah" if tw_on else ("trace-kpi-orange" if w2_on else ("trace-kpi-hijau" if w1_on else ""))
 
     is_multi = len(targets) > 1
-    lbl_gd_a = "Gudang A (Avg)" if is_multi else "Gudang A"
-    lbl_gd_re = "Gudang Re (Avg)" if is_multi else "Gudang Re"
-    lbl_gd_o = "Gudang O (Avg)" if is_multi else "Gudang O"
-    lbl_susut = "%Susut (Avg)" if is_multi else "%Susut"
-
     return (
         '<div class="trace-kpi-grid">'
-        f'<div class="trace-kpi-card {tls_card_cls}">'
-        '<div class="trace-kpi-lbl">Status TLS</div>'
-        f'<div class="trace-kpi-val" title="{tls_text}">{tls_text}</div>'
-        '</div>'
-        f'<div class="trace-kpi-card {kw_card_cls}">'
-        '<div class="trace-kpi-lbl">Kewajaran</div>'
-        f'<div class="trace-kpi-val" title="{kw_text}">{kw_text}</div>'
-        '</div>'
-        '<div class="trace-kpi-card">'
-        f'<div class="trace-kpi-lbl">{lbl_gd_a}</div>'
-        f'<div class="trace-kpi-val">{gd_a}</div>'
-        '</div>'
-        '<div class="trace-kpi-card">'
-        f'<div class="trace-kpi-lbl">{lbl_gd_re}</div>'
-        f'<div class="trace-kpi-val">{gd_re}</div>'
-        '</div>'
-        '<div class="trace-kpi-card">'
-        f'<div class="trace-kpi-lbl">{lbl_gd_o}</div>'
-        f'<div class="trace-kpi-val">{gd_o}</div>'
-        '</div>'
-        '<div class="trace-kpi-card trace-kpi-susut">'
-        f'<div class="trace-kpi-lbl">{lbl_susut}</div>'
-        f'<div class="trace-kpi-val">{susut}</div>'
-        '</div>'
+        f'<div class="trace-kpi-card {tls_card_cls}"><div class="trace-kpi-lbl">Status TLS</div><div class="trace-kpi-val" title="{tls_text}">{tls_text}</div></div>'
+        f'<div class="trace-kpi-card {kw_card_cls}"><div class="trace-kpi-lbl">Kewajaran</div><div class="trace-kpi-val" title="{kw_text}">{kw_text}</div></div>'
+        f'<div class="trace-kpi-card"><div class="trace-kpi-lbl">{"Gudang A (Avg)" if is_multi else "Gudang A"}</div><div class="trace-kpi-val">{avg_pct_display(matched["Gudang A"])}</div></div>'
+        f'<div class="trace-kpi-card"><div class="trace-kpi-lbl">{"Gudang Re (Avg)" if is_multi else "Gudang Re"}</div><div class="trace-kpi-val">{avg_pct_display(matched["Gudang Re"])}</div></div>'
+        f'<div class="trace-kpi-card"><div class="trace-kpi-lbl">{"Gudang O (Avg)" if is_multi else "Gudang O"}</div><div class="trace-kpi-val">{avg_pct_display(matched["Gudang O"])}</div></div>'
+        f'<div class="trace-kpi-card trace-kpi-susut"><div class="trace-kpi-lbl">{"%Susut (Avg)" if is_multi else "%Susut"}</div><div class="trace-kpi-val">{avg_pct_display(matched["Susut"])}</div></div>'
         '</div>'
     )
 
@@ -2038,7 +1163,6 @@ def load_tls_defect_metrics(selected_pos: list[str]) -> tuple[list[dict], str | 
         raw = load_csv_raw_cached(EXPORT_TLS_HF_URL)
     except Exception as e:
         return [], f"Gagal membaca data defect dari sheet TLS: {e}"
-
     target_set = {norm_po_key(p) for p in selected_pos if str(p).strip()}
     if raw.empty or not target_set:
         return [], None
@@ -2050,69 +1174,39 @@ def load_tls_defect_metrics(selected_pos: list[str]) -> tuple[list[dict], str | 
         return ""
 
     c_po = col_to_idx_0("B")
-    matched_rows = [
-        r for r in range(9, raw.shape[0])
-        if norm_po_key(safe_cell(r, c_po)) in target_set
-    ]
-
+    matched_rows = [r for r in range(9, raw.shape[0]) if norm_po_key(safe_cell(r, c_po)) in target_set]
     if not matched_rows:
         return [], None
 
-    items: list[dict] = []
+    items = []
     for label, sf_col_letter, pct_col_letter in DEFECT_COLUMN_MAP:
-        c_sf = col_to_idx_0(sf_col_letter)
-        c_pct = col_to_idx_0(pct_col_letter)
-
+        c_sf, c_pct = col_to_idx_0(sf_col_letter), col_to_idx_0(pct_col_letter)
         sf_total = sum(parse_num(safe_cell(r, c_sf)) for r in matched_rows)
-
-        pct_vals = []
-        for r in matched_rows:
-            p_num = parse_pct_optional(safe_cell(r, c_pct))
-            if p_num is not None:
-                pct_vals.append(p_num)
-
-        if pct_vals:
-            pct_avg = sum(pct_vals) / len(pct_vals)
-            pct_disp = format_pct_num(pct_avg)
-        else:
-            pct_avg = 0.0
-            pct_disp = "0,00%"
-
-        items.append({
-            "label": label,
-            "sf": sf_total,
-            "pct_disp": pct_disp,
-            "pct_num": pct_avg,
-        })
-
+        pct_vals = [p for r in matched_rows if (p := parse_pct_optional(safe_cell(r, c_pct))) is not None]
+        pct_avg = sum(pct_vals) / len(pct_vals) if pct_vals else 0.0
+        items.append({"label": label, "sf": sf_total, "pct_disp": format_pct_num(pct_avg) if pct_vals else "0,00%", "pct_num": pct_avg})
     return items, None
 
 
 def render_defect_scorecards_html(items: list[dict]) -> str:
     if not items:
         return '<div class="trace-empty-banner">Data analisa defect tidak ditemukan untuk No PO yang dipilih.</div>'
-
-    cards_html = ""
-    for it in items:
-        alert_cls = "defect-kpi-alert" if it["pct_num"] > 5.0 else ""
-        sf_disp = format_sqft(it["sf"])
-        cards_html += (
-            f'<div class="defect-kpi-card {alert_cls}">'
-            f'<div class="defect-kpi-lbl" title="{it["label"]}">{it["label"]}</div>'
-            f'<div class="defect-kpi-pct">{it["pct_disp"]}</div>'
-            f'<div class="defect-kpi-sf">{sf_disp} SF</div>'
-            f'</div>'
-        )
+    cards_html = "".join(
+        f'<div class="defect-kpi-card {"defect-kpi-alert" if it["pct_num"] > 5.0 else ""}">'
+        f'<div class="defect-kpi-lbl" title="{it["label"]}">{it["label"]}</div>'
+        f'<div class="defect-kpi-pct">{it["pct_disp"]}</div>'
+        f'<div class="defect-kpi-sf">{format_sqft(it["sf"])} SF</div></div>'
+        for it in items
+    )
     return f'<div class="defect-kpi-grid">{cards_html}</div>'
 
 
 # ==============================================================================
-# ON-DEMAND MASTER DATA LOOKUP (TRACEABILITY TABEL 1, TABEL 2 & TABEL 3)
+# ON-DEMAND MASTER DATA LOOKUP
 # ==============================================================================
 @st.cache_data(ttl=300, show_spinner=False)
 def load_csv_raw_cached(url: str) -> pd.DataFrame:
-    df = pd.read_csv(url, header=None, dtype=str).fillna("")
-    return df
+    return pd.read_csv(url, header=None, dtype=str).fillna("")
 
 
 def fetch_csv_raw_safe(url: str) -> pd.DataFrame:
@@ -2123,74 +1217,40 @@ def fetch_csv_raw_safe(url: str) -> pd.DataFrame:
     return df
 
 
-def render_simple_trace_table_html(
-    headers: list[str],
-    rows: list[list[str]],
-    max_height: int = 260,
-    compact: bool = False,
-) -> str:
+def render_simple_trace_table_html(headers: list[str], rows: list[list[str]], max_height: int = 260, compact: bool = False) -> str:
     if not rows:
         return '<div class="trace-empty-banner">-</div>'
     th_html = "".join(f"<th>{h}</th>" for h in headers)
-    tr_html = ""
-    for r in rows:
-        tds = "".join(f"<td class='hist-nowrap'>{val if str(val).strip() else '-'}</td>" for val in r)
-        tr_html += f"<tr>{tds}</tr>"
-    table_cls = "hist-tls-table hist-tls-compact" if compact else "hist-tls-table"
-    return (
-        f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="{table_cls}">'
-        f'<thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>'
-    )
+    tr_html = "".join("<tr>" + "".join(f"<td class='hist-nowrap'>{val if str(val).strip() else '-'}</td>" for val in r) + "</tr>" for r in rows)
+    return f'<div class="hist-table-wrap" style="max-height:{max_height}px;"><table class="{"hist-tls-table hist-tls-compact" if compact else "hist-tls-table"}"><thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>'
 
 
 def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
-    """
-    Opsi 1 + 3: Mengelompokkan asal PO Tanning (TC/WB) per No PO Retanning
-    dengan aksen warna unik untuk setiap grup No PO.
-    """
     grouped: dict[str, list[str]] = {}
     seen_per_po: dict[str, set[str]] = {}
-
     for row in t2_rows:
         if len(row) < 2:
             continue
-        po_ret = str(row[0]).strip()
-        po_tan = str(row[1]).strip()
+        po_ret, po_tan = str(row[0]).strip(), str(row[1]).strip()
         if not po_ret or not po_tan or po_tan == "-":
             continue
-        if po_ret not in grouped:
-            grouped[po_ret] = []
-            seen_per_po[po_ret] = set()
+        grouped.setdefault(po_ret, [])
+        seen_per_po.setdefault(po_ret, set())
         tk = norm_po_key(po_tan)
         if tk not in seen_per_po[po_ret]:
             seen_per_po[po_ret].add(tk)
             grouped[po_ret].append(po_tan)
-
     if not grouped:
         return '<div class="t2-chip-panel"><div class="t2-chip-empty">-</div></div>'
-
     groups_html = ""
     for idx, (po_ret, tan_list) in enumerate(grouped.items()):
         pal = T2_PO_PALETTE[idx % len(T2_PO_PALETTE)]
-        chips_html = "".join(
-            f'<span class="t2-chip" style="border-color:{pal["accent"]}; color:{pal["accent"]};">'
-            f'<span class="t2-chip-dot" style="background:{pal["accent"]};"></span>'
-            f'{val}</span>'
-            for val in tan_list
-        )
-        cnt_lbl = f"{len(tan_list)} asal"
+        chips_html = "".join(f'<span class="t2-chip" style="border-color:{pal["accent"]}; color:{pal["accent"]};"><span class="t2-chip-dot" style="background:{pal["accent"]};"></span>{val}</span>' for val in tan_list)
         groups_html += (
             f'<div class="t2-group" style="border-left-color:{pal["accent"]}; background:{pal["bg"]};">'
-            f'<div class="t2-group-hdr">'
-            f'<span class="t2-group-badge" style="background:{pal["badge_bg"]}; color:{pal["badge_fg"]};">'
-            f'<span class="t2-chip-dot" style="background:{pal["dot"]};"></span>'
-            f'{po_ret}</span>'
-            f'<span class="t2-group-cnt">{cnt_lbl}</span>'
-            f'</div>'
-            f'<div class="t2-group-chips">{chips_html}</div>'
-            f'</div>'
+            f'<div class="t2-group-hdr"><span class="t2-group-badge" style="background:{pal["badge_bg"]}; color:{pal["badge_fg"]};"><span class="t2-chip-dot" style="background:{pal["dot"]};"></span>{po_ret}</span>'
+            f'<span class="t2-group-cnt">{len(tan_list)} asal</span></div><div class="t2-group-chips">{chips_html}</div></div>'
         )
-
     return f'<div class="t2-chip-panel">{groups_html}</div>'
 
 
@@ -2198,57 +1258,33 @@ def lookup_tabel_1_po_retanning(selected_pos: list[str]) -> tuple[list[list[str]
     target_set = {norm_po_key(p) for p in selected_pos if str(p).strip()}
     if not target_set:
         return [], None
-
     try:
         raw = fetch_csv_raw_safe(GVIZ_MASTER_PO_RET_URL)
     except Exception as e:
         return [], f"Gagal membaca Master PO Retanning (`{MASTER_PO_RET_SHEET}`): {e}"
-
-    c_f = col_to_idx_0("F")
-    c_i, c_j, c_l, c_m, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "L", "M", "N", "P", "Q", "S"))
-
-    def safe(r: int, c: int) -> str:
-        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
-
+    c_f, c_i, c_j, c_l, c_m, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("F", "I", "J", "L", "M", "N", "P", "Q", "S"))
+    safe = lambda r, c: str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
     rows = []
     for r in range(1, raw.shape[0]):
         pk_val = safe(r, c_f)
         if norm_po_key(pk_val) in target_set:
-            lbr_raw = safe(r, c_l)
-            sf_raw = safe(r, c_m)
-            rows.append([
-                pk_val,
-                safe(r, c_i),
-                safe(r, c_j),
-                safe(r, c_n),
-                safe(r, c_s),
-                safe(r, c_p),
-                safe(r, c_q),
-                format_int(parse_int_id(lbr_raw)) if lbr_raw else "",
-                format_sqft(parse_num(sf_raw)) if sf_raw else "",
-            ])
+            lbr_raw, sf_raw = safe(r, c_l), safe(r, c_m)
+            rows.append([pk_val, safe(r, c_i), safe(r, c_j), safe(r, c_n), safe(r, c_s), safe(r, c_p), safe(r, c_q), format_int(parse_int_id(lbr_raw)) if lbr_raw else "", format_sqft(parse_num(sf_raw)) if sf_raw else ""])
     return rows, None
 
 
 def lookup_tabel_2_tc_wb(primary_keys: list[str]) -> tuple[list[list[str]], str, str | None]:
-    clean_keys = []
-    seen_pk = set()
+    clean_keys, seen_pk = [], set()
     for pk in primary_keys:
         p = str(pk).strip()
         if p and norm_po_key(p) not in seen_pk:
             seen_pk.add(norm_po_key(p))
             clean_keys.append(p)
-
     if not clean_keys:
         return [], "-", None
-
     tc_targets = {norm_po_key(p) for p in clean_keys if p[0].upper() == "C"}
     wb_targets = {norm_po_key(p) for p in clean_keys if p[0].upper() == "B"}
-
-    sheets_used = []
-    errors = []
-    rows = []
-    seen_pair = set()
+    sheets_used, errors, rows, seen_pair = [], [], [], set()
 
     def scan_sheet(url: str, sheet_name: str, targets: set[str]):
         if not targets:
@@ -2259,8 +1295,7 @@ def lookup_tabel_2_tc_wb(primary_keys: list[str]) -> tuple[list[list[str]], str,
         except Exception as e:
             errors.append(f"Gagal membaca sheet `{sheet_name}`: {e}")
             return
-        c_c = col_to_idx_0("C")
-        c_j = col_to_idx_0("J")
+        c_c, c_j = col_to_idx_0("C"), col_to_idx_0("J")
         for r in range(0, raw.shape[0]):
             if r >= raw.shape[0] or c_c >= raw.shape[1]:
                 continue
@@ -2276,95 +1311,50 @@ def lookup_tabel_2_tc_wb(primary_keys: list[str]) -> tuple[list[list[str]], str,
 
     scan_sheet(GVIZ_MASTER_TC_URL, MASTER_TCWB_SHEET_TC, tc_targets)
     scan_sheet(GVIZ_MASTER_WB_URL, MASTER_TCWB_SHEET_WB, wb_targets)
-
-    sheet_label = " + ".join(sheets_used) if sheets_used else "-"
-    err_msg = " | ".join(errors) if errors else None
-    return rows, sheet_label, err_msg
+    return rows, (" + ".join(sheets_used) if sheets_used else "-"), (" | ".join(errors) if errors else None)
 
 
 def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[str]], str | None]:
-    clean_keys = []
-    seen = set()
+    clean_keys, seen = [], set()
     for k in primary_keys:
         for tok in split_po_tokens(str(k)):
             if norm_po_key(tok) not in seen:
                 seen.add(norm_po_key(tok))
                 clean_keys.append(tok)
-
     if not clean_keys:
         return [], None
-
     try:
         raw = fetch_csv_raw_safe(EXPORT_MASTER_REKAP_TAN_URL)
     except Exception as e:
         return [], f"Gagal membaca sheet `{MASTER_REKAP_TAN_SHEET}`: {e}"
-
     target_set = {norm_po_key(k) for k in clean_keys}
-    c_g = col_to_idx_0("G")
-    c_m, c_n, c_p, c_q, c_r, c_s, c_t = map(col_to_idx_0, ("M", "N", "P", "Q", "R", "S", "T"))
-
-    def safe(r: int, c: int) -> str:
-        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
-
+    c_g, c_m, c_n, c_p, c_q, c_r, c_s, c_t = map(col_to_idx_0, ("G", "M", "N", "P", "Q", "R", "S", "T"))
+    safe = lambda r, c: str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
     rows = []
     for r in range(1, raw.shape[0]):
         pk_val = safe(r, c_g)
         if norm_po_key(pk_val) in target_set:
-            lbr_raw = safe(r, c_s)
-            sf_raw = safe(r, c_t)
-            rows.append([
-                pk_val,
-                safe(r, c_n),
-                safe(r, c_m),
-                safe(r, c_r),
-                safe(r, c_p),
-                safe(r, c_q),
-                format_int(parse_int_id(lbr_raw)) if lbr_raw else "",
-                format_sqft(parse_num(sf_raw)) if sf_raw else "",
-            ])
+            lbr_raw, sf_raw = safe(r, c_s), safe(r, c_t)
+            rows.append([pk_val, safe(r, c_n), safe(r, c_m), safe(r, c_r), safe(r, c_p), safe(r, c_q), format_int(parse_int_id(lbr_raw)) if lbr_raw else "", format_sqft(parse_num(sf_raw)) if sf_raw else ""])
     return rows, None
 
 
 # ==============================================================================
 # PARSER 1 PAGE VIEW
 # ==============================================================================
-HEADER_KEYWORDS = {
-    "partai", "no. partai", "no partai", "lot", "total lot", "container",
-    "no container", "no. container", "kontainer", "no kontainer", "no. kontainer",
-    "bl", "artikel", "origin", "jenis", "grade", "grade finish", "sqft", "sf",
-    "total sqft", "sq.ft", "sq ft", "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal",
-    "supplier", "tgl", "tanggal", "eta", "status", "arahan", "keterangan", "ket", "kode",
-}
+HEADER_KEYWORDS = {"partai", "no. partai", "no partai", "lot", "total lot", "container", "no container", "no. container", "kontainer", "no kontainer", "no. kontainer", "bl", "artikel", "origin", "jenis", "grade", "grade finish", "sqft", "sf", "total sqft", "sq.ft", "sq ft", "spo", "lbr", "lembar", "pcs", "qty", "size", "tebal", "supplier", "tgl", "tanggal", "eta", "status", "arahan", "keterangan", "ket", "kode"}
 SQFT_COLS = {"sqft", "sf", "total sqft", "sq.ft", "sq ft"}
 LOT_COLS = {"total lot", "lot"}
 COUNT_COLS = {"lbr", "lembar", "pcs", "qty"}
-COMPACT_LABELS = {
-    "partai": "Partai", "no. partai": "Partai", "no partai": "Partai",
-    "container": "Container", "no container": "Container", "no. container": "Container",
-    "kontainer": "Kontainer", "artikel": "Artikel", "origin": "Orig", "jenis": "Jns",
-    "grade": "Grd", "grade finish": "Grd", "sqft": "Sqft", "sf": "Sqft",
-    "sq.ft": "Sqft", "sq ft": "Sqft", "spo": "SPO",
-    "total lot": "Lot", "lot": "Lot", "kode": "Kode", "lbr": "Lbr", "lembar": "Lbr",
-    "pcs": "Pcs", "qty": "Qty", "size": "Size", "tebal": "Tbl", "supplier": "Supp",
-    "tgl": "Tgl", "tanggal": "Tgl", "eta": "ETA", "status": "Status", "arahan": "Arahan",
-    "keterangan": "Ket",
-}
-COL_WEIGHTS = {
-    "partai": 14.5, "no. partai": 14.5, "no partai": 14.5, "container": 16.0,
-    "no container": 16.0, "no. container": 16.0, "kontainer": 16.0, "artikel": 26.0,
-    "origin": 10.0, "jenis": 9.5, "grade": 8.0, "grade finish": 8.5, "sqft": 14.0,
-    "sf": 14.0, "sq.ft": 14.0, "sq ft": 14.0, "spo": 14.5, "total lot": 8.5, "lot": 8.5, "kode": 9.0, "lbr": 9.5,
-    "lembar": 9.5, "pcs": 9.5, "qty": 9.5, "size": 10.5, "tebal": 9.5, "supplier": 14.0,
-    "tgl": 11.5, "tanggal": 11.5, "eta": 11.5, "status": 12.0, "arahan": 16.0, "keterangan": 15.0,
-}
+COMPACT_LABELS = {"partai": "Partai", "no. partai": "Partai", "no partai": "Partai", "container": "Container", "no container": "Container", "no. container": "Container", "kontainer": "Kontainer", "artikel": "Artikel", "origin": "Orig", "jenis": "Jns", "grade": "Grd", "grade finish": "Grd", "sqft": "Sqft", "sf": "Sqft", "sq.ft": "Sqft", "sq ft": "Sqft", "spo": "SPO", "total lot": "Lot", "lot": "Lot", "kode": "Kode", "lbr": "Lbr", "lembar": "Lbr", "pcs": "Pcs", "qty": "Qty", "size": "Size", "tebal": "Tbl", "supplier": "Supp", "tgl": "Tgl", "tanggal": "Tgl", "eta": "ETA", "status": "Status", "arahan": "Arahan", "keterangan": "Ket"}
+COL_WEIGHTS = {"partai": 14.5, "no. partai": 14.5, "no partai": 14.5, "container": 16.0, "no container": 16.0, "no. container": 16.0, "kontainer": 16.0, "artikel": 26.0, "origin": 10.0, "jenis": 9.5, "grade": 8.0, "grade finish": 8.5, "sqft": 14.0, "sf": 14.0, "sq.ft": 14.0, "sq ft": 14.0, "spo": 14.5, "total lot": 8.5, "lot": 8.5, "kode": 9.0, "lbr": 9.5, "lembar": 9.5, "pcs": 9.5, "qty": 9.5, "size": 10.5, "tebal": 9.5, "supplier": 14.0, "tgl": 11.5, "tanggal": 11.5, "eta": 11.5, "status": 12.0, "arahan": 16.0, "keterangan": 15.0}
 
 
 def fetch_raw_1pv_sheet() -> pd.DataFrame:
     for url in (EXPORT_1PV_URL, GVIZ_1PV_URL):
         try:
             df = pd.read_csv(url, header=None, dtype=str).fillna("")
-            normalized = df.apply(lambda col: col.astype(str).str.strip().str.lower())
-            if (normalized == "partai").any().any():
+            if (df.apply(lambda col: col.astype(str).str.strip().str.lower()) == "partai").any().any():
                 return df
         except Exception:
             continue
@@ -2378,7 +1368,6 @@ def is_table_header_row(raw: pd.DataFrame, r: int, c: int) -> tuple[bool, list, 
         return False, [], []
     if c > 0 and str(raw.iat[r, c - 1]).strip().lower() in HEADER_KEYWORDS:
         return False, [], []
-
     headers, col_indices = [], []
     for offset in range(12):
         if c + offset >= n_cols:
@@ -2391,7 +1380,6 @@ def is_table_header_row(raw: pd.DataFrame, r: int, c: int) -> tuple[bool, list, 
         if h_val.lower() not in {"w. kirim", "wk", "week kirim"}:
             headers.append(h_val)
             col_indices.append(c + offset)
-
     if len(headers) < 3 or sum(1 for h in headers if h.lower() in HEADER_KEYWORDS) < 2:
         return False, [], []
     return True, headers, col_indices
@@ -2417,7 +1405,6 @@ def load_and_parse_1pv():
     raw = fetch_raw_1pv_sheet()
     n_rows, n_cols = raw.shape
     header_anchors, title_cells = [], set()
-
     for r in range(n_rows):
         for c in range(n_cols):
             ok, headers, col_indices = is_table_header_row(raw, r, c)
@@ -2427,10 +1414,8 @@ def load_and_parse_1pv():
                     for offset in range(len(headers) + 1):
                         if c + offset < n_cols:
                             title_cells.add((r - 1, c + offset))
-
     anchor_coords = {(r, c) for r, c, _, _ in header_anchors}
     blocks = []
-
     for r, c, headers, col_indices in header_anchors:
         title_parts = []
         if r > 0:
@@ -2439,10 +1424,8 @@ def load_and_parse_1pv():
                     val = str(raw.iat[r - 1, c + offset]).strip()
                     if val and val not in title_parts:
                         title_parts.append(val)
-
         stage_code = title_parts[0] if title_parts else f"Blok {len(blocks) + 1}"
         stage_name = " — ".join(title_parts[1:]) if len(title_parts) >= 2 else ""
-
         has_tls, tls_col_idx = False, None
         for back in (2, 1):
             if c - back >= 0:
@@ -2451,7 +1434,6 @@ def load_and_parse_1pv():
                 if "tls" in above_tls or "light" in above_tls or "light" in sub_tls:
                     has_tls, tls_col_idx = True, c - back
                     break
-
         data_start, sheet_sub_lot, sheet_sub_sqft = r + 1, None, None
         if is_sheet_subtotal_row(raw, r + 1, headers, col_indices):
             data_start = r + 2
@@ -2467,20 +1449,16 @@ def load_and_parse_1pv():
                 if cand_val and not cand_val.startswith("#") and cand_val.replace(".", "").replace(",", "").strip().isdigit():
                     sheet_sub_lot = parse_int_id(cand_val)
                     break
-
         records = []
         for dr in range(data_start, n_rows):
             if (dr, c) in title_cells or (dr, c) in anchor_coords:
                 break
             row_vals = [str(raw.iat[dr, idx]).strip() for idx in col_indices]
             first_cell = row_vals[0]
-            if first_cell.lower() in {"partai", "container", "stock pickle", "pickle siap turun"}:
-                break
-            if re.match(r"^[A-Z]{1,4}-\d+$", first_cell, re.I):
+            if first_cell.lower() in {"partai", "container", "stock pickle", "pickle siap turun"} or re.match(r"^[A-Z]{1,4}-\d+$", first_cell, re.I):
                 break
             if not any(row_vals) or any(v.startswith("#") for v in row_vals):
                 continue
-
             row_dict = {"Light": str(raw.iat[dr, tls_col_idx]).strip() if (has_tls and tls_col_idx is not None) else ""}
             sqft_val, lot_val, qty_val = 0.0, 1.0, 0.0
             for h_name, cell_val in zip(headers, row_vals):
@@ -2492,18 +1470,9 @@ def load_and_parse_1pv():
                     lot_val = parse_int_id(cell_val)
                 elif h_low in COUNT_COLS:
                     qty_val = parse_int_id(cell_val)
-            row_dict["_sqft_num"] = sqft_val
-            row_dict["_lot_num"] = lot_val
-            row_dict["_qty_num"] = qty_val
+            row_dict["_sqft_num"], row_dict["_lot_num"], row_dict["_qty_num"] = sqft_val, lot_val, qty_val
             records.append(row_dict)
-
-        blocks.append({
-            "code": stage_code, "name": stage_name, "has_tls": has_tls,
-            "headers": headers, "df": pd.DataFrame(records).fillna(""),
-            "row_pos": r, "col_pos": c,
-            "sheet_sub_lot": sheet_sub_lot, "sheet_sub_sqft": sheet_sub_sqft,
-        })
-
+        blocks.append({"code": stage_code, "name": stage_name, "has_tls": has_tls, "headers": headers, "df": pd.DataFrame(records).fillna(""), "row_pos": r, "col_pos": c, "sheet_sub_lot": sheet_sub_lot, "sheet_sub_sqft": sheet_sub_sqft})
     blocks.sort(key=lambda b: (b["row_pos"], b["col_pos"]))
     grouped_rows = []
     for b in blocks:
@@ -2524,54 +1493,27 @@ def load_and_parse_1pv():
 def build_overview_filter_pool(raw_sheet: pd.DataFrame, blocks: list[dict]) -> pd.DataFrame:
     rows = []
     n_rows, n_cols = raw_sheet.shape
-
-    def safe_cell(r: int, c: int) -> str:
-        return str(raw_sheet.iat[r, c]).strip() if (r < n_rows and c < n_cols) else ""
-
-    top_specs = [
-        ("K", "N", "M", "Q", "O"),
-        ("U", "X", "W", "Z", "Y"),
-        ("AD", "AG", "AF", "AI", "AH"),
-    ]
-    for tls_col, art_col, ori_col, jns_col, sqft_col in top_specs:
+    safe_cell = lambda r, c: str(raw_sheet.iat[r, c]).strip() if (r < n_rows and c < n_cols) else ""
+    for tls_col, art_col, ori_col, jns_col, sqft_col in (("K", "N", "M", "Q", "O"), ("U", "X", "W", "Z", "Y"), ("AD", "AG", "AF", "AI", "AH")):
         c_tls, c_art, c_ori, c_jns, c_sqft = map(col_to_idx_0, (tls_col, art_col, ori_col, jns_col, sqft_col))
-        c_grade = None
-        for c_scan in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)):
-            if safe_cell(1, c_scan).lower() in {"grade", "grade finish"}:
-                c_grade = c_scan
-                break
+        c_grade = next((c_s for c_s in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)) if safe_cell(1, c_s).lower() in {"grade", "grade finish"}), None)
         for r in range(3, min(33, n_rows)):
-            art = safe_cell(r, c_art)
-            jns = safe_cell(r, c_jns)
-            grd = safe_cell(r, c_grade) if c_grade is not None else ""
-            if art.startswith("#") or jns.startswith("#") or grd.startswith("#"):
-                continue
-            if art or jns or grd:
+            art, jns, grd = safe_cell(r, c_art), safe_cell(r, c_jns), (safe_cell(r, c_grade) if c_grade is not None else "")
+            if not (art.startswith("#") or jns.startswith("#") or grd.startswith("#")) and (art or jns or grd):
                 rows.append({"artikel": art, "grade": grd, "jenis": jns})
-
     skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
     for blk in blocks:
-        lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
-        if any(k in lbl_low for k in skip_keywords):
+        if any(k in f"{blk['code']} {blk['name']}".strip().lower() for k in skip_keywords) or blk["df"].empty:
             continue
         df = blk["df"]
-        if df.empty:
-            continue
-        col_art = find_col_ci(df, {"artikel"})
-        col_grd = find_col_ci(df, {"grade", "grade finish"})
-        col_jns = find_col_ci(df, {"jenis"})
+        col_art, col_grd, col_jns = find_col_ci(df, {"artikel"}), find_col_ci(df, {"grade", "grade finish"}), find_col_ci(df, {"jenis"})
         for _, row in df.iterrows():
             art = str(row.get(col_art, "")).strip() if col_art else ""
             grd = str(row.get(col_grd, "")).strip() if col_grd else ""
             jns = str(row.get(col_jns, "")).strip() if col_jns else ""
-            if art.startswith("#") or jns.startswith("#") or grd.startswith("#"):
-                continue
-            if art or grd or jns:
+            if not (art.startswith("#") or jns.startswith("#") or grd.startswith("#")) and (art or grd or jns):
                 rows.append({"artikel": art, "grade": grd, "jenis": jns})
-
-    if not rows:
-        return pd.DataFrame(columns=["artikel", "grade", "jenis"])
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows) if rows else pd.DataFrame(columns=["artikel", "grade", "jenis"])
 
 
 def unique_exact_opts_multi(series: pd.Series) -> list[str]:
@@ -2582,70 +1524,31 @@ def unique_exact_opts_multi(series: pd.Series) -> list[str]:
     return sorted(seen.values(), key=lambda x: x.lower())
 
 
-def load_tls_scorecard_summary(
-    raw: pd.DataFrame,
-    title_col: str, lot_col: str, sqft_col: str, tls_col: str,
-    artikel_col: str, origin_col: str, jenis_col: str,
-    sqft_sum_range: bool = False, row_start: int = 4, row_end: int = 33,
-    default_title: str = "Scorecard",
-    sel_artikel: list[str] | None = None,
-    sel_grade: list[str] | None = None,
-    sel_jenis: list[str] | None = None,
-) -> dict:
-    sel_artikel = sel_artikel or []
-    sel_grade = sel_grade or []
-    sel_jenis = sel_jenis or []
-
+def load_tls_scorecard_summary(raw, title_col, lot_col, sqft_col, tls_col, artikel_col, origin_col, jenis_col, sqft_sum_range=False, row_start=4, row_end=33, default_title="Scorecard", sel_artikel=None, sel_grade=None, sel_jenis=None):
+    sel_artikel, sel_grade, sel_jenis = sel_artikel or [], sel_grade or [], sel_jenis or []
     n_rows, n_cols = raw.shape
-
-    def safe_cell(r: int, c: int) -> str:
-        return str(raw.iat[r, c]).strip() if (r < n_rows and c < n_cols) else ""
-
+    safe_cell = lambda r, c: str(raw.iat[r, c]).strip() if (r < n_rows and c < n_cols) else ""
     c_title, c_lot, c_sqft, c_tls = map(col_to_idx_0, (title_col, lot_col, sqft_col, tls_col))
     c_art, c_ori, c_jns = map(col_to_idx_0, (artikel_col, origin_col, jenis_col))
     r0, r1 = row_start - 1, min(row_end, n_rows)
-
-    c_grade = None
-    for c_scan in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)):
-        if safe_cell(1, c_scan).lower() in {"grade", "grade finish"}:
-            c_grade = c_scan
-            break
-
+    c_grade = next((c_s for c_s in range(max(0, c_tls), min(n_cols, max(c_art, c_ori, c_jns, c_sqft) + 4)) if safe_cell(1, c_s).lower() in {"grade", "grade finish"}), None)
     is_filtered = bool(sel_artikel or sel_grade or sel_jenis)
-    t_art = {norm_exact(v) for v in sel_artikel}
-    t_grd = {norm_exact(v) for v in sel_grade}
-    t_jns = {norm_exact(v) for v in sel_jenis}
-
-    minor_cnt = major_cnt = critical_cnt = 0
-    filtered_lot = 0
+    t_art, t_grd, t_jns = {norm_exact(v) for v in sel_artikel}, {norm_exact(v) for v in sel_grade}, {norm_exact(v) for v in sel_jenis}
+    minor_cnt = major_cnt = critical_cnt = filtered_lot = 0
     filtered_sqft = 0.0
     problem_list = []
-
     for r in range(r0, r1):
-        art_val = safe_cell(r, c_art)
-        ori_val = safe_cell(r, c_ori)
-        jns_val = safe_cell(r, c_jns)
+        art_val, ori_val, jns_val = safe_cell(r, c_art), safe_cell(r, c_ori), safe_cell(r, c_jns)
         grd_val = safe_cell(r, c_grade) if c_grade is not None else ""
-        sqft_val = parse_num(safe_cell(r, c_sqft))
-        lot_raw = safe_cell(r, c_lot)
-        tls_val = safe_cell(r, c_tls)
-
+        sqft_val, lot_raw, tls_val = parse_num(safe_cell(r, c_sqft)), safe_cell(r, c_lot), safe_cell(r, c_tls)
         if not any((art_val, ori_val, jns_val, lot_raw, safe_cell(r, c_sqft), tls_val)):
             continue
-
-        if t_art and norm_exact(art_val) not in t_art:
+        if (t_art and norm_exact(art_val) not in t_art) or (t_jns and norm_exact(jns_val) not in t_jns) or (t_grd and (c_grade is None or norm_exact(grd_val) not in t_grd)):
             continue
-        if t_jns and norm_exact(jns_val) not in t_jns:
-            continue
-        if t_grd:
-            if c_grade is None or norm_exact(grd_val) not in t_grd:
-                continue
-
         if is_filtered:
             lot_num = parse_int_id(lot_raw)
             filtered_lot += lot_num if lot_num > 0 else 1
             filtered_sqft += sqft_val
-
         val_up = tls_val.upper()
         if "CRITICAL" in val_up:
             critical_cnt += 1
@@ -2658,84 +1561,21 @@ def load_tls_scorecard_summary(
             level, badge_cls, pri = "Minor", "badge-tls-minor", 3
         else:
             continue
-
-        problem_list.append({
-            "priority": pri, "status": level, "badge_cls": badge_cls,
-            "artikel": art_val or "-", "origin": ori_val or "-",
-            "jenis": jns_val or "-", "sqft": sqft_val,
-        })
-
-    if is_filtered:
-        total_lot = filtered_lot
-        total_sqft = filtered_sqft
-    else:
-        total_lot = parse_int_id(safe_cell(2, c_lot))
-        total_sqft = (
-            sum(parse_num(safe_cell(r, c_sqft)) for r in range(r0, r1))
-            if sqft_sum_range else parse_num(safe_cell(2, c_sqft))
-        )
-
+        problem_list.append({"priority": pri, "status": level, "badge_cls": badge_cls, "artikel": art_val or "-", "origin": ori_val or "-", "jenis": jns_val or "-", "sqft": sqft_val})
+    total_lot = filtered_lot if is_filtered else parse_int_id(safe_cell(2, c_lot))
+    total_sqft = filtered_sqft if is_filtered else (sum(parse_num(safe_cell(r, c_sqft)) for r in range(r0, r1)) if sqft_sum_range else parse_num(safe_cell(2, c_sqft)))
     problem_list.sort(key=lambda x: x["priority"])
-    if critical_cnt > 0:
-        status_cls, status_lbl = "lvl-critical", "Critical Problem"
-    elif major_cnt > 0:
-        status_cls, status_lbl = "lvl-major", "Major Problem"
-    elif minor_cnt > 0:
-        status_cls, status_lbl = "lvl-minor", "Minor Problem"
-    else:
-        status_cls, status_lbl = "lvl-safe", "Safe"
-
-    return {
-        "title": safe_cell(0, c_title) or default_title,
-        "total_lot": total_lot, "total_sqft": total_sqft,
-        "minor": minor_cnt, "major": major_cnt, "critical": critical_cnt,
-        "status_cls": status_cls, "status_lbl": status_lbl,
-        "tls_label": "TLS STATUS",
-        "show_partai": False,
-        "headers": {
-            "partai": "Partai",
-            "artikel": safe_cell(1, c_art) or "Artikel",
-            "origin": safe_cell(1, c_ori) or "Origin",
-            "jenis": safe_cell(1, c_jns) or "Jenis",
-            "sqft": safe_cell(1, c_sqft) or "Sqft",
-        },
-        "problem_list": problem_list,
-    }
+    status_cls, status_lbl = ("lvl-critical", "Critical Problem") if critical_cnt > 0 else (("lvl-major", "Major Problem") if major_cnt > 0 else (("lvl-minor", "Minor Problem") if minor_cnt > 0 else ("lvl-safe", "Safe")))
+    return {"title": safe_cell(0, c_title) or default_title, "total_lot": total_lot, "total_sqft": total_sqft, "minor": minor_cnt, "major": major_cnt, "critical": critical_cnt, "status_cls": status_cls, "status_lbl": status_lbl, "tls_label": "TLS STATUS", "show_partai": False, "headers": {"partai": "Partai", "artikel": safe_cell(1, c_art) or "Artikel", "origin": safe_cell(1, c_ori) or "Origin", "jenis": safe_cell(1, c_jns) or "Jenis", "sqft": safe_cell(1, c_sqft) or "Sqft"}, "problem_list": problem_list}
 
 
-def build_tls_scorecard_from_block(
-    block: dict,
-    include_partai: bool = True,
-    sum_sqft_rows: bool = True,
-    is_filtered: bool = False,
-    filtered_df: pd.DataFrame | None = None,
-) -> dict:
+def build_tls_scorecard_from_block(block, include_partai=True, sum_sqft_rows=True, is_filtered=False, filtered_df=None):
     df = filtered_df if filtered_df is not None else block["df"]
     title = f"{block['code']} — {block['name']}" if block["name"] else block["code"]
-
-    if not is_filtered and block["sheet_sub_lot"] is not None:
-        total_lot = block["sheet_sub_lot"]
-    elif not df.empty:
-        has_lot_col = any(h.lower() in LOT_COLS for h in block["headers"])
-        total_lot = int(round(float(df["_lot_num"].sum()))) if has_lot_col else len(df)
-    else:
-        total_lot = 0
-
-    if is_filtered:
-        total_sqft = float(df["_sqft_num"].sum()) if not df.empty else 0.0
-    elif sum_sqft_rows and not df.empty:
-        total_sqft = float(df["_sqft_num"].sum())
-    elif block["sheet_sub_sqft"] is not None:
-        total_sqft = block["sheet_sub_sqft"]
-    else:
-        total_sqft = float(df["_sqft_num"].sum()) if not df.empty else 0.0
-
+    total_lot = block["sheet_sub_lot"] if (not is_filtered and block["sheet_sub_lot"] is not None) else ((int(round(float(df["_lot_num"].sum()))) if any(h.lower() in LOT_COLS for h in block["headers"]) else len(df)) if not df.empty else 0)
+    total_sqft = (float(df["_sqft_num"].sum()) if not df.empty else 0.0) if (is_filtered or (sum_sqft_rows and not df.empty) or block["sheet_sub_sqft"] is None) else block["sheet_sub_sqft"]
     col_partai = find_col_ci(df, {"partai", "no. partai", "no partai"}) if include_partai else None
-    col_art = find_col_ci(df, {"artikel"})
-    col_ori = find_col_ci(df, {"origin"})
-    col_jns = find_col_ci(df, {"jenis"})
-    col_sqft = find_col_ci(df, SQFT_COLS)
-
+    col_art, col_ori, col_jns, col_sqft = find_col_ci(df, {"artikel"}), find_col_ci(df, {"origin"}), find_col_ci(df, {"jenis"}), find_col_ci(df, SQFT_COLS)
     minor_cnt = major_cnt = critical_cnt = 0
     problem_list = []
     if not df.empty and "Light" in df.columns:
@@ -2752,107 +1592,36 @@ def build_tls_scorecard_from_block(
                 level, badge_cls, pri = "Minor", "badge-tls-minor", 3
             else:
                 continue
-
-            sqft_row = float(row.get("_sqft_num", 0.0))
-            if sqft_row == 0.0 and col_sqft:
-                sqft_row = parse_num(row.get(col_sqft, ""))
-
-            item = {
-                "priority": pri,
-                "status": level,
-                "badge_cls": badge_cls,
-                "artikel": str(row.get(col_art, "-")).strip() if col_art else "-",
-                "origin": str(row.get(col_ori, "-")).strip() if col_ori else "-",
-                "jenis": str(row.get(col_jns, "-")).strip() if col_jns else "-",
-                "sqft": sqft_row,
-            }
+            sqft_row = float(row.get("_sqft_num", 0.0)) or (parse_num(row.get(col_sqft, "")) if col_sqft else 0.0)
+            item = {"priority": pri, "status": level, "badge_cls": badge_cls, "artikel": str(row.get(col_art, "-")).strip() if col_art else "-", "origin": str(row.get(col_ori, "-")).strip() if col_ori else "-", "jenis": str(row.get(col_jns, "-")).strip() if col_jns else "-", "sqft": sqft_row}
             if include_partai:
                 item["partai"] = str(row.get(col_partai, "-")).strip() if col_partai else "-"
             problem_list.append(item)
-
     problem_list.sort(key=lambda x: x["priority"])
-    if critical_cnt > 0:
-        status_cls, status_lbl = "lvl-critical", "Critical Problem"
-    elif major_cnt > 0:
-        status_cls, status_lbl = "lvl-major", "Major Problem"
-    elif minor_cnt > 0:
-        status_cls, status_lbl = "lvl-minor", "Minor Problem"
-    else:
-        status_cls, status_lbl = "lvl-safe", "Safe"
-
-    return {
-        "title": title,
-        "total_lot": total_lot,
-        "total_sqft": total_sqft,
-        "minor": minor_cnt,
-        "major": major_cnt,
-        "critical": critical_cnt,
-        "status_cls": status_cls,
-        "status_lbl": status_lbl,
-        "tls_label": "TLS STATUS",
-        "show_partai": include_partai,
-        "headers": {
-            "partai": col_partai or "Partai",
-            "artikel": "Artikel",
-            "origin": "Origin",
-            "jenis": "Jenis",
-            "sqft": col_sqft or "Sqft",
-        },
-        "problem_list": problem_list,
-    }
+    status_cls, status_lbl = ("lvl-critical", "Critical Problem") if critical_cnt > 0 else (("lvl-major", "Major Problem") if major_cnt > 0 else (("lvl-minor", "Minor Problem") if minor_cnt > 0 else ("lvl-safe", "Safe")))
+    return {"title": title, "total_lot": total_lot, "total_sqft": total_sqft, "minor": minor_cnt, "major": major_cnt, "critical": critical_cnt, "status_cls": status_cls, "status_lbl": status_lbl, "tls_label": "TLS STATUS", "show_partai": include_partai, "headers": {"partai": col_partai or "Partai", "artikel": "Artikel", "origin": "Origin", "jenis": "Jenis", "sqft": col_sqft or "Sqft"}, "problem_list": problem_list}
 
 
 def render_tls_scorecard_html(info: dict) -> str:
-    items, hdr = info.get("problem_list", []), info.get("headers", {})
-    show_partai = info.get("show_partai", False)
-
+    items, hdr, show_partai = info.get("problem_list", []), info.get("headers", {}), info.get("show_partai", False)
     if not items:
         inline_html = '<div class="sc-tls-safe-note">Tidak ada Minor, Major, maupun Critical Problem.</div>'
     else:
         th_partai = f"<th>{hdr.get('partai', 'Partai')}</th>" if show_partai else ""
-        rows_html = ""
-        for it in items:
-            td_partai = (
-                f"<td style='white-space:nowrap;font-weight:700;'>{it.get('partai', '-')}</td>"
-                if show_partai else ""
-            )
-            rows_html += (
-                f"<tr>"
-                f"<td><span class='{it['badge_cls']}'>{it['status']}</span></td>"
-                f"{td_partai}"
-                f"<td style='text-align:left;'>{it['artikel']}</td>"
-                f"<td>{it['origin']}</td>"
-                f"<td>{it['jenis']}</td>"
-                f"<td style='text-align:right;white-space:nowrap;'>{format_sqft(it['sqft'])}</td>"
-                f"</tr>"
-            )
-        inline_html = (
-            f'<table class="tls-inline-table"><thead><tr>'
-            f"<th>TLS</th>{th_partai}"
-            f"<th>{hdr.get('artikel','Artikel')}</th><th>{hdr.get('origin','Origin')}</th>"
-            f"<th>{hdr.get('jenis','Jenis')}</th><th>{hdr.get('sqft','Sqft')}</th>"
-            f"</tr></thead><tbody>{rows_html}</tbody></table>"
+        rows_html = "".join(
+            f"<tr><td><span class='{it['badge_cls']}'>{it['status']}</span></td>"
+            f"{f'<td style=\"white-space:nowrap;font-weight:700;\">{it.get(\"partai\", \"-\")}</td>' if show_partai else ''}"
+            f"<td style='text-align:left;'>{it['artikel']}</td><td>{it['origin']}</td><td>{it['jenis']}</td><td style='text-align:right;white-space:nowrap;'>{format_sqft(it['sqft'])}</td></tr>"
+            for it in items
         )
+        inline_html = f'<table class="tls-inline-table"><thead><tr><th>TLS</th>{th_partai}<th>{hdr.get("artikel","Artikel")}</th><th>{hdr.get("origin","Origin")}</th><th>{hdr.get("jenis","Jenis")}</th><th>{hdr.get("sqft","Sqft")}</th></tr></thead><tbody>{rows_html}</tbody></table>'
     return f"""
     <div class="sc-tls-card {info['status_cls']}">
-        <div class="sc-tls-header">
-            <span class="sc-tls-title" title="{info['title']}">{info['title']}</span>
-            <span class="sc-tls-badge">{info['status_lbl']}</span>
-        </div>
-        <div class="sc-tls-metrics">
-            <div class="sc-tls-metric-box"><div class="sc-tls-metric-lbl">Total Lot</div><div class="sc-tls-metric-val">{format_int(info['total_lot'])}</div></div>
-            <div class="sc-tls-metric-box"><div class="sc-tls-metric-lbl">Total Sqft</div><div class="sc-tls-metric-val">{format_sqft(info['total_sqft'])}</div></div>
-        </div>
+        <div class="sc-tls-header"><span class="sc-tls-title" title="{info['title']}">{info['title']}</span><span class="sc-tls-badge">{info['status_lbl']}</span></div>
+        <div class="sc-tls-metrics"><div class="sc-tls-metric-box"><div class="sc-tls-metric-lbl">Total Lot</div><div class="sc-tls-metric-val">{format_int(info['total_lot'])}</div></div><div class="sc-tls-metric-box"><div class="sc-tls-metric-lbl">Total Sqft</div><div class="sc-tls-metric-val">{format_sqft(info['total_sqft'])}</div></div></div>
         <div class="sc-tls-divider">{info['tls_label']}</div>
-        <div class="sc-tls-counts">
-            <div class="sc-tls-pill">Minor<b>{info['minor']}</b></div>
-            <div class="sc-tls-pill">Major<b>{info['major']}</b></div>
-            <div class="sc-tls-pill">Critical<b>{info['critical']}</b></div>
-        </div>
-        <details class="sc-tls-details">
-            <summary><span class="sc-tls-arrow">▾</span><span>List PO Problem</span></summary>
-            <div class="sc-tls-inline-wrap">{inline_html}</div>
-        </details>
+        <div class="sc-tls-counts"><div class="sc-tls-pill">Minor<b>{info['minor']}</b></div><div class="sc-tls-pill">Major<b>{info['major']}</b></div><div class="sc-tls-pill">Critical<b>{info['critical']}</b></div></div>
+        <details class="sc-tls-details"><summary><span class="sc-tls-arrow">▾</span><span>List PO Problem</span></summary><div class="sc-tls-inline-wrap">{inline_html}</div></details>
     </div>
     """
 
@@ -2861,41 +1630,30 @@ def render_page_overview_wip():
     if BANNER_IMG_URL:
         st.markdown(f'<div class="overview-banner-box"><img src="{BANNER_IMG_URL}" alt="Banner Overview WIP"></div>', unsafe_allow_html=True)
 
-    tab_ringkasan, tab_tls_hf = st.tabs([
-        "Ringkasan 1 Page",
-        "TLS Hasil Finish",
-    ])
+    tab_ringkasan, tab_tls_hf = st.tabs(["Ringkasan 1 Page", "TLS Hasil Finish"])
 
     with tab_ringkasan:
         try:
             blocks, raw_sheet = load_and_parse_1pv()
             pool_df = build_overview_filter_pool(raw_sheet, blocks)
-
             for k in ("ov_filter_artikel_ms", "ov_filter_grade_ms", "ov_filter_jenis_ms"):
                 if k not in st.session_state or not isinstance(st.session_state[k], list):
                     st.session_state[k] = []
+            cur_art, cur_grd, cur_jns = list(st.session_state["ov_filter_artikel_ms"]), list(st.session_state["ov_filter_grade_ms"]), list(st.session_state["ov_filter_jenis_ms"])
 
-            cur_art = list(st.session_state["ov_filter_artikel_ms"])
-            cur_grd = list(st.session_state["ov_filter_grade_ms"])
-            cur_jns = list(st.session_state["ov_filter_jenis_ms"])
-
-            def filter_pool_multi(df_in: pd.DataFrame, art: list[str], grd: list[str], jns: list[str]) -> pd.DataFrame:
+            def filter_pool_multi(df_in, art, grd, jns):
                 out = df_in
                 if art and not out.empty:
-                    t_art = {norm_exact(v) for v in art}
-                    out = out[out["artikel"].str.strip().str.lower().isin(t_art)]
+                    out = out[out["artikel"].str.strip().str.lower().isin({norm_exact(v) for v in art})]
                 if grd and not out.empty:
-                    t_grd = {norm_exact(v) for v in grd}
-                    out = out[out["grade"].str.strip().str.lower().isin(t_grd)]
+                    out = out[out["grade"].str.strip().str.lower().isin({norm_exact(v) for v in grd})]
                 if jns and not out.empty:
-                    t_jns = {norm_exact(v) for v in jns}
-                    out = out[out["jenis"].str.strip().str.lower().isin(t_jns)]
+                    out = out[out["jenis"].str.strip().str.lower().isin({norm_exact(v) for v in jns})]
                 return out
 
             opts_artikel = unique_exact_opts_multi(filter_pool_multi(pool_df, [], cur_grd, cur_jns)["artikel"])
             opts_grade = unique_exact_opts_multi(filter_pool_multi(pool_df, cur_art, [], cur_jns)["grade"])
             opts_jenis = unique_exact_opts_multi(filter_pool_multi(pool_df, cur_art, cur_grd, [])["jenis"])
-
             st.session_state["ov_filter_artikel_ms"] = [v for v in cur_art if v in opts_artikel]
             st.session_state["ov_filter_grade_ms"] = [v for v in cur_grd if v in opts_grade]
             st.session_state["ov_filter_jenis_ms"] = [v for v in cur_jns if v in opts_jenis]
@@ -2903,128 +1661,56 @@ def render_page_overview_wip():
             col_filter, col_kpi = st.columns([4.8, 7.2], vertical_alignment="center")
             with col_filter:
                 fc1, fc2, fc3, fc4 = st.columns([1.9, 1.0, 1.0, 0.7], vertical_alignment="bottom")
-                with fc1:
-                    sel_artikel = st.multiselect(
-                        "Artikel (C6)",
-                        opts_artikel,
-                        key="ov_filter_artikel_ms",
-                        placeholder="Semua Artikel",
-                    )
-                with fc2:
-                    sel_grade = st.multiselect(
-                        "Grade (C7)",
-                        opts_grade,
-                        key="ov_filter_grade_ms",
-                        placeholder="Semua Grade",
-                    )
-                with fc3:
-                    sel_jenis = st.multiselect(
-                        "Jenis (C8)",
-                        opts_jenis,
-                        key="ov_filter_jenis_ms",
-                        placeholder="Semua Jenis",
-                    )
-                with fc4:
-                    if st.button("Reset", key="ov_reset_filters", use_container_width=True):
-                        st.session_state["ov_filter_artikel_ms"] = []
-                        st.session_state["ov_filter_grade_ms"] = []
-                        st.session_state["ov_filter_jenis_ms"] = []
-                        st.rerun()
+                sel_artikel = fc1.multiselect("Artikel (C6)", opts_artikel, key="ov_filter_artikel_ms", placeholder="Semua Artikel")
+                sel_grade = fc2.multiselect("Grade (C7)", opts_grade, key="ov_filter_grade_ms", placeholder="Semua Grade")
+                sel_jenis = fc3.multiselect("Jenis (C8)", opts_jenis, key="ov_filter_jenis_ms", placeholder="Semua Jenis")
+                if fc4.button("Reset", key="ov_reset_filters", use_container_width=True):
+                    st.session_state["ov_filter_artikel_ms"] = []
+                    st.session_state["ov_filter_grade_ms"] = []
+                    st.session_state["ov_filter_jenis_ms"] = []
+                    st.rerun()
 
             is_ov_filtered = bool(sel_artikel or sel_grade or sel_jenis)
-
             cards = [
-                load_tls_scorecard_summary(
-                    raw_sheet, "N", "M", "O", "K", "N", "M", "Q",
-                    sqft_sum_range=True, default_title="Container",
-                    sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis,
-                ),
-                load_tls_scorecard_summary(
-                    raw_sheet, "X", "W", "Y", "U", "X", "W", "Z",
-                    sqft_sum_range=False, default_title="Stock Pickle",
-                    sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis,
-                ),
-                load_tls_scorecard_summary(
-                    raw_sheet, "AG", "AF", "AH", "AD", "AG", "AF", "AI",
-                    sqft_sum_range=False, default_title="Pickle Siap Turun",
-                    sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis,
-                ),
+                load_tls_scorecard_summary(raw_sheet, "N", "M", "O", "K", "N", "M", "Q", sqft_sum_range=True, default_title="Container", sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis),
+                load_tls_scorecard_summary(raw_sheet, "X", "W", "Y", "U", "X", "W", "Z", sqft_sum_range=False, default_title="Stock Pickle", sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis),
+                load_tls_scorecard_summary(raw_sheet, "AG", "AF", "AH", "AD", "AG", "AF", "AI", sqft_sum_range=False, default_title="Pickle Siap Turun", sel_artikel=sel_artikel, sel_grade=sel_grade, sel_jenis=sel_jenis),
             ]
-
             skip_keywords = ("container", "kontainer", "stock pickle", "pickle siap turun")
             excluded_keywords = ("wip tc", "siap turun po retanning")
-            ov_filter_pairs = [
-                (sel_artikel, {"artikel"}),
-                (sel_grade, {"grade", "grade finish"}),
-                (sel_jenis, {"jenis"}),
-            ]
-
+            ov_filter_pairs = [(sel_artikel, {"artikel"}), (sel_grade, {"grade", "grade finish"}), (sel_jenis, {"jenis"})]
             f_seq = 1
             for blk in blocks:
                 lbl_low = f"{blk['code']} {blk['name']}".strip().lower()
                 if any(k in lbl_low for k in skip_keywords):
                     continue
                 is_excluded = any(k in lbl_low for k in excluded_keywords)
-                fdf_blk = apply_exact_filters(blk["df"], ov_filter_pairs)
-                card = build_tls_scorecard_from_block(
-                    blk,
-                    include_partai=not is_excluded,
-                    sum_sqft_rows=not is_excluded,
-                    is_filtered=is_ov_filtered,
-                    filtered_df=fdf_blk,
-                )
-
+                card = build_tls_scorecard_from_block(blk, include_partai=not is_excluded, sum_sqft_rows=not is_excluded, is_filtered=is_ov_filtered, filtered_df=apply_exact_filters(blk["df"], ov_filter_pairs))
                 stage_name = blk["name"].strip()
                 if "gudang" in lbl_low:
                     card["title"] = f"G-1 — {stage_name}" if stage_name else "G-1 — GUDANG"
                 elif blk["code"].strip().upper().startswith("F-"):
                     card["title"] = f"F-{f_seq} — {stage_name}" if stage_name else f"F-{f_seq}"
                     f_seq += 1
-
                 cards.append(card)
-
-            sum_po = sum(c["total_lot"] for c in cards)
-            sum_sqft = sum(c["total_sqft"] for c in cards)
-            sum_minor = sum(c["minor"] for c in cards)
-            sum_major = sum(c["major"] for c in cards)
-            sum_critical = sum(c["critical"] for c in cards)
 
             with col_kpi:
                 st.markdown(
                     f"""
                     <div class="ov-summary-grid">
-                        <div class="ov-sum-card ov-sum-po">
-                            <div class="ov-sum-lbl">Total PO</div>
-                            <div class="ov-sum-val">{format_int(sum_po)}</div>
-                        </div>
-                        <div class="ov-sum-card ov-sum-sqft">
-                            <div class="ov-sum-lbl">Total Sqft</div>
-                            <div class="ov-sum-val" title="{format_sqft(sum_sqft)}">{format_sqft(sum_sqft)}</div>
-                        </div>
-                        <div class="ov-sum-card ov-sum-minor">
-                            <div class="ov-sum-lbl">Total Minor</div>
-                            <div class="ov-sum-val">{format_int(sum_minor)}</div>
-                        </div>
-                        <div class="ov-sum-card ov-sum-major">
-                            <div class="ov-sum-lbl">Total Major</div>
-                            <div class="ov-sum-val">{format_int(sum_major)}</div>
-                        </div>
-                        <div class="ov-sum-card ov-sum-critical">
-                            <div class="ov-sum-lbl">Total Critical</div>
-                            <div class="ov-sum-val">{format_int(sum_critical)}</div>
-                        </div>
+                        <div class="ov-sum-card ov-sum-po"><div class="ov-sum-lbl">Total PO</div><div class="ov-sum-val">{format_int(sum(c["total_lot"] for c in cards))}</div></div>
+                        <div class="ov-sum-card ov-sum-sqft"><div class="ov-sum-lbl">Total Sqft</div><div class="ov-sum-val">{format_sqft(sum(c["total_sqft"] for c in cards))}</div></div>
+                        <div class="ov-sum-card ov-sum-minor"><div class="ov-sum-lbl">Total Minor</div><div class="ov-sum-val">{format_int(sum(c["minor"] for c in cards))}</div></div>
+                        <div class="ov-sum-card ov-sum-major"><div class="ov-sum-lbl">Total Major</div><div class="ov-sum-val">{format_int(sum(c["major"] for c in cards))}</div></div>
+                        <div class="ov-sum-card ov-sum-critical"><div class="ov-sum-lbl">Total Critical</div><div class="ov-sum-val">{format_int(sum(c["critical"] for c in cards))}</div></div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-
             for i in range(0, len(cards), 4):
-                row_cards = cards[i : i + 4]
-                cols = st.columns(4)
-                for col, info in zip(cols, row_cards):
+                for col, info in zip(st.columns(4), cards[i : i + 4]):
                     with col:
                         st.markdown(render_tls_scorecard_html(info), unsafe_allow_html=True)
-
                 if i + 4 < len(cards):
                     st.markdown('<div class="sc-row-divider"></div>', unsafe_allow_html=True)
         except Exception as e:
@@ -3035,39 +1721,25 @@ def render_page_overview_wip():
         if hf_err:
             st.error(hf_err)
 
-        # Inisialisasi state filter (termasuk multi-toggle TLS status)
         for k in ("hf_filter_po_ms", "hf_filter_warna_ms", "hf_filter_origin_ms", "hf_filter_jenis_ms", "hf_tls_active_statuses"):
             if k not in st.session_state or not isinstance(st.session_state[k], list):
                 st.session_state[k] = []
 
-        def filter_hf_subset(
-            df_in: pd.DataFrame,
-            po_list: list[str],
-            wrn_list: list[str],
-            ori_list: list[str],
-            jns_list: list[str],
-        ) -> pd.DataFrame:
+        def filter_hf_subset(df_in, po_list, wrn_list, ori_list, jns_list):
             out = df_in
             if po_list and not out.empty:
-                t_po = {norm_exact(v) for v in po_list}
-                out = out[out["No PO"].str.strip().str.lower().isin(t_po)]
+                out = out[out["No PO"].str.strip().str.lower().isin({norm_exact(v) for v in po_list})]
             if wrn_list and not out.empty:
-                t_wrn = {norm_exact(v) for v in wrn_list}
-                out = out[out["Warna"].str.strip().str.lower().isin(t_wrn)]
+                out = out[out["Warna"].str.strip().str.lower().isin({norm_exact(v) for v in wrn_list})]
             if ori_list and not out.empty:
-                t_ori = {norm_exact(v) for v in ori_list}
-                out = out[out["Origin"].str.strip().str.lower().isin(t_ori)]
+                out = out[out["Origin"].str.strip().str.lower().isin({norm_exact(v) for v in ori_list})]
             if jns_list and not out.empty:
-                t_jns = {norm_exact(v) for v in jns_list}
-                out = out[out["Jenis"].str.strip().str.lower().isin(t_jns)]
+                out = out[out["Jenis"].str.strip().str.lower().isin({norm_exact(v) for v in jns_list})]
             return out
 
-        cur_po = list(st.session_state["hf_filter_po_ms"])
-        cur_wrn = list(st.session_state["hf_filter_warna_ms"])
-        cur_ori = list(st.session_state["hf_filter_origin_ms"])
-        cur_jns = list(st.session_state["hf_filter_jenis_ms"])
+        cur_po, cur_wrn = list(st.session_state["hf_filter_po_ms"]), list(st.session_state["hf_filter_warna_ms"])
+        cur_ori, cur_jns = list(st.session_state["hf_filter_origin_ms"]), list(st.session_state["hf_filter_jenis_ms"])
 
-        # Cascading Options: setiap filter hanya menampilkan pilihan yang relevan dengan filter lainnya
         hf_po_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, [], cur_wrn, cur_ori, cur_jns)["No PO"]) if not hf_df.empty else []
         hf_warna_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, cur_po, [], cur_ori, cur_jns)["Warna"]) if not hf_df.empty else []
         hf_origin_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, cur_po, cur_wrn, [], cur_jns)["Origin"]) if not hf_df.empty else []
@@ -3079,51 +1751,20 @@ def render_page_overview_wip():
         st.session_state["hf_filter_jenis_ms"] = [v for v in cur_jns if v in hf_jenis_opts]
 
         hf_c1, hf_c2, hf_c3, hf_c4, hf_c5 = st.columns([1.8, 1.8, 1.3, 1.2, 0.7], vertical_alignment="bottom")
-        with hf_c1:
-            sel_hf_po = st.multiselect(
-                "Filter No PO",
-                hf_po_opts,
-                key="hf_filter_po_ms",
-                placeholder="Semua No PO",
-            )
-        with hf_c2:
-            sel_hf_warna = st.multiselect(
-                "Filter Warna",
-                hf_warna_opts,
-                key="hf_filter_warna_ms",
-                placeholder="Semua Warna",
-            )
-        with hf_c3:
-            sel_hf_origin = st.multiselect(
-                "Filter Origin",
-                hf_origin_opts,
-                key="hf_filter_origin_ms",
-                placeholder="Semua Origin",
-            )
-        with hf_c4:
-            sel_hf_jenis = st.multiselect(
-                "Filter Jenis",
-                hf_jenis_opts,
-                key="hf_filter_jenis_ms",
-                placeholder="Semua Jenis",
-            )
-        with hf_c5:
-            if st.button("Reset", key="hf_reset_filters", use_container_width=True):
-                st.session_state["hf_filter_po_ms"] = []
-                st.session_state["hf_filter_warna_ms"] = []
-                st.session_state["hf_filter_origin_ms"] = []
-                st.session_state["hf_filter_jenis_ms"] = []
-                st.session_state["hf_tls_active_statuses"] = []
-                st.rerun()
+        sel_hf_po = hf_c1.multiselect("Filter No PO", hf_po_opts, key="hf_filter_po_ms", placeholder="Semua No PO")
+        sel_hf_warna = hf_c2.multiselect("Filter Warna", hf_warna_opts, key="hf_filter_warna_ms", placeholder="Semua Warna")
+        sel_hf_origin = hf_c3.multiselect("Filter Origin", hf_origin_opts, key="hf_filter_origin_ms", placeholder="Semua Origin")
+        sel_hf_jenis = hf_c4.multiselect("Filter Jenis", hf_jenis_opts, key="hf_filter_jenis_ms", placeholder="Semua Jenis")
+        if hf_c5.button("Reset", key="hf_reset_filters", use_container_width=True):
+            for k in ("hf_filter_po_ms", "hf_filter_warna_ms", "hf_filter_origin_ms", "hf_filter_jenis_ms", "hf_tls_active_statuses"):
+                st.session_state[k] = []
+            st.rerun()
 
-        # Dataset setelah 4 filter utama (digunakan untuk menghitung jumlah pada tombol Hijau/Orange/Merah)
         hf_base_view = filter_hf_subset(hf_df, sel_hf_po, sel_hf_warna, sel_hf_origin, sel_hf_jenis)
-
         cnt_hijau = int(hf_base_view["TLS_Hijau"].sum()) if not hf_base_view.empty else 0
         cnt_orange = int(hf_base_view["TLS_Orange"].sum()) if not hf_base_view.empty else 0
         cnt_merah = int(hf_base_view["TLS_Merah"].sum()) if not hf_base_view.empty else 0
 
-        # Filter berdasarkan tombol multi-toggle Hijau / Orange / Merah yang aktif
         active_statuses = list(st.session_state["hf_tls_active_statuses"])
         hf_view = hf_base_view.copy()
         if active_statuses and not hf_view.empty:
@@ -3136,17 +1777,6 @@ def render_page_overview_wip():
                 mask = mask | hf_view["TLS_Merah"]
             hf_view = hf_view[mask]
 
-        # Baris Info + 3 Tombol Multi-Toggle Status (Menyala saat aktif)
-        st.markdown('<div class="tls-toggle-wrap">', unsafe_allow_html=True)
-        ti_info, ti_g, ti_o, ti_r, _ti_sp = st.columns([4.1, 1.05, 1.15, 1.05, 2.65], vertical_alignment="center")
-        with ti_info:
-            status_note = f" • Filter aktif: <b>{', '.join(active_statuses)}</b>" if active_statuses else ""
-            st.markdown(
-                f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO'
-                f' (geser samping di HP){status_note}</div>',
-                unsafe_allow_html=True,
-            )
-
         def _toggle_tls_status(name: str):
             cur = list(st.session_state["hf_tls_active_statuses"])
             if name in cur:
@@ -3156,45 +1786,36 @@ def render_page_overview_wip():
             st.session_state["hf_tls_active_statuses"] = cur
             st.rerun()
 
-        with ti_g:
-            cls_g = "tls-btn-green-on" if "Hijau" in active_statuses else "tls-btn-green-off"
-            st.markdown(f'<div class="{cls_g}">', unsafe_allow_html=True)
-            if st.button(f"Hijau: {format_int(cnt_hijau)}", key="btn_tls_hijau", use_container_width=True):
-                _toggle_tls_status("Hijau")
-            st.markdown("</div>", unsafe_allow_html=True)
-        with ti_o:
-            cls_o = "tls-btn-orange-on" if "Orange" in active_statuses else "tls-btn-orange-off"
-            st.markdown(f'<div class="{cls_o}">', unsafe_allow_html=True)
-            if st.button(f"Orange: {format_int(cnt_orange)}", key="btn_tls_orange", use_container_width=True):
-                _toggle_tls_status("Orange")
-            st.markdown("</div>", unsafe_allow_html=True)
-        with ti_r:
-            cls_r = "tls-btn-red-on" if "Merah" in active_statuses else "tls-btn-red-off"
-            st.markdown(f'<div class="{cls_r}">', unsafe_allow_html=True)
-            if st.button(f"Merah: {format_int(cnt_merah)}", key="btn_tls_merah", use_container_width=True):
-                _toggle_tls_status("Merah")
-            st.markdown("</div>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
+        # Baris Info + 3 Pill Kecil Estetik (st-key langsung menempel ke button)
+        with st.container(key="hf_status_bar"):
+            status_note = f" • Aktif: <b>{', '.join(active_statuses)}</b>" if active_statuses else ""
+            c_txt, c_g, c_o, c_r, _c_sp = st.columns([3.0, 0.85, 0.92, 0.85, 4.38], vertical_alignment="center")
+            with c_txt:
+                st.markdown(f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO{status_note} •</div>', unsafe_allow_html=True)
+            with c_g:
+                k_g = "btn_tls_hijau_on" if "Hijau" in active_statuses else "btn_tls_hijau_off"
+                if st.button(f"● Hijau: {format_int(cnt_hijau)}", key=k_g):
+                    _toggle_tls_status("Hijau")
+            with c_o:
+                k_o = "btn_tls_orange_on" if "Orange" in active_statuses else "btn_tls_orange_off"
+                if st.button(f"● Orange: {format_int(cnt_orange)}", key=k_o):
+                    _toggle_tls_status("Orange")
+            with c_r:
+                k_r = "btn_tls_merah_on" if "Merah" in active_statuses else "btn_tls_merah_off"
+                if st.button(f"● Merah: {format_int(cnt_merah)}", key=k_r):
+                    _toggle_tls_status("Merah")
 
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
-        # ======================================================================
-        # EXPANDER (OPSI B - LIGHT MINIMALIST PILL): 19 GRAFIK LINE CHART
-        # ======================================================================
         st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
         with st.expander("Tren Persentase Hasil Finish & Defect (19 Grafik Line Chart)", expanded=False):
             for i in range(0, len(HF_CHART_SPECS), 3):
-                row_specs = HF_CHART_SPECS[i : i + 3]
-                cols = st.columns(3)
-                for col, (col_key, chart_title, line_color) in zip(cols, row_specs):
+                for col, (col_key, chart_title, line_color) in zip(st.columns(3), HF_CHART_SPECS[i : i + 3]):
                     with col:
                         render_gudang_line_chart(hf_view, col_key, chart_title, line_color)
                 if i + 3 < len(HF_CHART_SPECS):
                     st.markdown('<div style="height:6px;"></div>', unsafe_allow_html=True)
 
-        # ======================================================================
-        # PANEL TRACEABILITY PO (MULTI-SELECT)
-        # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
         tr_col1, tr_col2 = st.columns([4.5, 5.5], vertical_alignment="bottom")
         with tr_col1:
@@ -3202,12 +1823,7 @@ def render_page_overview_wip():
             if "hf_trace_multi_po" not in st.session_state or not isinstance(st.session_state["hf_trace_multi_po"], list):
                 st.session_state["hf_trace_multi_po"] = []
             st.session_state["hf_trace_multi_po"] = [v for v in st.session_state["hf_trace_multi_po"] if v in trace_po_opts]
-            trace_pos = st.multiselect(
-                "Traceability PO (Pilih 1 atau beberapa No PO dari TLS)",
-                trace_po_opts,
-                key="hf_trace_multi_po",
-                placeholder="Pilih No PO...",
-            )
+            trace_pos = st.multiselect("Traceability PO (Pilih 1 atau beberapa No PO dari TLS)", trace_po_opts, key="hf_trace_multi_po", placeholder="Pilih No PO...")
         with tr_col2:
             if not trace_pos:
                 st.caption("Pilih satu atau beberapa **No PO** untuk melihat ringkasan status, rata-rata defect, dan penelusuran asal PO.")
@@ -3217,81 +1833,40 @@ def render_page_overview_wip():
         if trace_pos:
             po_title_str = ", ".join(trace_pos)
             st.markdown(render_trace_scorecards_html(hf_df, trace_pos), unsafe_allow_html=True)
-
-            # --- 22 SCORECARD ANALISA DEFECT HASIL FINISH ---
             defect_items, defect_err = load_tls_defect_metrics(trace_pos)
-            avg_lbl = " (Average % & Total SF)" if len(trace_pos) > 1 else ""
-            st.markdown(
-                f'<div class="trace-section-title" style="margin-top:12px;">'
-                f'Analisa Defect Hasil Finish{avg_lbl} ({po_title_str})'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
+            st.markdown(f'<div class="trace-section-title" style="margin-top:12px;">Analisa Defect Hasil Finish{" (Average % & Total SF)" if len(trace_pos) > 1 else ""} ({po_title_str})</div>', unsafe_allow_html=True)
             if defect_err:
                 st.warning(defect_err)
             st.markdown(render_defect_scorecards_html(defect_items), unsafe_allow_html=True)
 
             t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_pos)
             t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_pos)
-
             col_t1, col_t2 = st.columns([8.2, 3.8], vertical_alignment="top")
             with col_t1:
-                st.markdown(
-                    f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({po_title_str})</div>',
-                    unsafe_allow_html=True,
-                )
+                st.markdown(f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({po_title_str})</div>', unsafe_allow_html=True)
                 if t1_err:
                     st.warning(t1_err)
-                st.markdown(
-                    render_simple_trace_table_html(
-                        ["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size", "Lembar", "SF"],
-                        t1_rows,
-                        max_height=220,
-                        compact=True,
-                    ),
-                    unsafe_allow_html=True,
-                )
-
+                st.markdown(render_simple_trace_table_html(["No PO", "Artikel", "Origin", "Jenis", "Grade Finish", "Thickness", "Size", "Lembar", "SF"], t1_rows, max_height=220, compact=True), unsafe_allow_html=True)
             with col_t2:
-                t2_sheet_info = f" • {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""
-                st.markdown(
-                    f'<div class="trace-section-title">Asal PO Tanning{t2_sheet_info}</div>',
-                    unsafe_allow_html=True,
-                )
+                st.markdown(f'<div class="trace-section-title">Asal PO Tanning{f" • {t2_sheet}" if t2_sheet and t2_sheet != "-" else ""}</div>', unsafe_allow_html=True)
                 if t2_err:
                     st.warning(t2_err)
                 st.markdown(render_tabel_2_chips_html(t2_rows), unsafe_allow_html=True)
 
             t3_keys = list(dict.fromkeys([row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]))
-            st.markdown(
-                f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(t3_keys) if t3_keys else "-"})</div>',
-                unsafe_allow_html=True,
-            )
+            st.markdown(f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(t3_keys) if t3_keys else "-"})</div>', unsafe_allow_html=True)
             t3_rows, t3_err = lookup_tabel_3_rekap_po_tanning(t3_keys)
             if t3_err:
                 st.warning(t3_err)
-            st.markdown(
-                render_simple_trace_table_html(
-                    ["No. TC", "Warna", "Origin", "Grade Pickle", "Thickness", "Size", "Lembar", "SF"],
-                    t3_rows,
-                ),
-                unsafe_allow_html=True,
-            )
+            st.markdown(render_simple_trace_table_html(["No. TC", "Warna", "Origin", "Grade Pickle", "Thickness", "Size", "Lembar", "SF"], t3_rows), unsafe_allow_html=True)
 
             hist_df, hist_errors = load_historis_tls_data()
             for err_msg in hist_errors:
                 st.warning(err_msg)
-
             t1_pks = list(dict.fromkeys([row[0] for row in t1_rows if row and str(row[0]).strip()])) or trace_pos
             t3_pks = list(dict.fromkeys([row[0] for row in t3_rows if row and str(row[0]).strip()])) or t3_keys
             t4_items = collect_tabel_4_tls_items(hist_df, t1_pks, t3_pks)
-
-            st.markdown(
-                f'<div class="trace-section-title" style="margin-top:14px;">'
-                f'Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
+            st.markdown(f'<div class="trace-section-title" style="margin-top:14px;">Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan</div>', unsafe_allow_html=True)
             st.markdown(render_tabel_4_tls_cards_html(t4_items), unsafe_allow_html=True)
 
 
@@ -3300,8 +1875,7 @@ def render_page_overview_wip():
 # ==============================================================================
 def get_col_widths(headers: list, has_tls: bool) -> list:
     raw_weights = ([4.2] if has_tls else []) + [COL_WEIGHTS.get(h.lower(), 11.5) for h in headers]
-    total_w = sum(raw_weights)
-    return [round((w / total_w) * 100, 2) for w in raw_weights]
+    return [round((w / sum(raw_weights)) * 100, 2) for w in raw_weights]
 
 
 def get_tls_cell_html(light_val: str, first_col_val: str) -> str:
@@ -3321,21 +1895,13 @@ def render_stage_table(block: dict) -> str:
     fdf, headers, has_tls = block["fdf"], block["headers"], block["has_tls"]
     n_data_cols = len(headers)
     has_lot_col = any(h.lower() in LOT_COLS for h in headers)
-
-    html = '<div class="stage-wrapper"><table class="wip-table"><colgroup>'
-    html += "".join(f'<col style="width:{w}%;">' for w in get_col_widths(headers, has_tls))
-    html += "</colgroup><thead><tr>"
+    html = '<div class="stage-wrapper"><table class="wip-table"><colgroup>' + "".join(f'<col style="width:{w}%;">' for w in get_col_widths(headers, has_tls)) + "</colgroup><thead><tr>"
     if has_tls:
         html += '<th class="hdr-tls">TLS</th>'
-    if block["name"]:
-        html += f'<th class="hdr-stage">{block["code"]}</th><th class="hdr-stage" colspan="{max(n_data_cols-1,1)}">{block["name"]}</th>'
-    else:
-        html += f'<th class="hdr-stage" colspan="{n_data_cols}">{block["code"]}</th>'
-    html += "</tr><tr>"
+    html += (f'<th class="hdr-stage">{block["code"]}</th><th class="hdr-stage" colspan="{max(n_data_cols-1,1)}">{block["name"]}</th>' if block["name"] else f'<th class="hdr-stage" colspan="{n_data_cols}">{block["code"]}</th>') + "</tr><tr>"
     if has_tls:
         html += '<th class="hdr-col">L</th>'
-    html += "".join(f'<th class="hdr-col" title="{h}">{COMPACT_LABELS.get(h.lower(), h)}</th>' for h in headers)
-    html += '</tr><tr class="sub-row">'
+    html += "".join(f'<th class="hdr-col" title="{h}">{COMPACT_LABELS.get(h.lower(), h)}</th>' for h in headers) + '</tr><tr class="sub-row">'
     if has_tls:
         html += "<td></td>"
     count_placed = False
@@ -3351,7 +1917,6 @@ def render_stage_table(block: dict) -> str:
         else:
             html += "<td></td>"
     html += "</tr></thead><tbody>"
-
     if fdf.empty:
         html += f'<tr><td colspan="{n_data_cols+(1 if has_tls else 0)}" style="color:#C94E4E;font-weight:600;padding:6px;">Kosong / Tidak ada data</td></tr>'
     else:
@@ -3382,59 +1947,29 @@ def render_page_1_page_view():
     if not blocks:
         st.warning("Struktur tabel belum terbaca dari sheet `1 Page View`.")
         st.stop()
-
     all_dfs = [b["df"] for b in blocks if not b["df"].empty]
     combined_df = pd.concat(all_dfs, ignore_index=True).fillna("") if all_dfs else pd.DataFrame()
-
-    st.markdown(
-        '<div class="dash-banner"><div class="dash-banner-title">1 PAGE VIEW — WIP & STOCK MONITORING</div>'
-        '<div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Scorecard & Compact Auto-Fit Tables</div></div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="dash-banner"><div class="dash-banner-title">1 PAGE VIEW — WIP & STOCK MONITORING</div><div class="dash-banner-sub">02. ASI TANNERY DATA CENTER • Scorecard & Compact Auto-Fit Tables</div></div>', unsafe_allow_html=True)
 
     f1, f2, f3, f4, f5, f6 = st.columns([2.2, 1.1, 1.0, 1.0, 1.3, 0.9])
-    with f1:
-        sel_artikel = st.selectbox("Artikel (C6)", get_unique_opts_ci(combined_df, {"artikel"}))
-    with f2:
-        sel_origin = st.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
-    with f3:
-        sel_jenis = st.selectbox("Jenis (C8)", get_unique_opts_ci(combined_df, {"jenis"}))
-    with f4:
-        sel_grade = st.selectbox("Grade (C7)", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
-    with f5:
-        sel_spo = st.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
-    with f6:
-        cols_per_row = st.selectbox("Kolom", [2, 3, 4], index=1)
+    sel_artikel = f1.selectbox("Artikel (C6)", get_unique_opts_ci(combined_df, {"artikel"}))
+    sel_origin = f2.selectbox("Origin", get_unique_opts_ci(combined_df, {"origin"}))
+    sel_jenis = f3.selectbox("Jenis (C8)", get_unique_opts_ci(combined_df, {"jenis"}))
+    sel_grade = f4.selectbox("Grade (C7)", get_unique_opts_ci(combined_df, {"grade", "grade finish"}))
+    sel_spo = f5.selectbox("SPO", get_unique_opts_ci(combined_df, {"spo"}))
+    cols_per_row = f6.selectbox("Kolom", [2, 3, 4], index=1)
 
     is_unfiltered = all(x == "Semua" for x in (sel_artikel, sel_origin, sel_jenis, sel_grade, sel_spo))
-    filter_pairs = [
-        (sel_artikel, {"artikel"}),
-        (sel_origin, {"origin"}),
-        (sel_jenis, {"jenis"}),
-        (sel_grade, {"grade", "grade finish"}),
-        (sel_spo, {"spo"}),
-    ]
-
+    filter_pairs = [(sel_artikel, {"artikel"}), (sel_origin, {"origin"}), (sel_jenis, {"jenis"}), (sel_grade, {"grade", "grade finish"}), (sel_spo, {"spo"})]
     filtered_blocks = []
     for b in blocks:
         fdf = apply_exact_filters(b["df"], filter_pairs)
         has_lot_col = any(h.lower() in LOT_COLS for h in b["headers"])
-        partai_cnt = (
-            b["sheet_sub_lot"]
-            if (is_unfiltered and b["sheet_sub_lot"] is not None)
-            else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
-        )
-        sqft_sum = (
-            b["sheet_sub_sqft"]
-            if (is_unfiltered and b["sheet_sub_sqft"] is not None)
-            else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
-        )
-        qty_sum = float(fdf["_qty_num"].sum()) if not fdf.empty else 0.0
-        filtered_blocks.append({**b, "fdf": fdf, "partai_cnt": partai_cnt, "sqft_sum": sqft_sum, "qty_sum": qty_sum})
+        partai_cnt = b["sheet_sub_lot"] if (is_unfiltered and b["sheet_sub_lot"] is not None) else (int(round(float(fdf["_lot_num"].sum()))) if (has_lot_col and not fdf.empty) else len(fdf))
+        sqft_sum = b["sheet_sub_sqft"] if (is_unfiltered and b["sheet_sub_sqft"] is not None) else (float(fdf["_sqft_num"].sum()) if not fdf.empty else 0.0)
+        filtered_blocks.append({**b, "fdf": fdf, "partai_cnt": partai_cnt, "sqft_sum": sqft_sum, "qty_sum": float(fdf["_qty_num"].sum()) if not fdf.empty else 0.0})
 
-    def collect_kw(blks, kws):
-        return [b for b in blks if any(k in f"{b['code']} {b['name']}".lower() for k in kws)]
-
+    collect_kw = lambda blks, kws: [b for b in blks if any(k in f"{b['code']} {b['name']}".lower() for k in kws)]
     def collect_range(blks, start_kws, end_kws, fb_kws):
         s_i = e_i = None
         for i, b in enumerate(blks):
@@ -3457,20 +1992,15 @@ def render_page_1_page_view():
     k_lot_c15 = parse_int_id(raw_sheet.iat[14, 2]) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 2 else 0
     k_sqft_d15 = float(parse_num(raw_sheet.iat[14, 3])) if raw_sheet.shape[0] > 14 and raw_sheet.shape[1] > 3 else 0.0
     k_blks = collect_kw(filtered_blocks, ["kontainer", "container"])
-    sc3_lot = sum(b["partai_cnt"] for b in k_blks) if (not is_unfiltered and k_blks) else k_lot_c15
-    sc3_sqft = sum(b["sqft_sum"] for b in k_blks) if (not is_unfiltered and k_blks) else k_sqft_d15
-
     sc4 = collect_kw(filtered_blocks, ["stock pickle", "pickle siap turun"])
     sc5 = collect_range(filtered_blocks, ["stock depickle", "depickle"], ["pilling tanning"], ["depickle", "tanning proses", "pilling tanning", "t-1", "t-2", "t-3", "t-4", "t-5"])
     sc6 = collect_kw(filtered_blocks, ["wip tc", "siap turun po retanning"])
     sc7 = collect_range(filtered_blocks, ["stock retanning"], ["hanging"], ["stock retanning", "milling retanning", "retanning", "sammying", "setting", "vacuum", "hanging"])
-    sc7_codes = {b["code"] for b in sc7}
-    sc8 = [b for b in collect_range(filtered_blocks, ["milling"], ["toggle"], ["milling", "staking", "buffing", "dedusting", "toggle"]) if b["code"] not in sc7_codes]
+    sc8 = [b for b in collect_range(filtered_blocks, ["milling"], ["toggle"], ["milling", "staking", "buffing", "dedusting", "toggle"]) if b["code"] not in {x["code"] for x in sc7}]
     sc9 = collect_kw(filtered_blocks, ["f-1", "f-2", "general check", "measuring"])
     sc10 = collect_kw(filtered_blocks, ["gudang"])
-
     stage_scorecards = [
-        {"title": "Kontainer", "lot": sc3_lot, "sqft": sc3_sqft, "sub": "Sel C15 & D15"},
+        {"title": "Kontainer", "lot": sum(b["partai_cnt"] for b in k_blks) if (not is_unfiltered and k_blks) else k_lot_c15, "sqft": sum(b["sqft_sum"] for b in k_blks) if (not is_unfiltered and k_blks) else k_sqft_d15, "sub": "Sel C15 & D15"},
         {"title": "Pickle", "lot": sum(b["partai_cnt"] for b in sc4), "sqft": sum(b["sqft_sum"] for b in sc4), "sub": "Stock Pickle + Siap Turun"},
         {"title": "Tanning", "lot": sum(b["partai_cnt"] for b in sc5), "sqft": sum(b["sqft_sum"] for b in sc5), "sub": "Stock Depickle s/d Pilling Tanning"},
         {"title": "TC", "lot": sum(b["partai_cnt"] for b in sc6), "sqft": sum(b["sqft_sum"] for b in sc6), "sub": "WIP TC + Siap Turun PO Retanning"},
@@ -3479,48 +2009,26 @@ def render_page_1_page_view():
         {"title": "Finishing", "lot": sum(b["partai_cnt"] for b in sc9), "sqft": sum(b["sqft_sum"] for b in sc9), "sub": "F-1..F-7 / General Check + Measuring"},
         {"title": "Gudang", "lot": sum(b["partai_cnt"] for b in sc10), "sqft": sum(b["sqft_sum"] for b in sc10), "sub": "Gudang"},
     ]
-
     t1, t2 = st.columns(2)
-    with t1:
-        st.markdown(f'<div class="sc-main-box"><div class="sc-main-title">Total Lot</div><div class="sc-main-val">{format_int(sum(i["lot"] for i in stage_scorecards))} Lot</div><div class="sc-main-sub">Akumulasi Kontainer s/d Gudang</div></div>', unsafe_allow_html=True)
-    with t2:
-        st.markdown(f'<div class="sc-main-box" style="border-left-color:#B7DABB;"><div class="sc-main-title">Total Sqft</div><div class="sc-main-val">{format_sqft(sum(i["sqft"] for i in stage_scorecards))}</div><div class="sc-main-sub">Akumulasi Kontainer s/d Gudang</div></div>', unsafe_allow_html=True)
-
+    t1.markdown(f'<div class="sc-main-box"><div class="sc-main-title">Total Lot</div><div class="sc-main-val">{format_int(sum(i["lot"] for i in stage_scorecards))} Lot</div><div class="sc-main-sub">Akumulasi Kontainer s/d Gudang</div></div>', unsafe_allow_html=True)
+    t2.markdown(f'<div class="sc-main-box" style="border-left-color:#B7DABB;"><div class="sc-main-title">Total Sqft</div><div class="sc-main-val">{format_sqft(sum(i["sqft"] for i in stage_scorecards))}</div><div class="sc-main-sub">Akumulasi Kontainer s/d Gudang</div></div>', unsafe_allow_html=True)
     st.markdown("<hr>", unsafe_allow_html=True)
     for r_start in range(0, len(stage_scorecards), 4):
         for col, sc in zip(st.columns(4), stage_scorecards[r_start : r_start + 4]):
-            with col:
-                st.markdown(f'<div class="sc-stage-box"><div class="sc-stage-title">{sc["title"]}</div><div class="sc-stage-sqft">{format_sqft(sc["sqft"])}</div><div class="sc-stage-lot">{format_int(sc["lot"])} Lot</div><div class="sc-stage-sub">{sc["sub"]}</div></div>', unsafe_allow_html=True)
+            col.markdown(f'<div class="sc-stage-box"><div class="sc-stage-title">{sc["title"]}</div><div class="sc-stage-sqft">{format_sqft(sc["sqft"])}</div><div class="sc-stage-lot">{format_int(sc["lot"])} Lot</div><div class="sc-stage-sub">{sc["sub"]}</div></div>', unsafe_allow_html=True)
     st.markdown("<hr>", unsafe_allow_html=True)
     for i in range(0, len(filtered_blocks), cols_per_row):
         for col, blk in zip(st.columns(cols_per_row), filtered_blocks[i : i + cols_per_row]):
-            with col:
-                st.markdown(render_stage_table(blk), unsafe_allow_html=True)
+            col.markdown(render_stage_table(blk), unsafe_allow_html=True)
 
 
 # ==============================================================================
 # FLOATING CHATBOT: DOMBING & CHAT USER
 # ==============================================================================
-DEPT_EMAIL_MAP = {
-    "Tim Retanning Huni": "retanning.ccb01@gmail.com",
-    "Tim Retanning Putih": "retanning.ccb03@gmail.com",
-    "Tim Retanning Warna": "retanning.ccb02@gmail.com",
-    "Tim Tanning Huni": "tanning.ccb01@gmail.com",
-    "Tim Tanning Kayu": "tanning.ccb02@gmail.com",
-    "Tim Shaving": "shaving.ccb@gmail.com",
-    "Tim Finishing": "finishing.ccb@gmail.com",
-    "Tim Fleshing": "fleshing.ccb@gmail.com",
-}
+DEPT_EMAIL_MAP = {"Tim Retanning Huni": "retanning.ccb01@gmail.com", "Tim Retanning Putih": "retanning.ccb03@gmail.com", "Tim Retanning Warna": "retanning.ccb02@gmail.com", "Tim Tanning Huni": "tanning.ccb01@gmail.com", "Tim Tanning Kayu": "tanning.ccb02@gmail.com", "Tim Shaving": "shaving.ccb@gmail.com", "Tim Finishing": "finishing.ccb@gmail.com", "Tim Fleshing": "fleshing.ccb@gmail.com"}
 MANUAL_OPTION = "Lainnya (Ketik Email Manual)"
 TWO_WAY_TAB = "Chat 2 Arah"
-CHAT_STEPS = [
-    ("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"),
-    ("bagian", "Kamu dari bagian mana?"),
-    ("po_partai", "Pasti ada masalah ya? tulis nomor partai-nya dulu ya kalau tidak ada kasih strip aja"),
-    ("keluhan", "Apa yang terjadi ?"),
-    ("dari_siapa", "Untuk siapa ini?"),
-    ("email_tujuan", "Mau Saya kirim ke tim mana? Bisa pilih lebih dari satu, atau ketik manual jika tidak ada di daftar yaa!"),
-]
+CHAT_STEPS = [("nama", "Haloo!, Saya teman jauhnya ELON, siapa kamu ?"), ("bagian", "Kamu dari bagian mana?"), ("po_partai", "Pasti ada masalah ya? tulis nomor partai-nya dulu ya kalau tidak ada kasih strip aja"), ("keluhan", "Apa yang terjadi ?"), ("dari_siapa", "Untuk siapa ini?"), ("email_tujuan", "Mau Saya kirim ke tim mana? Bisa pilih lebih dari satu, atau ketik manual jika tidak ada di daftar yaa!")]
 
 
 def is_valid_email(email: str) -> bool:
@@ -3528,9 +2036,7 @@ def is_valid_email(email: str) -> bool:
 
 
 def reset_chatbot():
-    st.session_state["cb_step"] = 0
-    st.session_state["cb_data"] = {}
-    st.session_state["cb_messages"] = [{"role": "assistant", "content": CHAT_STEPS[0][1]}]
+    st.session_state["cb_step"], st.session_state["cb_data"], st.session_state["cb_messages"] = 0, {}, [{"role": "assistant", "content": CHAT_STEPS[0][1]}]
 
 
 def init_chatbot_state():
@@ -3541,8 +2047,7 @@ def init_chatbot_state():
 
 
 def get_gsheet_workbook():
-    sa_info = st.secrets.get("gsheet_service_account", None)
-    log_sheet_id = st.secrets.get("gsheet_log", {}).get("sheet_id", "")
+    sa_info, log_sheet_id = st.secrets.get("gsheet_service_account", None), st.secrets.get("gsheet_log", {}).get("sheet_id", "")
     if not sa_info or not log_sheet_id:
         return None, "Kredensial Google Sheets belum diset di `secrets.toml`."
     import gspread
@@ -3557,18 +2062,10 @@ def send_complaint_email(data: dict) -> tuple[bool, str]:
         recipients = list(dict.fromkeys([e.strip() for e in data.get("email_tujuan", "").split(",") if e.strip()]))
         if not recipients or any(not is_valid_email(e) for e in recipients):
             return False, "Alamat email tujuan tidak valid."
-        now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         msg = MIMEMultipart()
-        msg["From"] = cfg["sender"]
-        msg["To"] = ", ".join(recipients)
+        msg["From"], msg["To"] = cfg["sender"], ", ".join(recipients)
         msg["Subject"] = f"[ASI Tannery] Laporan Keluhan - {data.get('po_partai','-')} ({data.get('bagian','-')})"
-        msg.attach(MIMEText(
-            f"Waktu: {now_str}\nPelapor: {data.get('nama','-')}\nBagian: {data.get('bagian','-')}\n"
-            f"PO/Partai: {data.get('po_partai','-')}\nUntuk Siapa: {data.get('dari_siapa','-')}\n"
-            f"Tujuan: {data.get('tujuan_label','-')}\nKeluhan:\n{data.get('keluhan','-')}\n",
-            "plain",
-            "utf-8",
-        ))
+        msg.attach(MIMEText(f"Waktu: {datetime.datetime.now():%Y-%m-%d %H:%M:%S}\nPelapor: {data.get('nama','-')}\nBagian: {data.get('bagian','-')}\nPO/Partai: {data.get('po_partai','-')}\nUntuk Siapa: {data.get('dari_siapa','-')}\nTujuan: {data.get('tujuan_label','-')}\nKeluhan:\n{data.get('keluhan','-')}\n", "plain", "utf-8"))
         with smtplib.SMTP_SSL(cfg.get("smtp_host", "smtp.gmail.com"), int(cfg.get("smtp_port", 465)), timeout=15) as s:
             s.login(cfg["sender"], cfg["app_password"])
             s.send_message(msg)
@@ -3589,11 +2086,7 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=tab, rows=1000, cols=8)
             ws.append_row(["Timestamp", "Nama Pelapor", "Bagian", "Nomor PO/Partai", "Keluhan", "Email Tujuan", "Status", "Untuk Siapa"])
-        ws.append_row([
-            datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            data.get("nama", "-"), data.get("bagian", "-"), data.get("po_partai", "-"),
-            data.get("keluhan", "-"), data.get("email_tujuan", "-"), "OPEN", data.get("dari_siapa", "-"),
-        ])
+        ws.append_row([f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S}", data.get("nama", "-"), data.get("bagian", "-"), data.get("po_partai", "-"), data.get("keluhan", "-"), data.get("email_tujuan", "-"), "OPEN", data.get("dari_siapa", "-")])
         return True, f"Tersimpan di `{tab}`"
     except Exception as e:
         return False, f"Gagal arsip: {e}"
@@ -3628,7 +2121,7 @@ def append_two_way_message(nama: str, bagian: str, pesan: str) -> tuple[bool, st
         except gspread.WorksheetNotFound:
             ws = sh.add_worksheet(title=TWO_WAY_TAB, rows=2000, cols=4)
             ws.append_row(["Timestamp", "Nama", "Bagian", "Pesan"])
-        ws.append_row([datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), nama, bagian, pesan])
+        ws.append_row([f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S}", nama, bagian, pesan])
         load_two_way_messages.clear()
         return True, ""
     except Exception as e:
@@ -3644,7 +2137,6 @@ def open_dombing_dialog():
         for msg in st.session_state["cb_messages"]:
             with st.chat_message(msg["role"], avatar=MASCOT_IMG_PATH if msg["role"] == "assistant" else None):
                 st.markdown(msg["content"])
-
     step = st.session_state["cb_step"]
     if step < len(CHAT_STEPS):
         field_key, _ = CHAT_STEPS[step]
@@ -3667,8 +2159,7 @@ def open_dombing_dialog():
                 if not emails:
                     st.warning("Pilih minimal 1 tujuan.")
                     return
-                st.session_state["cb_data"]["email_tujuan"] = ", ".join(emails)
-                st.session_state["cb_data"]["tujuan_label"] = ", ".join(labels)
+                st.session_state["cb_data"]["email_tujuan"], st.session_state["cb_data"]["tujuan_label"] = ", ".join(emails), ", ".join(labels)
                 st.session_state["cb_messages"].append({"role": "user", "content": ", ".join(labels)})
                 d = st.session_state["cb_data"]
                 st.session_state["cb_messages"].append({"role": "assistant", "content": f"Periksa kembali:\n- **Nama:** {d.get('nama')}\n- **Bagian:** {d.get('bagian')}\n- **PO/Partai:** {d.get('po_partai')}\n- **Keluhan:** {d.get('keluhan')}\n- **Untuk Siapa:** {d.get('dari_siapa')}\n- **Tujuan:** {d.get('tujuan_label')}"})
@@ -3686,22 +2177,19 @@ def open_dombing_dialog():
                     st.rerun(scope="fragment")
     elif step == len(CHAT_STEPS):
         c1, c2 = st.columns(2)
-        with c1:
-            if st.button("✅ Kirim Laporan", use_container_width=True):
-                d = st.session_state["cb_data"]
-                e_ok, e_msg = send_complaint_email(d)
-                s_ok, s_msg = archive_to_gsheet(d)
-                st.session_state["cb_messages"].append({"role": "assistant", "content": f"**Selesai!**\n- Email: {e_msg}\n- Arsip: {s_msg}"})
-                st.session_state["cb_step"] = len(CHAT_STEPS) + 1
-                st.rerun(scope="fragment")
-        with c2:
-            if st.button("🔄 Ulangi", use_container_width=True):
-                reset_chatbot()
-                st.rerun(scope="fragment")
-    else:
-        if st.button("➕ Buat Laporan Baru", use_container_width=True):
+        if c1.button("✅ Kirim Laporan", use_container_width=True):
+            d = st.session_state["cb_data"]
+            _, e_msg = send_complaint_email(d)
+            _, s_msg = archive_to_gsheet(d)
+            st.session_state["cb_messages"].append({"role": "assistant", "content": f"**Selesai!**\n- Email: {e_msg}\n- Arsip: {s_msg}"})
+            st.session_state["cb_step"] = len(CHAT_STEPS) + 1
+            st.rerun(scope="fragment")
+        if c2.button("🔄 Ulangi", use_container_width=True):
             reset_chatbot()
             st.rerun(scope="fragment")
+    elif st.button("➕ Buat Laporan Baru", use_container_width=True):
+        reset_chatbot()
+        st.rerun(scope="fragment")
 
 
 @st.dialog("Chat User • Tim Tannery")
@@ -3711,40 +2199,30 @@ def open_two_way_chat_dialog():
     user = st.session_state.get("room_user")
     if not user:
         with st.form("tw_id_form"):
-            n = st.text_input("Nama")
-            b = st.text_input("Bagian")
+            n, b = st.text_input("Nama"), st.text_input("Bagian")
             if st.form_submit_button("Masuk ke Chat ➜", use_container_width=True) and n.strip() and b.strip():
                 st.session_state["room_user"] = {"nama": n.strip(), "bagian": b.strip()}
                 st.rerun(scope="fragment")
         return
-
     c1, c2, c3 = st.columns([2.6, 0.9, 1.3], vertical_alignment="center")
-    with c1:
-        st.caption(f"**{user['nama']}** ({user['bagian']})")
-    with c2:
-        if st.button("↻", key="tw_ref", use_container_width=True):
-            load_two_way_messages.clear()
-            st.rerun(scope="fragment")
-    with c3:
-        if st.button("Ganti", key="tw_chg", use_container_width=True):
-            st.session_state["room_user"] = None
-            st.rerun(scope="fragment")
-
+    c1.caption(f"**{user['nama']}** ({user['bagian']})")
+    if c2.button("↻", key="tw_ref", use_container_width=True):
+        load_two_way_messages.clear()
+        st.rerun(scope="fragment")
+    if c3.button("Ganti", key="tw_chg", use_container_width=True):
+        st.session_state["room_user"] = None
+        st.rerun(scope="fragment")
     msgs, err = load_two_way_messages()
     if err:
         st.warning(err)
     else:
         with st.container(height=290, border=True):
             for r in msgs:
-                is_me = str(r.get("Nama", "")).strip().lower() == user["nama"].lower()
-                with st.chat_message("user" if is_me else "assistant"):
+                with st.chat_message("user" if str(r.get("Nama", "")).strip().lower() == user["nama"].lower() else "assistant"):
                     st.markdown(f"**{r.get('Nama','-')}** · *{r.get('Bagian','-')}*  \n{r.get('Pesan','')}")
     with st.form("tw_send_form", clear_on_submit=True):
         cm, cb = st.columns([4, 1.2])
-        with cm:
-            p = st.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan...")
-        with cb:
-            s = st.form_submit_button("Kirim", use_container_width=True)
+        p, s = cm.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan..."), cb.form_submit_button("Kirim", use_container_width=True)
     if s and p.strip():
         ok, em = append_two_way_message(user["nama"], user["bagian"], p.strip())
         if ok:
@@ -3758,17 +2236,14 @@ def render_floating_chatbot():
     with st.popover(" ", use_container_width=False):
         st.markdown('<div class="cb-header"><div style="font-size:20px;">🐑</div><div>Pilih Menu Chat<small>Dombing Bot atau Chat User</small></div></div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
-        with c1:
-            if st.button("🤖 Chat Dombing", key="menu_open_dombing", use_container_width=True):
-                st.session_state["open_dialog_now"] = "dombing"
-                st.rerun()
-        with c2:
-            if st.button("💬 Chat User", key="menu_open_two_way", use_container_width=True):
-                st.session_state["open_dialog_now"] = "two_way"
-                st.rerun()
+        if c1.button("🤖 Chat Dombing", key="menu_open_dombing", use_container_width=True):
+            st.session_state["open_dialog_now"] = "dombing"
+            st.rerun()
+        if c2.button("💬 Chat User", key="menu_open_two_way", use_container_width=True):
+            st.session_state["open_dialog_now"] = "two_way"
+            st.rerun()
 
 
-# --- ROUTING ---
 if selected_page == "Overview WIP":
     render_page_overview_wip()
 else:
