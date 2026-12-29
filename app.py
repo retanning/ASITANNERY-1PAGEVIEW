@@ -279,7 +279,7 @@ st.markdown(
     div[data-testid="stExpanderDetails"] {{ padding: 12px 14px 10px 14px !important; background: #FFFFFF !important; }}
 
     /* ==========================================================
-       TOMBOL PILL SOLID RAPAT (HIJAU / ORANGE / MERAH)
+       TOMBOL PILL RAPAT (SOFT SAAT NONAKTIF, BOLD SAAT AKTIF)
        ========================================================== */
     div.st-key-hf_status_bar [data-testid="stHorizontalBlock"] {{
         display: flex !important;
@@ -307,7 +307,6 @@ st.markdown(
         font-weight: 800 !important;
         letter-spacing: 0.2px !important;
         line-height: 1 !important;
-        color: #FFFFFF !important;
         border: 1.5px solid transparent !important;
         transition: all 0.16s ease !important;
         width: auto !important;
@@ -317,31 +316,60 @@ st.markdown(
         font-weight: 800 !important;
         margin: 0 !important;
         line-height: 1 !important;
-        color: #FFFFFF !important;
     }}
-    /* HIJAU SOLID */
-    div[class*="st-key-btn_tls_hijau_"] button {{
-        background: #2E8B57 !important;
-        border-color: #1E6B40 !important;
+    /* HIJAU: SOFT (OFF) vs BOLD (ON) */
+    div[class*="st-key-btn_tls_hijau_off"] button {{
+        background: #E6F4EC !important;
+        border-color: #9AD0B0 !important;
+        color: #1E6B40 !important;
+    }}
+    div[class*="st-key-btn_tls_hijau_off"] button p {{
+        color: #1E6B40 !important;
     }}
     div[class*="st-key-btn_tls_hijau_on"] button {{
-        box-shadow: 0 0 0 2.5px rgba(46, 139, 87, 0.35), 0 2px 8px rgba(46, 139, 87, 0.5) !important;
+        background: #2E8B57 !important;
+        border-color: #1E6B40 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 7px rgba(46, 139, 87, 0.45) !important;
     }}
-    /* ORANGE SOLID */
-    div[class*="st-key-btn_tls_orange_"] button {{
-        background: #D97724 !important;
-        border-color: #B35A0F !important;
+    div[class*="st-key-btn_tls_hijau_on"] button p {{
+        color: #FFFFFF !important;
+    }}
+    /* ORANGE: SOFT (OFF) vs BOLD (ON) */
+    div[class*="st-key-btn_tls_orange_off"] button {{
+        background: #FFF0E0 !important;
+        border-color: #F0BE8A !important;
+        color: #A8530A !important;
+    }}
+    div[class*="st-key-btn_tls_orange_off"] button p {{
+        color: #A8530A !important;
     }}
     div[class*="st-key-btn_tls_orange_on"] button {{
-        box-shadow: 0 0 0 2.5px rgba(217, 119, 36, 0.35), 0 2px 8px rgba(217, 119, 36, 0.5) !important;
+        background: #D97724 !important;
+        border-color: #B35A0F !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 7px rgba(217, 119, 36, 0.45) !important;
     }}
-    /* MERAH SOLID */
-    div[class*="st-key-btn_tls_merah_"] button {{
-        background: #C93B3B !important;
-        border-color: #9E2626 !important;
+    div[class*="st-key-btn_tls_orange_on"] button p {{
+        color: #FFFFFF !important;
+    }}
+    /* MERAH: SOFT (OFF) vs BOLD (ON) */
+    div[class*="st-key-btn_tls_merah_off"] button {{
+        background: #FDE8E8 !important;
+        border-color: #E8A6A6 !important;
+        color: #A62626 !important;
+    }}
+    div[class*="st-key-btn_tls_merah_off"] button p {{
+        color: #A62626 !important;
     }}
     div[class*="st-key-btn_tls_merah_on"] button {{
-        box-shadow: 0 0 0 2.5px rgba(201, 59, 59, 0.35), 0 2px 8px rgba(201, 59, 59, 0.5) !important;
+        background: #C93B3B !important;
+        border-color: #9E2626 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 7px rgba(201, 59, 59, 0.45) !important;
+    }}
+    div[class*="st-key-btn_tls_merah_on"] button p {{
+        color: #FFFFFF !important;
     }}
 
     /* BADGE DEFECT >= 5% (SEPERTI TOMBOL, TIDAK BISA DIPENCET) */
@@ -1847,11 +1875,10 @@ def render_page_overview_wip():
             defect_pills_html = f'<div class="hf-defect-alert-wrap">{pills}</div>'
 
         with st.container(key="hf_status_bar"):
-            status_note = f" • Aktif: <b>{', '.join(active_statuses)}</b>" if active_statuses else ""
-            c_txt, c_g, c_o, c_r, c_def = st.columns([2.5, 0.7, 0.7, 0.7, 5.4], vertical_alignment="center")
+            c_txt, c_g, c_o, c_r, c_def = st.columns([2.0, 0.7, 0.7, 0.7, 5.9], vertical_alignment="center")
             with c_txt:
                 st.markdown(
-                    f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO{status_note}</div>',
+                    f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO</div>',
                     unsafe_allow_html=True,
                 )
             with c_g:
