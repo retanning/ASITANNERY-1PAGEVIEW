@@ -1867,30 +1867,22 @@ def render_page_overview_wip():
             st.session_state["hf_tls_active_statuses"] = cur
             st.rerun()
 
-        # Susun badge: Susut (jika >= 5%), Downgrade (DC/DD), Upgrade (DR/DS), lalu defect lain (>= 5%)
+        # Susun badge: Downgrade (DD) & Upgrade (DS) di sebelah kiri Susut (hanya %), lalu Susut & defect lain (>= 5%)
         pill_items = []
         if not hf_view.empty:
-            susut_vals = [n for v in hf_view["Susut"] if (n := parse_pct_optional(v)) is not None]
-            if susut_vals:
-                susut_avg = sum(susut_vals) / len(susut_vals)
-                if susut_avg >= 5.0:
-                    pill_items.append(f'<span class="hf-defect-pill">Susut: {format_pct_num(susut_avg)}</span>')
-
-            dg_sf_total = sum(parse_num(v) for v in hf_view["Downgrade SF"])
             dg_pct_vals = [n for v in hf_view["Downgrade Pct"] if (n := parse_pct_optional(v)) is not None]
             dg_pct_disp = format_pct_num(sum(dg_pct_vals) / len(dg_pct_vals)) if dg_pct_vals else "0,00%"
             pill_items.append(
-                f'<span class="hf-defect-pill hf-downgrade-pill">Downgrade: {dg_pct_disp} ({format_sqft(dg_sf_total)} SF)</span>'
+                f'<span class="hf-defect-pill hf-downgrade-pill">Downgrade: {dg_pct_disp}</span>'
             )
 
-            ug_sf_total = sum(parse_num(v) for v in hf_view["Upgrade SF"])
             ug_pct_vals = [n for v in hf_view["Upgrade Pct"] if (n := parse_pct_optional(v)) is not None]
             ug_pct_disp = format_pct_num(sum(ug_pct_vals) / len(ug_pct_vals)) if ug_pct_vals else "0,00%"
             pill_items.append(
-                f'<span class="hf-defect-pill hf-upgrade-pill">Upgrade: {ug_pct_disp} ({format_sqft(ug_sf_total)} SF)</span>'
+                f'<span class="hf-defect-pill hf-upgrade-pill">Upgrade: {ug_pct_disp}</span>'
             )
 
-            for col_key, _chart_title, _color in HF_CHART_SPECS[4:]:
+            for col_key, _chart_title, _color in HF_CHART_SPECS[3:]:
                 vals = [
                     n for v in hf_view[col_key]
                     if (n := parse_pct_optional(v)) is not None
