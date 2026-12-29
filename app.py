@@ -979,7 +979,6 @@ def parse_int_id(val) -> int:
     s = str(val).strip()
     if not s or s.startswith("#"):
         return 0
-    # Jika terdapat keduanya titik dan koma, tentukan pemisah desimal di bagian akhir
     if "," in s and "." in s:
         if s.rfind(",") > s.rfind("."):
             s = s.replace(".", "").replace(",", ".")
@@ -989,7 +988,6 @@ def parse_int_id(val) -> int:
             return int(round(float(s)))
         except ValueError:
             return 0
-    # Jika hanya ada titik: '1.250' -> ribuan (3 digit setelah titik), '125.00' -> desimal
     if "." in s:
         parts = s.split(".")
         if len(parts) == 2 and len(parts[1]) in (1, 2):
@@ -1002,7 +1000,6 @@ def parse_int_id(val) -> int:
             return int(round(float(s)))
         except ValueError:
             return 0
-    # Jika hanya ada koma: '1,250' -> ribuan, '125,00' -> desimal
     if "," in s:
         parts = s.split(",")
         if len(parts) == 2 and len(parts[1]) in (1, 2):
@@ -1033,6 +1030,30 @@ def parse_pct_value(val: str) -> float:
     return num
 
 
+def parse_pct_optional(val: str) -> float | None:
+    """Mengembalikan nilai persen (0..100+) atau None jika sel kosong/error/strip."""
+    if pd.isna(val):
+        return None
+    s = str(val).strip()
+    if not s or s.lower() == "nan" or s.startswith("#") or s == "-":
+        return None
+    is_pct_sign = "%" in s
+    s_clean = s.replace("%", "").strip()
+    if not s_clean:
+        return None
+    if "," in s_clean and "." in s_clean:
+        s_clean = s_clean.replace(".", "").replace(",", ".") if s_clean.rfind(",") > s_clean.rfind(".") else s_clean.replace(",", "")
+    elif "," in s_clean:
+        s_clean = s_clean.replace(",", ".") if len(s_clean.split(",")[-1]) in (1, 2) else s_clean.replace(",", "")
+    try:
+        num = float(s_clean)
+    except ValueError:
+        return None
+    if not is_pct_sign and 0 < abs(num) <= 1:
+        num *= 100.0
+    return num
+
+
 def format_sqft(val: float) -> str:
     return f"{val:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -1041,11 +1062,15 @@ def format_int(val: float) -> str:
     return f"{int(round(val)):,}".replace(",", ".")
 
 
-def format_pct_display(val: str) -> str:
-    s = str(val).strip()
-    if not s or s.lower() == "nan" or s.startswith("#"):
+def format_pct_num(val: float) -> str:
+    return f"{val:,.2f}%".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def avg_pct_display(values) -> str:
+    nums = [n for v in values if (n := parse_pct_optional(v)) is not None]
+    if not nums:
         return "-"
-    return s
+    return format_pct_num(sum(nums) / len(nums))
 
 
 def col_to_idx_0(col_letter: str) -> int:
@@ -1522,11 +1547,11 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
     )
 
 
-def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
-    target = norm_po_key(selected_po)
+def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_pos: list[str]) -> str:
+    targets = {norm_po_key(p) for p in selected_pos if str(p).strip()}
     matched = (
-        hf_df[hf_df["No PO"].fillna("").astype(str).map(norm_po_key) == target]
-        if not hf_df.empty else pd.DataFrame()
+        hf_df[hf_df["No PO"].fillna("").astype(str).map(norm_po_key).isin(targets)]
+        if (not hf_df.empty and targets) else pd.DataFrame()
     )
 
     if matched.empty:
@@ -1541,57 +1566,64 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
             '</div>'
         )
 
-    p_on = bool(matched["TLS_Hijau"].any())
-    q_on = bool(matched["TLS_Orange"].any())
-    r_on = bool(matched["TLS_Merah"].any())
-    tls_list = []
-    if r_on:
-        tls_list.append("Merah")
-    if q_on:
-        tls_list.append("Orange")
-    if p_on:
-        tls_list.append("Hijau")
-    tls_text = ", ".join(tls_list) if tls_list else "-"
-    if r_on:
-        tls_card_cls = "trace-kpi-merah"
-    elif q_on:
-        tls_card_cls = "trace-kpi-orange"
-    elif p_on:
-        tls_card_cls = "trace-kpi-hijau"
-    else:
+    # Jika pilih lebih dari 1 PO -> Status TLS dan Kewajaran menjadi strip (-)
+    if len(targets) > 1:
+        tls_text = "-"
         tls_card_cls = ""
-
-    w1_on = bool(matched["Wajar_1"].any())
-    w2_on = bool(matched["Wajar_2"].any())
-    tw_on = bool(matched["Tidak_Wajar"].any())
-    kw_list = []
-    if w1_on:
-        kw_list.append("Wajar 1")
-    if w2_on:
-        kw_list.append("Wajar 2")
-    if tw_on:
-        kw_list.append("Tidak Wajar")
-    kw_text = ", ".join(kw_list) if kw_list else "-"
-    if tw_on:
-        kw_card_cls = "trace-kpi-merah"
-    elif w2_on:
-        kw_card_cls = "trace-kpi-orange"
-    elif w1_on:
-        kw_card_cls = "trace-kpi-hijau"
-    else:
+        kw_text = "-"
         kw_card_cls = ""
+    else:
+        p_on = bool(matched["TLS_Hijau"].any())
+        q_on = bool(matched["TLS_Orange"].any())
+        r_on = bool(matched["TLS_Merah"].any())
+        tls_list = []
+        if r_on:
+            tls_list.append("Merah")
+        if q_on:
+            tls_list.append("Orange")
+        if p_on:
+            tls_list.append("Hijau")
+        tls_text = ", ".join(tls_list) if tls_list else "-"
+        if r_on:
+            tls_card_cls = "trace-kpi-merah"
+        elif q_on:
+            tls_card_cls = "trace-kpi-orange"
+        elif p_on:
+            tls_card_cls = "trace-kpi-hijau"
+        else:
+            tls_card_cls = ""
 
-    def first_non_empty(series: pd.Series) -> str:
-        for v in series:
-            disp = format_pct_display(v)
-            if disp != "-":
-                return disp
-        return "-"
+        w1_on = bool(matched["Wajar_1"].any())
+        w2_on = bool(matched["Wajar_2"].any())
+        tw_on = bool(matched["Tidak_Wajar"].any())
+        kw_list = []
+        if w1_on:
+            kw_list.append("Wajar 1")
+        if w2_on:
+            kw_list.append("Wajar 2")
+        if tw_on:
+            kw_list.append("Tidak Wajar")
+        kw_text = ", ".join(kw_list) if kw_list else "-"
+        if tw_on:
+            kw_card_cls = "trace-kpi-merah"
+        elif w2_on:
+            kw_card_cls = "trace-kpi-orange"
+        elif w1_on:
+            kw_card_cls = "trace-kpi-hijau"
+        else:
+            kw_card_cls = ""
 
-    gd_a = first_non_empty(matched["Gudang A"])
-    gd_re = first_non_empty(matched["Gudang Re"])
-    gd_o = first_non_empty(matched["Gudang O"])
-    susut = first_non_empty(matched["Susut"])
+    # Average untuk Gudang A, Gudang Re, Gudang O, dan %Susut
+    gd_a = avg_pct_display(matched["Gudang A"])
+    gd_re = avg_pct_display(matched["Gudang Re"])
+    gd_o = avg_pct_display(matched["Gudang O"])
+    susut = avg_pct_display(matched["Susut"])
+
+    is_multi = len(targets) > 1
+    lbl_gd_a = "Gudang A (Avg)" if is_multi else "Gudang A"
+    lbl_gd_re = "Gudang Re (Avg)" if is_multi else "Gudang Re"
+    lbl_gd_o = "Gudang O (Avg)" if is_multi else "Gudang O"
+    lbl_susut = "%Susut (Avg)" if is_multi else "%Susut"
 
     return (
         '<div class="trace-kpi-grid">'
@@ -1604,36 +1636,37 @@ def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_po: str) -> str:
         f'<div class="trace-kpi-val" title="{kw_text}">{kw_text}</div>'
         '</div>'
         '<div class="trace-kpi-card">'
-        '<div class="trace-kpi-lbl">Gudang A</div>'
+        f'<div class="trace-kpi-lbl">{lbl_gd_a}</div>'
         f'<div class="trace-kpi-val">{gd_a}</div>'
         '</div>'
         '<div class="trace-kpi-card">'
-        '<div class="trace-kpi-lbl">Gudang Re</div>'
+        f'<div class="trace-kpi-lbl">{lbl_gd_re}</div>'
         f'<div class="trace-kpi-val">{gd_re}</div>'
         '</div>'
         '<div class="trace-kpi-card">'
-        '<div class="trace-kpi-lbl">Gudang O</div>'
+        f'<div class="trace-kpi-lbl">{lbl_gd_o}</div>'
         f'<div class="trace-kpi-val">{gd_o}</div>'
         '</div>'
         '<div class="trace-kpi-card trace-kpi-susut">'
-        '<div class="trace-kpi-lbl">%Susut</div>'
+        f'<div class="trace-kpi-lbl">{lbl_susut}</div>'
         f'<div class="trace-kpi-val">{susut}</div>'
         '</div>'
         '</div>'
     )
 
 
-def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
+def load_tls_defect_metrics(selected_pos: list[str]) -> tuple[list[dict], str | None]:
     """
     Membaca 22 defect hasil finish dari Google Sheet TLS sesuai mapping kolom eksplisit
-    pada DEFECT_COLUMN_MAP (SF dan %), mencocokkan No PO di Kolom B mulai baris 10.
+    pada DEFECT_COLUMN_MAP (SF dijumlahkan, % dihitung rata-rata) untuk seluruh No PO terpilih.
     """
     try:
         raw = load_csv_raw_cached(EXPORT_TLS_HF_URL)
     except Exception as e:
         return [], f"Gagal membaca data defect dari sheet TLS: {e}"
 
-    if raw.empty:
+    target_set = {norm_po_key(p) for p in selected_pos if str(p).strip()}
+    if raw.empty or not target_set:
         return [], None
 
     def safe_cell(r: int, c: int) -> str:
@@ -1643,10 +1676,9 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
         return ""
 
     c_po = col_to_idx_0("B")
-    target_po = norm_po_key(selected_po)
     matched_rows = [
         r for r in range(9, raw.shape[0])
-        if norm_po_key(safe_cell(r, c_po)) == target_po
+        if norm_po_key(safe_cell(r, c_po)) in target_set
     ]
 
     if not matched_rows:
@@ -1659,23 +1691,24 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
 
         sf_total = sum(parse_num(safe_cell(r, c_sf)) for r in matched_rows)
 
-        pct_raw = "-"
+        pct_vals = []
         for r in matched_rows:
-            v = safe_cell(r, c_pct)
-            if v and not v.startswith("#"):
-                pct_raw = v
-                break
+            p_num = parse_pct_optional(safe_cell(r, c_pct))
+            if p_num is not None:
+                pct_vals.append(p_num)
 
-        pct_num = parse_pct_value(pct_raw)
-        pct_disp = pct_raw if pct_raw != "-" else "0,00%"
-        if "%" not in pct_disp and pct_raw != "-":
-            pct_disp = f"{pct_num:,.2f}%".replace(",", "X").replace(".", ",").replace("X", ".")
+        if pct_vals:
+            pct_avg = sum(pct_vals) / len(pct_vals)
+            pct_disp = format_pct_num(pct_avg)
+        else:
+            pct_avg = 0.0
+            pct_disp = "0,00%"
 
         items.append({
             "label": label,
             "sf": sf_total,
             "pct_disp": pct_disp,
-            "pct_num": pct_num,
+            "pct_num": pct_avg,
         })
 
     return items, None
@@ -1683,7 +1716,7 @@ def load_tls_defect_metrics(selected_po: str) -> tuple[list[dict], str | None]:
 
 def render_defect_scorecards_html(items: list[dict]) -> str:
     if not items:
-        return '<div class="trace-empty-banner">Data analisa defect tidak ditemukan untuk No PO ini.</div>'
+        return '<div class="trace-empty-banner">Data analisa defect tidak ditemukan untuk No PO yang dipilih.</div>'
 
     cards_html = ""
     for it in items:
@@ -1757,13 +1790,16 @@ def render_tabel_2_chips_html(t2_rows: list[list[str]]) -> str:
     return f'<div class="t2-chip-panel">{chips_html}</div>'
 
 
-def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str | None]:
+def lookup_tabel_1_po_retanning(selected_pos: list[str]) -> tuple[list[list[str]], str | None]:
+    target_set = {norm_po_key(p) for p in selected_pos if str(p).strip()}
+    if not target_set:
+        return [], None
+
     try:
         raw = fetch_csv_raw_safe(GVIZ_MASTER_PO_RET_URL)
     except Exception as e:
         return [], f"Gagal membaca Master PO Retanning (`{MASTER_PO_RET_SHEET}`): {e}"
 
-    target = norm_po_key(selected_po)
     c_f = col_to_idx_0("F")
     c_i, c_j, c_l, c_m, c_n, c_p, c_q, c_s = map(col_to_idx_0, ("I", "J", "L", "M", "N", "P", "Q", "S"))
 
@@ -1772,11 +1808,12 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
 
     rows = []
     for r in range(1, raw.shape[0]):
-        if norm_po_key(safe(r, c_f)) == target:
+        pk_val = safe(r, c_f)
+        if norm_po_key(pk_val) in target_set:
             lbr_raw = safe(r, c_l)
             sf_raw = safe(r, c_m)
             rows.append([
-                selected_po,
+                pk_val,
                 safe(r, c_i),
                 safe(r, c_j),
                 safe(r, c_n),
@@ -1789,47 +1826,55 @@ def lookup_tabel_1_po_retanning(selected_po: str) -> tuple[list[list[str]], str 
     return rows, None
 
 
-def lookup_tabel_2_tc_wb(primary_key: str) -> tuple[list[list[str]], str, str | None]:
-    po_clean = primary_key.strip()
-    prefix = po_clean[0].upper() if po_clean else ""
+def lookup_tabel_2_tc_wb(primary_keys: list[str]) -> tuple[list[list[str]], str, str | None]:
+    clean_keys = []
+    seen_pk = set()
+    for pk in primary_keys:
+        p = str(pk).strip()
+        if p and norm_po_key(p) not in seen_pk:
+            seen_pk.add(norm_po_key(p))
+            clean_keys.append(p)
 
-    if prefix == "C":
-        url, sheet_name = GVIZ_MASTER_TC_URL, MASTER_TCWB_SHEET_TC
-    elif prefix == "B":
-        url, sheet_name = GVIZ_MASTER_WB_URL, MASTER_TCWB_SHEET_WB
-    else:
-        return [[po_clean, "-"]], "-", None
+    if not clean_keys:
+        return [], "-", None
 
-    try:
-        raw = fetch_csv_raw_safe(url)
-    except Exception as e:
-        return [], sheet_name, f"Gagal membaca sheet `{sheet_name}`: {e}"
+    tc_targets = {norm_po_key(p) for p in clean_keys if p[0].upper() == "C"}
+    wb_targets = {norm_po_key(p) for p in clean_keys if p[0].upper() == "B"}
 
-    target = norm_po_key(po_clean)
-    c_c = col_to_idx_0("C")
-    c_j = col_to_idx_0("J")
-
-    def safe(r: int, c: int) -> str:
-        return str(raw.iat[r, c]).strip() if (r < raw.shape[0] and c < raw.shape[1]) else ""
-
+    sheets_used = []
+    errors = []
     rows = []
-    seen = set()
-    for r in range(0, raw.shape[0]):
-        if norm_po_key(safe(r, c_c)) == target:
-            raw_hasil = safe(r, c_j)
-            tokens = split_po_tokens(raw_hasil)
-            if not tokens:
-                if "-" not in seen:
-                    seen.add("-")
-                    rows.append([po_clean, "-"])
-            else:
-                for tok in tokens:
-                    tk = norm_po_key(tok)
-                    if tk not in seen:
-                        seen.add(tk)
-                        rows.append([po_clean, tok])
+    seen_tok = set()
 
-    return rows, sheet_name, None
+    def scan_sheet(url: str, sheet_name: str, targets: set[str]):
+        if not targets:
+            return
+        sheets_used.append(sheet_name)
+        try:
+            raw = fetch_csv_raw_safe(url)
+        except Exception as e:
+            errors.append(f"Gagal membaca sheet `{sheet_name}`: {e}")
+            return
+        c_c = col_to_idx_0("C")
+        c_j = col_to_idx_0("J")
+        for r in range(0, raw.shape[0]):
+            if r >= raw.shape[0] or c_c >= raw.shape[1]:
+                continue
+            pk_val = str(raw.iat[r, c_c]).strip()
+            if norm_po_key(pk_val) in targets:
+                raw_hasil = str(raw.iat[r, c_j]).strip() if c_j < raw.shape[1] else ""
+                for tok in split_po_tokens(raw_hasil):
+                    tk = norm_po_key(tok)
+                    if tk not in seen_tok:
+                        seen_tok.add(tk)
+                        rows.append([pk_val, tok])
+
+    scan_sheet(GVIZ_MASTER_TC_URL, MASTER_TCWB_SHEET_TC, tc_targets)
+    scan_sheet(GVIZ_MASTER_WB_URL, MASTER_TCWB_SHEET_WB, wb_targets)
+
+    sheet_label = " + ".join(sheets_used) if sheets_used else "-"
+    err_msg = " | ".join(errors) if errors else None
+    return rows, sheet_label, err_msg
 
 
 def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[str]], str | None]:
@@ -2672,30 +2717,37 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # PANEL TRACEABILITY PO
+        # PANEL TRACEABILITY PO (MULTI-SELECT)
         # ======================================================================
         st.markdown('<div class="sc-row-divider" style="margin:18px 0 12px 0;"></div>', unsafe_allow_html=True)
-        tr_col1, tr_col2 = st.columns([3.2, 6.8], vertical_alignment="bottom")
+        tr_col1, tr_col2 = st.columns([4.5, 5.5], vertical_alignment="bottom")
         with tr_col1:
-            single_po_opts = [""] + unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else [""]
-            trace_po = st.selectbox(
-                "Traceability PO (Pilih 1 No PO dari TLS)",
-                single_po_opts,
-                format_func=lambda x: "-- Pilih 1 No PO --" if x == "" else x,
-                key="hf_trace_single_po",
+            trace_po_opts = unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else []
+            if "hf_trace_multi_po" not in st.session_state or not isinstance(st.session_state["hf_trace_multi_po"], list):
+                st.session_state["hf_trace_multi_po"] = []
+            st.session_state["hf_trace_multi_po"] = [v for v in st.session_state["hf_trace_multi_po"] if v in trace_po_opts]
+            trace_pos = st.multiselect(
+                "Traceability PO (Pilih 1 atau beberapa No PO dari TLS)",
+                trace_po_opts,
+                key="hf_trace_multi_po",
+                placeholder="Pilih No PO...",
             )
         with tr_col2:
-            if not trace_po:
-                st.caption("Pilih satu **No PO** untuk melihat ringkasan status dan penelusuran asal PO.")
+            if not trace_pos:
+                st.caption("Pilih satu atau beberapa **No PO** untuk melihat ringkasan status, rata-rata defect, dan penelusuran asal PO.")
+            elif len(trace_pos) > 1:
+                st.caption(f"Menampilkan gabungan **{len(trace_pos)} PO**. Status TLS & Kewajaran diset **`-`**, metrik persen dihitung **Average**.")
 
-        if trace_po:
-            st.markdown(render_trace_scorecards_html(hf_df, trace_po), unsafe_allow_html=True)
+        if trace_pos:
+            po_title_str = ", ".join(trace_pos)
+            st.markdown(render_trace_scorecards_html(hf_df, trace_pos), unsafe_allow_html=True)
 
             # --- 22 SCORECARD ANALISA DEFECT HASIL FINISH ---
-            defect_items, defect_err = load_tls_defect_metrics(trace_po)
+            defect_items, defect_err = load_tls_defect_metrics(trace_pos)
+            avg_lbl = " (Average % & Total SF)" if len(trace_pos) > 1 else ""
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:12px;">'
-                f'Analisa Defect Hasil Finish ({trace_po})'
+                f'Analisa Defect Hasil Finish{avg_lbl} ({po_title_str})'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -2703,13 +2755,13 @@ def render_page_overview_wip():
                 st.warning(defect_err)
             st.markdown(render_defect_scorecards_html(defect_items), unsafe_allow_html=True)
 
-            t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_po)
-            t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_po)
+            t1_rows, t1_err = lookup_tabel_1_po_retanning(trace_pos)
+            t2_rows, t2_sheet, t2_err = lookup_tabel_2_tc_wb(trace_pos)
 
             col_t1, col_t2 = st.columns([8.2, 3.8], vertical_alignment="top")
             with col_t1:
                 st.markdown(
-                    f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({trace_po})</div>',
+                    f'<div class="trace-section-title">Tabel 1 — Info PO Retanning ({po_title_str})</div>',
                     unsafe_allow_html=True,
                 )
                 if t1_err:
@@ -2734,9 +2786,9 @@ def render_page_overview_wip():
                     st.warning(t2_err)
                 st.markdown(render_tabel_2_chips_html(t2_rows), unsafe_allow_html=True)
 
-            t3_keys = [row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]
+            t3_keys = list(dict.fromkeys([row[1] for row in t2_rows if len(row) > 1 and str(row[1]).strip() not in ("", "-")]))
             st.markdown(
-                f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(dict.fromkeys(t3_keys)) if t3_keys else "-"})</div>',
+                f'<div class="trace-section-title" style="margin-top:14px;">Tabel 3 — Rekap PO Tanning ({", ".join(t3_keys) if t3_keys else "-"})</div>',
                 unsafe_allow_html=True,
             )
             t3_rows, t3_err = lookup_tabel_3_rekap_po_tanning(t3_keys)
@@ -2754,7 +2806,7 @@ def render_page_overview_wip():
             for err_msg in hist_errors:
                 st.warning(err_msg)
 
-            t1_pks = list(dict.fromkeys([row[0] for row in t1_rows if row and str(row[0]).strip()])) or [trace_po]
+            t1_pks = list(dict.fromkeys([row[0] for row in t1_rows if row and str(row[0]).strip()])) or trace_pos
             t3_pks = list(dict.fromkeys([row[0] for row in t3_rows if row and str(row[0]).strip()])) or t3_keys
             t4_items = collect_tabel_4_tls_items(hist_df, t1_pks, t3_pks)
 
