@@ -279,8 +279,25 @@ st.markdown(
     div[data-testid="stExpanderDetails"] {{ padding: 12px 14px 10px 14px !important; background: #FFFFFF !important; }}
 
     /* ==========================================================
-       TOMBOL PILL KECIL & MODERN (ST-KEY) UNTUK HIJAU/ORANGE/MERAH
+       TOMBOL PILL SOLID RAPAT (HIJAU / ORANGE / MERAH)
        ========================================================== */
+    div.st-key-hf_status_bar [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.28rem !important;
+        flex-wrap: nowrap !important;
+    }}
+    div.st-key-hf_status_bar [data-testid="stColumn"] {{
+        width: auto !important;
+        flex: 0 0 auto !important;
+        min-width: fit-content !important;
+    }}
+    div.st-key-hf_status_bar [data-testid="stColumn"]:last-child {{
+        margin-left: auto !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+    }}
     div[class*="st-key-btn_tls_"] button {{
         border-radius: 999px !important;
         padding: 0 11px !important;
@@ -290,6 +307,8 @@ st.markdown(
         font-weight: 800 !important;
         letter-spacing: 0.2px !important;
         line-height: 1 !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid transparent !important;
         transition: all 0.16s ease !important;
         width: auto !important;
     }}
@@ -298,50 +317,56 @@ st.markdown(
         font-weight: 800 !important;
         margin: 0 !important;
         line-height: 1 !important;
+        color: #FFFFFF !important;
     }}
-    /* HIJAU */
-    div[class*="st-key-btn_tls_hijau_off"] button {{
-        background: #EFF8F3 !important; color: #24784B !important;
-        border: 1px solid #96CCA9 !important; box-shadow: none !important;
-    }}
-    div[class*="st-key-btn_tls_hijau_off"] button:hover {{
-        background: #DCF2E5 !important; border-color: #2E8B57 !important;
+    /* HIJAU SOLID */
+    div[class*="st-key-btn_tls_hijau_"] button {{
+        background: #2E8B57 !important;
+        border-color: #1E6B40 !important;
     }}
     div[class*="st-key-btn_tls_hijau_on"] button {{
-        background: #2E8B57 !important; color: #FFFFFF !important;
-        border: 1px solid #1E6B40 !important;
-        box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.24), 0 2px 8px rgba(46, 139, 87, 0.45) !important;
+        box-shadow: 0 0 0 2.5px rgba(46, 139, 87, 0.35), 0 2px 8px rgba(46, 139, 87, 0.5) !important;
     }}
-    /* ORANGE */
-    div[class*="st-key-btn_tls_orange_off"] button {{
-        background: #FFF6EE !important; color: #B45A14 !important;
-        border: 1px solid #E9B98D !important; box-shadow: none !important;
-    }}
-    div[class*="st-key-btn_tls_orange_off"] button:hover {{
-        background: #FDE5CE !important; border-color: #D97724 !important;
+    /* ORANGE SOLID */
+    div[class*="st-key-btn_tls_orange_"] button {{
+        background: #D97724 !important;
+        border-color: #B35A0F !important;
     }}
     div[class*="st-key-btn_tls_orange_on"] button {{
-        background: #D97724 !important; color: #FFFFFF !important;
-        border: 1px solid #B35A0F !important;
-        box-shadow: 0 0 0 2px rgba(217, 119, 36, 0.24), 0 2px 8px rgba(217, 119, 36, 0.45) !important;
+        box-shadow: 0 0 0 2.5px rgba(217, 119, 36, 0.35), 0 2px 8px rgba(217, 119, 36, 0.5) !important;
     }}
-    /* MERAH */
-    div[class*="st-key-btn_tls_merah_off"] button {{
-        background: #FFF2F2 !important; color: #A62E2E !important;
-        border: 1px solid #E4A6A6 !important; box-shadow: none !important;
-    }}
-    div[class*="st-key-btn_tls_merah_off"] button:hover {{
-        background: #FADADA !important; border-color: #C93B3B !important;
+    /* MERAH SOLID */
+    div[class*="st-key-btn_tls_merah_"] button {{
+        background: #C93B3B !important;
+        border-color: #9E2626 !important;
     }}
     div[class*="st-key-btn_tls_merah_on"] button {{
-        background: #C93B3B !important; color: #FFFFFF !important;
-        border: 1px solid #9E2626 !important;
-        box-shadow: 0 0 0 2px rgba(201, 59, 59, 0.24), 0 2px 8px rgba(201, 59, 59, 0.45) !important;
+        box-shadow: 0 0 0 2.5px rgba(201, 59, 59, 0.35), 0 2px 8px rgba(201, 59, 59, 0.5) !important;
     }}
-    /* Rapikan baris info + pill di atas tabel */
-    div.st-key-hf_status_bar [data-testid="stHorizontalBlock"] {{
-        gap: 0.35rem !important;
-        align-items: center !important;
+
+    /* BADGE DEFECT >= 5% (SEPERTI TOMBOL, TIDAK BISA DIPENCET) */
+    .hf-defect-alert-wrap {{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 5px;
+    }}
+    .hf-defect-pill {{
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #7A1C1C;
+        color: #FFFFFF;
+        font-size: 10.3px;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: default;
+        user-select: none;
+        letter-spacing: 0.2px;
+        box-shadow: 0 1px 4px rgba(122, 28, 28, 0.28);
     }}
 
     /* Header & Badge Avg untuk 19 Line Chart */
@@ -1800,23 +1825,50 @@ def render_page_overview_wip():
             st.session_state["hf_tls_active_statuses"] = cur
             st.rerun()
 
+        # Hitung rata-rata defect (mulai dari Susut s/d Beda Jenis) yang >= 5%
+        alert_defects = []
+        if not hf_view.empty:
+            for col_key, _chart_title, _color in HF_CHART_SPECS[3:]:
+                vals = [
+                    n for v in hf_view[col_key]
+                    if (n := parse_pct_optional(v)) is not None
+                ]
+                if vals:
+                    avg_v = sum(vals) / len(vals)
+                    if avg_v >= 5.0:
+                        alert_defects.append((col_key, avg_v))
+
+        defect_pills_html = ""
+        if alert_defects:
+            pills = "".join(
+                f'<span class="hf-defect-pill">{name}: {format_pct_num(val)}</span>'
+                for name, val in alert_defects
+            )
+            defect_pills_html = f'<div class="hf-defect-alert-wrap">{pills}</div>'
+
         with st.container(key="hf_status_bar"):
             status_note = f" • Aktif: <b>{', '.join(active_statuses)}</b>" if active_statuses else ""
-            c_txt, c_g, c_o, c_r, _c_sp = st.columns([3.0, 0.85, 0.92, 0.85, 4.38], vertical_alignment="center")
+            c_txt, c_g, c_o, c_r, c_def = st.columns([2.5, 0.7, 0.7, 0.7, 5.4], vertical_alignment="center")
             with c_txt:
-                st.markdown(f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO{status_note} •</div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO{status_note}</div>',
+                    unsafe_allow_html=True,
+                )
             with c_g:
                 k_g = "btn_tls_hijau_on" if "Hijau" in active_statuses else "btn_tls_hijau_off"
-                if st.button(f"● Hijau: {format_int(cnt_hijau)}", key=k_g):
+                if st.button(f"Hijau: {format_int(cnt_hijau)}", key=k_g):
                     _toggle_tls_status("Hijau")
             with c_o:
                 k_o = "btn_tls_orange_on" if "Orange" in active_statuses else "btn_tls_orange_off"
-                if st.button(f"● Orange: {format_int(cnt_orange)}", key=k_o):
+                if st.button(f"Orange: {format_int(cnt_orange)}", key=k_o):
                     _toggle_tls_status("Orange")
             with c_r:
                 k_r = "btn_tls_merah_on" if "Merah" in active_statuses else "btn_tls_merah_off"
-                if st.button(f"● Merah: {format_int(cnt_merah)}", key=k_r):
+                if st.button(f"Merah: {format_int(cnt_merah)}", key=k_r):
                     _toggle_tls_status("Merah")
+            with c_def:
+                if defect_pills_html:
+                    st.markdown(defect_pills_html, unsafe_allow_html=True)
 
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
