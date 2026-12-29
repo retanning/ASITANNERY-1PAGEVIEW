@@ -7,6 +7,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -398,6 +399,39 @@ st.markdown(
     .ov-sum-minor {{ border: 1.5px solid #C9A21A; border-top: 3.5px solid #C9A21A; color: #6E5200; background: linear-gradient(180deg, #FFFDF2 0%, #FCF3C7 100%); box-shadow: 0 4px 12px rgba(201, 162, 26, 0.38); }}
     .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
     .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
+
+    /* Header & Badge Avg untuk 3 Line Chart (Ingrade, Gudang Re, Gudang O) */
+    .hf-chart-hdr {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #F4F8FA;
+        border: 1px solid #D5E1E8;
+        border-left: 4px solid #123458;
+        border-radius: 7px;
+        padding: 6px 10px;
+        margin-bottom: 6px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }}
+    .hf-chart-title {{
+        font-size: 12px;
+        font-weight: 800;
+        color: #123458;
+        letter-spacing: 0.25px;
+    }}
+    .hf-chart-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 900;
+        padding: 2.5px 9px;
+        border-radius: 999px;
+        color: #FFFFFF;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }}
 
     /* Mini Scorecard Strip di atas Tabel 1 (Traceability PO) */
     .trace-kpi-grid {{
@@ -1534,6 +1568,19 @@ def render_tls_hf_badge_html(p_on: bool, q_on: bool, r_on: bool) -> str:
     return " ".join(badges)
 
 
+def render_kewajaran_badge_html(w1_on: bool, w2_on: bool, tw_on: bool) -> str:
+    badges = []
+    if w1_on:
+        badges.append('<span class="badge-tls-green">Wajar 1</span>')
+    if w2_on:
+        badges.append('<span class="badge-tls-orange">Wajar 2</span>')
+    if tw_on:
+        badges.append('<span class="badge-tls-red">Tidak Wajar</span>')
+    if not badges:
+        return "-"
+    return " ".join(badges)
+
+
 def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
     if df.empty:
         return '<div class="sc-tls-safe-note" style="padding:18px;font-size:12px;">Tidak ada data yang sesuai dengan filter.</div>'
@@ -1550,6 +1597,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
         ("Lembar", ""),
         ("Sqft", ""),
         ("TLS", ""),
+        ("Kewajaran", ""),
     ]
     thead_html = "".join(
         f"<th class='{cls}'>{lbl}</th>" if cls else f"<th>{lbl}</th>"
@@ -1565,6 +1613,9 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
         tls_html = render_tls_hf_badge_html(
             bool(row["TLS_Hijau"]), bool(row["TLS_Orange"]), bool(row["TLS_Merah"])
         )
+        kw_html = render_kewajaran_badge_html(
+            bool(row["Wajar_1"]), bool(row["Wajar_2"]), bool(row["Tidak_Wajar"])
+        )
         body_rows += (
             "<tr>"
             f"<td class='hist-sticky-1'>{row['No PO']}</td>"
@@ -1578,6 +1629,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
             f"<td class='hist-num'>{lbr_disp}</td>"
             f"<td class='hist-num'>{sqft_disp}</td>"
             f"<td class='hist-nowrap'>{tls_html}</td>"
+            f"<td class='hist-nowrap'>{kw_html}</td>"
             "</tr>"
         )
 
@@ -1587,6 +1639,119 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
         f'<tbody>{body_rows}</tbody>'
         '</table></div>'
     )
+
+
+def render_gudang_line_chart(
+    df: pd.DataFrame,
+    value_col: str,
+    title: str,
+    line_color: str,
+) -> None:
+    """Merender header dengan badge Avg % diikuti Line Chart Altair + garis putus-putus rata-rata."""
+    points = []
+    if not df.empty:
+        for idx, (_, row) in enumerate(df.iterrows()):
+            val = parse_pct_optional(row.get(value_col, ""))
+            if val is not None:
+                points.append({
+                    "No PO": str(row.get("No PO", "")).strip(),
+                    "Warna": str(row.get("Warna", "")).strip(),
+                    "Origin": str(row.get("Origin", "")).strip(),
+                    "Nilai": round(val, 2),
+                    "Label": format_pct_num(val),
+                    "_order": idx,
+                })
+
+    if not points:
+        st.markdown(
+            f'<div class="hf-chart-hdr" style="border-left-color:{line_color};">'
+            f'<span class="hf-chart-title">{title}</span>'
+            f'<span class="hf-chart-badge" style="background:{line_color};">Avg: -</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown('<div class="trace-empty-banner" style="padding:18px 10px;">Tidak ada data persen</div>', unsafe_allow_html=True)
+        return
+
+    chart_df = pd.DataFrame(points)
+    avg_val = float(chart_df["Nilai"].mean())
+    avg_disp = format_pct_num(avg_val)
+    n_pts = len(chart_df)
+
+    st.markdown(
+        f'<div class="hf-chart-hdr" style="border-left-color:{line_color};">'
+        f'<span class="hf-chart-title">{title}</span>'
+        f'<span class="hf-chart-badge" style="background:{line_color};">Avg: {avg_disp}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    po_order = chart_df.sort_values("_order")["No PO"].tolist()
+
+    base = alt.Chart(chart_df).encode(
+        x=alt.X(
+            "No PO:N",
+            sort=po_order,
+            title=None,
+            axis=alt.Axis(
+                labels=(n_pts <= 20),
+                labelAngle=-45,
+                labelFontSize=9.5,
+                ticks=(n_pts <= 20),
+            ),
+        ),
+        y=alt.Y(
+            "Nilai:Q",
+            title=None,
+            scale=alt.Scale(zero=False),
+            axis=alt.Axis(format=".1f", labelFontSize=10),
+        ),
+    )
+
+    line_layer = base.mark_line(
+        color=line_color,
+        strokeWidth=2.4,
+        point=alt.OverlayMarkDef(color=line_color, size=42 if n_pts <= 20 else 24),
+    ).encode(
+        tooltip=[
+            alt.Tooltip("No PO:N", title="No PO"),
+            alt.Tooltip("Warna:N", title="Warna"),
+            alt.Tooltip("Origin:N", title="Origin"),
+            alt.Tooltip("Label:N", title=f"{title} (%)"),
+        ]
+    )
+
+    avg_df = pd.DataFrame([{"avg": avg_val, "avg_label": avg_disp}])
+    avg_rule = (
+        alt.Chart(avg_df)
+        .mark_rule(color="#C93B3B", strokeDash=[5, 4], strokeWidth=1.8)
+        .encode(
+            y="avg:Q",
+            tooltip=[alt.Tooltip("avg_label:N", title=f"Rata-rata {title}")],
+        )
+    )
+
+    layers = [line_layer, avg_rule]
+
+    # Tampilkan data label % di titik grafik hanya jika <= 20 data points
+    if n_pts <= 20:
+        text_layer = base.mark_text(
+            align="center",
+            baseline="bottom",
+            dy=-8,
+            fontSize=9.5,
+            fontWeight="bold",
+            color="#123458",
+        ).encode(text="Label:N")
+        layers.append(text_layer)
+
+    chart = (
+        alt.layer(*layers)
+        .properties(height=230)
+        .configure_view(stroke="#DCE2E6", strokeWidth=1)
+        .configure_axis(gridColor="#EAEFF2")
+    )
+    st.altair_chart(chart, use_container_width=True)
 
 
 def render_trace_scorecards_html(hf_df: pd.DataFrame, selected_pos: list[str]) -> str:
@@ -2697,7 +2862,7 @@ def render_page_overview_wip():
         if hf_err:
             st.error(hf_err)
 
-        hf_c1, hf_c2, hf_c3, hf_c4, hf_c5 = st.columns([1.8, 1.6, 1.2, 1.4, 0.7], vertical_alignment="bottom")
+        hf_c1, hf_c2, hf_c3, hf_c4, hf_c5 = st.columns([1.8, 1.8, 1.3, 1.2, 0.7], vertical_alignment="bottom")
         with hf_c1:
             hf_po_opts = unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else []
             if "hf_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_po_ms"], list):
@@ -2721,6 +2886,17 @@ def render_page_overview_wip():
                 placeholder="Semua Warna",
             )
         with hf_c3:
+            hf_origin_opts = unique_exact_opts_multi(hf_df["Origin"]) if not hf_df.empty else []
+            if "hf_filter_origin_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_origin_ms"], list):
+                st.session_state["hf_filter_origin_ms"] = []
+            st.session_state["hf_filter_origin_ms"] = [v for v in st.session_state["hf_filter_origin_ms"] if v in hf_origin_opts]
+            sel_hf_origin = st.multiselect(
+                "Filter Origin",
+                hf_origin_opts,
+                key="hf_filter_origin_ms",
+                placeholder="Semua Origin",
+            )
+        with hf_c4:
             hf_jenis_opts = unique_exact_opts_multi(hf_df["Jenis"]) if not hf_df.empty else []
             if "hf_filter_jenis_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_jenis_ms"], list):
                 st.session_state["hf_filter_jenis_ms"] = []
@@ -2731,22 +2907,12 @@ def render_page_overview_wip():
                 key="hf_filter_jenis_ms",
                 placeholder="Semua Jenis",
             )
-        with hf_c4:
-            hf_tls_opts = ["Hijau", "Orange", "Merah", "Kosong"]
-            if "hf_filter_tls_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_tls_ms"], list):
-                st.session_state["hf_filter_tls_ms"] = []
-            sel_hf_tls = st.multiselect(
-                "Filter TLS",
-                hf_tls_opts,
-                key="hf_filter_tls_ms",
-                placeholder="Semua TLS",
-            )
         with hf_c5:
             if st.button("Reset", key="hf_reset_filters", use_container_width=True):
                 st.session_state["hf_filter_po_ms"] = []
                 st.session_state["hf_filter_warna_ms"] = []
+                st.session_state["hf_filter_origin_ms"] = []
                 st.session_state["hf_filter_jenis_ms"] = []
-                st.session_state["hf_filter_tls_ms"] = []
                 st.rerun()
 
         hf_view = hf_df.copy()
@@ -2756,20 +2922,12 @@ def render_page_overview_wip():
         if sel_hf_warna and not hf_view.empty:
             t_wrn = {norm_exact(v) for v in sel_hf_warna}
             hf_view = hf_view[hf_view["Warna"].str.strip().str.lower().isin(t_wrn)]
+        if sel_hf_origin and not hf_view.empty:
+            t_ori = {norm_exact(v) for v in sel_hf_origin}
+            hf_view = hf_view[hf_view["Origin"].str.strip().str.lower().isin(t_ori)]
         if sel_hf_jenis and not hf_view.empty:
             t_jns = {norm_exact(v) for v in sel_hf_jenis}
             hf_view = hf_view[hf_view["Jenis"].str.strip().str.lower().isin(t_jns)]
-        if sel_hf_tls and not hf_view.empty:
-            mask = pd.Series(False, index=hf_view.index)
-            if "Hijau" in sel_hf_tls:
-                mask = mask | hf_view["TLS_Hijau"]
-            if "Orange" in sel_hf_tls:
-                mask = mask | hf_view["TLS_Orange"]
-            if "Merah" in sel_hf_tls:
-                mask = mask | hf_view["TLS_Merah"]
-            if "Kosong" in sel_hf_tls:
-                mask = mask | (~hf_view["TLS_Hijau"] & ~hf_view["TLS_Orange"] & ~hf_view["TLS_Merah"])
-            hf_view = hf_view[mask]
 
         cnt_hijau = int(hf_view["TLS_Hijau"].sum()) if not hf_view.empty else 0
         cnt_orange = int(hf_view["TLS_Orange"].sum()) if not hf_view.empty else 0
@@ -2782,6 +2940,18 @@ def render_page_overview_wip():
             unsafe_allow_html=True,
         )
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
+
+        # ======================================================================
+        # 3 LINE CHART DALAM 1 BARIS: INGRADE, GUDANG RE, GUDANG O
+        # ======================================================================
+        st.markdown('<div class="trace-section-title" style="margin-top:14px;">Tren Persentase Hasil Finish (Ingrade, Gudang Re, Gudang O)</div>', unsafe_allow_html=True)
+        ch_col1, ch_col2, ch_col3 = st.columns(3)
+        with ch_col1:
+            render_gudang_line_chart(hf_view, "Gudang A", "Ingrade (%)", "#123458")
+        with ch_col2:
+            render_gudang_line_chart(hf_view, "Gudang Re", "Gudang Re (%)", "#4E8D9C")
+        with ch_col3:
+            render_gudang_line_chart(hf_view, "Gudang O", "Gudang O (%)", "#2E7D57")
 
         # ======================================================================
         # PANEL TRACEABILITY PO (MULTI-SELECT)
