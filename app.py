@@ -430,6 +430,123 @@ st.markdown(
     .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
     .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
 
+    /* ==========================================================
+       OPSI B: LIGHT MINIMALIST PILL UNTUK EXPANDER GRAFIK
+       ========================================================== */
+    div[data-testid="stExpander"] {{
+        border: 1.5px solid #4E8D9C !important;
+        border-radius: 12px !important;
+        background: #FFFFFF !important;
+        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.06) !important;
+        overflow: hidden !important;
+    }}
+    div[data-testid="stExpander"] details > summary {{
+        background: #FFFFFF !important;
+        color: #123458 !important;
+        padding: 11px 16px !important;
+        border-radius: 10px !important;
+        font-weight: 800 !important;
+        font-size: 13px !important;
+        transition: background-color 0.2s ease, color 0.2s ease !important;
+    }}
+    div[data-testid="stExpander"] details > summary:hover {{
+        background: #EEF5F7 !important;
+        color: #123458 !important;
+    }}
+    div[data-testid="stExpander"] details[open] > summary {{
+        background: #F4F9FA !important;
+        border-bottom: 1px solid #D5E4E8 !important;
+        border-radius: 10px 10px 0 0 !important;
+    }}
+    div[data-testid="stExpander"] details > summary svg {{
+        width: 20px !important;
+        height: 20px !important;
+        color: #4E8D9C !important;
+        fill: #4E8D9C !important;
+        stroke: #4E8D9C !important;
+        transition: transform 0.22s ease !important;
+    }}
+    div[data-testid="stExpander"] details > summary:hover svg {{
+        color: #123458 !important;
+        fill: #123458 !important;
+    }}
+    div[data-testid="stExpanderDetails"] {{
+        padding: 12px 14px 10px 14px !important;
+        background: #FFFFFF !important;
+    }}
+
+    /* ==========================================================
+       TOMBOL MULTI-TOGGLE TLS (HIJAU / ORANGE / MERAH)
+       ========================================================== */
+    .tls-toggle-wrap div.stButton > button {{
+        border-radius: 999px !important;
+        padding: 3px 12px !important;
+        min-height: 29px !important;
+        height: 29px !important;
+        font-size: 11.2px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.2px !important;
+        transition: all 0.18s ease !important;
+        line-height: 1 !important;
+    }}
+    /* Hijau */
+    .tls-btn-green-off div.stButton > button {{
+        background: #F1F8F4 !important;
+        color: #2E7D57 !important;
+        border: 1.5px solid #9CCBB0 !important;
+        box-shadow: none !important;
+        opacity: 0.82;
+    }}
+    .tls-btn-green-off div.stButton > button:hover {{
+        opacity: 1;
+        border-color: #2E8B57 !important;
+    }}
+    .tls-btn-green-on div.stButton > button {{
+        background: linear-gradient(180deg, #32A067 0%, #24784B 100%) !important;
+        color: #FFFFFF !important;
+        border: 2px solid #FFFFFF !important;
+        box-shadow: 0 0 0 2px #2E8B57, 0 0 12px rgba(46, 139, 87, 0.65) !important;
+        opacity: 1;
+    }}
+    /* Orange */
+    .tls-btn-orange-off div.stButton > button {{
+        background: #FFF6EE !important;
+        color: #B45A14 !important;
+        border: 1.5px solid #E9B98D !important;
+        box-shadow: none !important;
+        opacity: 0.82;
+    }}
+    .tls-btn-orange-off div.stButton > button:hover {{
+        opacity: 1;
+        border-color: #D97724 !important;
+    }}
+    .tls-btn-orange-on div.stButton > button {{
+        background: linear-gradient(180deg, #EB8A34 0%, #C46312 100%) !important;
+        color: #FFFFFF !important;
+        border: 2px solid #FFFFFF !important;
+        box-shadow: 0 0 0 2px #D97724, 0 0 12px rgba(217, 119, 36, 0.65) !important;
+        opacity: 1;
+    }}
+    /* Merah */
+    .tls-btn-red-off div.stButton > button {{
+        background: #FFF2F2 !important;
+        color: #A62E2E !important;
+        border: 1.5px solid #E4A6A6 !important;
+        box-shadow: none !important;
+        opacity: 0.82;
+    }}
+    .tls-btn-red-off div.stButton > button:hover {{
+        opacity: 1;
+        border-color: #C93B3B !important;
+    }}
+    .tls-btn-red-on div.stButton > button {{
+        background: linear-gradient(180deg, #E04B4B 0%, #B42828 100%) !important;
+        color: #FFFFFF !important;
+        border: 2px solid #FFFFFF !important;
+        box-shadow: 0 0 0 2px #C93B3B, 0 0 12px rgba(201, 59, 59, 0.65) !important;
+        opacity: 1;
+    }}
+
     /* Header & Badge Avg untuk 19 Line Chart */
     .hf-chart-hdr {{
         display: flex;
@@ -647,11 +764,12 @@ st.markdown(
     .badge-tls-orange {{ background: #D97724; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
     .badge-tls-red {{ background: #C93B3B; color: #FFF; font-weight: 800; padding: 2px 8px; border-radius: 8px; font-size: 9.5px; white-space: nowrap; display: inline-block; }}
 
-    /* Tabel TLS & Traceability + Freeze Kolom No PO & Warna */
+    /* Tabel TLS & Traceability + Freeze HANYA Kolom No PO (Supaya Nyaman Digeser di HP) */
     .hist-table-wrap {{
         width: 100%;
         max-height: 620px;
         overflow: auto;
+        -webkit-overflow-scrolling: touch;
         border: 1.5px solid #123458;
         border-radius: 8px;
         background: #FFFFFF;
@@ -661,6 +779,7 @@ st.markdown(
         width: 100%;
         max-height: 335px;
         overflow: auto;
+        -webkit-overflow-scrolling: touch;
         border: 1.5px solid #123458;
         border-radius: 8px;
         background: #FFFFFF;
@@ -714,34 +833,29 @@ st.markdown(
         padding: 4px 6px;
     }}
 
-    /* Proporsi Lebar Kolom Khusus Tabel TLS Hasil Finish */
+    /* Freeze HANYA Kolom NO PO */
     table.hist-tls-table th.hist-sticky-1,
     table.hist-tls-table td.hist-sticky-1 {{
         position: sticky;
         left: 0;
-        width: 120px;
-        min-width: 120px;
-        max-width: 120px;
+        width: 118px;
+        min-width: 118px;
+        max-width: 118px;
         z-index: 2;
         white-space: nowrap;
         text-align: center;
         font-weight: 700;
-    }}
-    table.hist-tls-table th.hist-sticky-2,
-    table.hist-tls-table td.hist-sticky-2 {{
-        position: sticky;
-        left: 120px;
-        width: 245px;
-        min-width: 245px;
-        max-width: 245px;
-        z-index: 2;
-        text-align: left;
         box-shadow: 3px 0 6px -2px rgba(18, 52, 88, 0.22);
     }}
-    table.hist-tls-table thead th.hist-sticky-1,
-    table.hist-tls-table thead th.hist-sticky-2 {{
+    table.hist-tls-table thead th.hist-sticky-1 {{
         z-index: 5;
         background: #123458;
+    }}
+    table.hist-tls-table th.hf-col-warna,
+    table.hist-tls-table td.hf-col-warna {{
+        min-width: 215px;
+        max-width: 255px;
+        text-align: left;
     }}
     .hf-col-tight {{
         white-space: nowrap;
@@ -764,7 +878,7 @@ st.markdown(
         font-size: 12px;
         font-weight: 700;
         color: #123458;
-        margin: 4px 0 8px 2px;
+        margin: 2px 0 4px 2px;
     }}
 
     /* Traceability Panel */
@@ -1542,10 +1656,10 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_siz = col_to_idx_0("J")
     c_lbr = col_to_idx_0("K")
     c_sf = col_to_idx_0("L")
-    c_o = col_to_idx_0("O")
     c_p = col_to_idx_0("P")
     c_q = col_to_idx_0("Q")
     c_r = col_to_idx_0("R")
+    c_o = col_to_idx_0("O")
     c_u = col_to_idx_0("U")
     c_aj = col_to_idx_0("AJ")
     c_cf = col_to_idx_0("CF")
@@ -1652,7 +1766,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
 
     headers = [
         ("No PO", "hist-sticky-1"),
-        ("Warna", "hist-sticky-2"),
+        ("Warna", "hf-col-warna"),
         ("Origin", "hf-col-tight"),
         ("Jenis", ""),
         ("Grade Finish", "hf-col-tight"),
@@ -1684,7 +1798,7 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
         body_rows += (
             "<tr>"
             f"<td class='hist-sticky-1'>{row['No PO']}</td>"
-            f"<td class='hist-sticky-2'>{row['Warna']}</td>"
+            f"<td class='hf-col-warna'>{row['Warna']}</td>"
             f"<td class='hf-col-tight'>{row['Origin']}</td>"
             f"<td class='hist-nowrap'>{row['Jenis']}</td>"
             f"<td class='hf-col-tight'>{row['Grade Finish']}</td>"
@@ -2921,12 +3035,51 @@ def render_page_overview_wip():
         if hf_err:
             st.error(hf_err)
 
+        # Inisialisasi state filter (termasuk multi-toggle TLS status)
+        for k in ("hf_filter_po_ms", "hf_filter_warna_ms", "hf_filter_origin_ms", "hf_filter_jenis_ms", "hf_tls_active_statuses"):
+            if k not in st.session_state or not isinstance(st.session_state[k], list):
+                st.session_state[k] = []
+
+        def filter_hf_subset(
+            df_in: pd.DataFrame,
+            po_list: list[str],
+            wrn_list: list[str],
+            ori_list: list[str],
+            jns_list: list[str],
+        ) -> pd.DataFrame:
+            out = df_in
+            if po_list and not out.empty:
+                t_po = {norm_exact(v) for v in po_list}
+                out = out[out["No PO"].str.strip().str.lower().isin(t_po)]
+            if wrn_list and not out.empty:
+                t_wrn = {norm_exact(v) for v in wrn_list}
+                out = out[out["Warna"].str.strip().str.lower().isin(t_wrn)]
+            if ori_list and not out.empty:
+                t_ori = {norm_exact(v) for v in ori_list}
+                out = out[out["Origin"].str.strip().str.lower().isin(t_ori)]
+            if jns_list and not out.empty:
+                t_jns = {norm_exact(v) for v in jns_list}
+                out = out[out["Jenis"].str.strip().str.lower().isin(t_jns)]
+            return out
+
+        cur_po = list(st.session_state["hf_filter_po_ms"])
+        cur_wrn = list(st.session_state["hf_filter_warna_ms"])
+        cur_ori = list(st.session_state["hf_filter_origin_ms"])
+        cur_jns = list(st.session_state["hf_filter_jenis_ms"])
+
+        # Cascading Options: setiap filter hanya menampilkan pilihan yang relevan dengan filter lainnya
+        hf_po_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, [], cur_wrn, cur_ori, cur_jns)["No PO"]) if not hf_df.empty else []
+        hf_warna_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, cur_po, [], cur_ori, cur_jns)["Warna"]) if not hf_df.empty else []
+        hf_origin_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, cur_po, cur_wrn, [], cur_jns)["Origin"]) if not hf_df.empty else []
+        hf_jenis_opts = unique_exact_opts_multi(filter_hf_subset(hf_df, cur_po, cur_wrn, cur_ori, [])["Jenis"]) if not hf_df.empty else []
+
+        st.session_state["hf_filter_po_ms"] = [v for v in cur_po if v in hf_po_opts]
+        st.session_state["hf_filter_warna_ms"] = [v for v in cur_wrn if v in hf_warna_opts]
+        st.session_state["hf_filter_origin_ms"] = [v for v in cur_ori if v in hf_origin_opts]
+        st.session_state["hf_filter_jenis_ms"] = [v for v in cur_jns if v in hf_jenis_opts]
+
         hf_c1, hf_c2, hf_c3, hf_c4, hf_c5 = st.columns([1.8, 1.8, 1.3, 1.2, 0.7], vertical_alignment="bottom")
         with hf_c1:
-            hf_po_opts = unique_exact_opts_multi(hf_df["No PO"]) if not hf_df.empty else []
-            if "hf_filter_po_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_po_ms"], list):
-                st.session_state["hf_filter_po_ms"] = []
-            st.session_state["hf_filter_po_ms"] = [v for v in st.session_state["hf_filter_po_ms"] if v in hf_po_opts]
             sel_hf_po = st.multiselect(
                 "Filter No PO",
                 hf_po_opts,
@@ -2934,10 +3087,6 @@ def render_page_overview_wip():
                 placeholder="Semua No PO",
             )
         with hf_c2:
-            hf_warna_opts = unique_exact_opts_multi(hf_df["Warna"]) if not hf_df.empty else []
-            if "hf_filter_warna_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_warna_ms"], list):
-                st.session_state["hf_filter_warna_ms"] = []
-            st.session_state["hf_filter_warna_ms"] = [v for v in st.session_state["hf_filter_warna_ms"] if v in hf_warna_opts]
             sel_hf_warna = st.multiselect(
                 "Filter Warna",
                 hf_warna_opts,
@@ -2945,10 +3094,6 @@ def render_page_overview_wip():
                 placeholder="Semua Warna",
             )
         with hf_c3:
-            hf_origin_opts = unique_exact_opts_multi(hf_df["Origin"]) if not hf_df.empty else []
-            if "hf_filter_origin_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_origin_ms"], list):
-                st.session_state["hf_filter_origin_ms"] = []
-            st.session_state["hf_filter_origin_ms"] = [v for v in st.session_state["hf_filter_origin_ms"] if v in hf_origin_opts]
             sel_hf_origin = st.multiselect(
                 "Filter Origin",
                 hf_origin_opts,
@@ -2956,10 +3101,6 @@ def render_page_overview_wip():
                 placeholder="Semua Origin",
             )
         with hf_c4:
-            hf_jenis_opts = unique_exact_opts_multi(hf_df["Jenis"]) if not hf_df.empty else []
-            if "hf_filter_jenis_ms" not in st.session_state or not isinstance(st.session_state["hf_filter_jenis_ms"], list):
-                st.session_state["hf_filter_jenis_ms"] = []
-            st.session_state["hf_filter_jenis_ms"] = [v for v in st.session_state["hf_filter_jenis_ms"] if v in hf_jenis_opts]
             sel_hf_jenis = st.multiselect(
                 "Filter Jenis",
                 hf_jenis_opts,
@@ -2972,38 +3113,75 @@ def render_page_overview_wip():
                 st.session_state["hf_filter_warna_ms"] = []
                 st.session_state["hf_filter_origin_ms"] = []
                 st.session_state["hf_filter_jenis_ms"] = []
+                st.session_state["hf_tls_active_statuses"] = []
                 st.rerun()
 
-        hf_view = hf_df.copy()
-        if sel_hf_po and not hf_view.empty:
-            t_po = {norm_exact(v) for v in sel_hf_po}
-            hf_view = hf_view[hf_view["No PO"].str.strip().str.lower().isin(t_po)]
-        if sel_hf_warna and not hf_view.empty:
-            t_wrn = {norm_exact(v) for v in sel_hf_warna}
-            hf_view = hf_view[hf_view["Warna"].str.strip().str.lower().isin(t_wrn)]
-        if sel_hf_origin and not hf_view.empty:
-            t_ori = {norm_exact(v) for v in sel_hf_origin}
-            hf_view = hf_view[hf_view["Origin"].str.strip().str.lower().isin(t_ori)]
-        if sel_hf_jenis and not hf_view.empty:
-            t_jns = {norm_exact(v) for v in sel_hf_jenis}
-            hf_view = hf_view[hf_view["Jenis"].str.strip().str.lower().isin(t_jns)]
+        # Dataset setelah 4 filter utama (digunakan untuk menghitung jumlah pada tombol Hijau/Orange/Merah)
+        hf_base_view = filter_hf_subset(hf_df, sel_hf_po, sel_hf_warna, sel_hf_origin, sel_hf_jenis)
 
-        cnt_hijau = int(hf_view["TLS_Hijau"].sum()) if not hf_view.empty else 0
-        cnt_orange = int(hf_view["TLS_Orange"].sum()) if not hf_view.empty else 0
-        cnt_merah = int(hf_view["TLS_Merah"].sum()) if not hf_view.empty else 0
-        st.markdown(
-            f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO (scroll untuk lihat semua, tampilan 10 baris) • '
-            f'<span class="badge-tls-green">Hijau: {format_int(cnt_hijau)}</span> '
-            f'<span class="badge-tls-orange">Orange: {format_int(cnt_orange)}</span> '
-            f'<span class="badge-tls-red">Merah: {format_int(cnt_merah)}</span></div>',
-            unsafe_allow_html=True,
-        )
+        cnt_hijau = int(hf_base_view["TLS_Hijau"].sum()) if not hf_base_view.empty else 0
+        cnt_orange = int(hf_base_view["TLS_Orange"].sum()) if not hf_base_view.empty else 0
+        cnt_merah = int(hf_base_view["TLS_Merah"].sum()) if not hf_base_view.empty else 0
+
+        # Filter berdasarkan tombol multi-toggle Hijau / Orange / Merah yang aktif
+        active_statuses = list(st.session_state["hf_tls_active_statuses"])
+        hf_view = hf_base_view.copy()
+        if active_statuses and not hf_view.empty:
+            mask = pd.Series(False, index=hf_view.index)
+            if "Hijau" in active_statuses:
+                mask = mask | hf_view["TLS_Hijau"]
+            if "Orange" in active_statuses:
+                mask = mask | hf_view["TLS_Orange"]
+            if "Merah" in active_statuses:
+                mask = mask | hf_view["TLS_Merah"]
+            hf_view = hf_view[mask]
+
+        # Baris Info + 3 Tombol Multi-Toggle Status (Menyala saat aktif)
+        st.markdown('<div class="tls-toggle-wrap">', unsafe_allow_html=True)
+        ti_info, ti_g, ti_o, ti_r, _ti_sp = st.columns([4.1, 1.05, 1.15, 1.05, 2.65], vertical_alignment="center")
+        with ti_info:
+            status_note = f" • Filter aktif: <b>{', '.join(active_statuses)}</b>" if active_statuses else ""
+            st.markdown(
+                f'<div class="hist-count-info">Menampilkan <b>{format_int(len(hf_view))}</b> baris PO'
+                f' (geser samping di HP){status_note}</div>',
+                unsafe_allow_html=True,
+            )
+
+        def _toggle_tls_status(name: str):
+            cur = list(st.session_state["hf_tls_active_statuses"])
+            if name in cur:
+                cur.remove(name)
+            else:
+                cur.append(name)
+            st.session_state["hf_tls_active_statuses"] = cur
+            st.rerun()
+
+        with ti_g:
+            cls_g = "tls-btn-green-on" if "Hijau" in active_statuses else "tls-btn-green-off"
+            st.markdown(f'<div class="{cls_g}">', unsafe_allow_html=True)
+            if st.button(f"Hijau: {format_int(cnt_hijau)}", key="btn_tls_hijau", use_container_width=True):
+                _toggle_tls_status("Hijau")
+            st.markdown("</div>", unsafe_allow_html=True)
+        with ti_o:
+            cls_o = "tls-btn-orange-on" if "Orange" in active_statuses else "tls-btn-orange-off"
+            st.markdown(f'<div class="{cls_o}">', unsafe_allow_html=True)
+            if st.button(f"Orange: {format_int(cnt_orange)}", key="btn_tls_orange", use_container_width=True):
+                _toggle_tls_status("Orange")
+            st.markdown("</div>", unsafe_allow_html=True)
+        with ti_r:
+            cls_r = "tls-btn-red-on" if "Merah" in active_statuses else "tls-btn-red-off"
+            st.markdown(f'<div class="{cls_r}">', unsafe_allow_html=True)
+            if st.button(f"Merah: {format_int(cnt_merah)}", key="btn_tls_merah", use_container_width=True):
+                _toggle_tls_status("Merah")
+            st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # EXPANDER: 19 GRAFIK LINE CHART (3 PER BARIS)
+        # EXPANDER (OPSI B - LIGHT MINIMALIST PILL): 19 GRAFIK LINE CHART
         # ======================================================================
-        st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
         with st.expander("Tren Persentase Hasil Finish & Defect (19 Grafik Line Chart)", expanded=False):
             for i in range(0, len(HF_CHART_SPECS), 3):
                 row_specs = HF_CHART_SPECS[i : i + 3]
