@@ -98,6 +98,36 @@ DEFECT_COLUMN_MAP = [
     ("Beda Jenis", "CZ", "DA"),
 ]
 
+# --- SPESIFIKASI 19 GRAFIK LINE CHART DI DALAM EXPANDER (3 PER BARIS) ---
+HF_CHART_SPECS = [
+    # Baris 1
+    ("Gudang A", "Ingrade (%)", "#123458"),
+    ("Gudang Re", "Gudang Re (%)", "#4E8D9C"),
+    ("Gudang O", "Gudang O (%)", "#2E7D57"),
+    # Baris 2
+    ("Susut", "Susut (%)", "#123458"),
+    ("Tipis", "Tipis (%)", "#4E8D9C"),
+    ("R", "R (%)", "#2E7D57"),
+    # Baris 3
+    ("RPK", "RPK (%)", "#123458"),
+    ("RPS", "RPS (%)", "#4E8D9C"),
+    ("Belang", "Belang (%)", "#2E7D57"),
+    # Baris 4
+    ("Akar Bulu", "Akar Bulu (%)", "#123458"),
+    ("Gembos", "Gembos (%)", "#4E8D9C"),
+    ("Kaku", "Kaku (%)", "#2E7D57"),
+    # Baris 5
+    ("Tebal", "Tebal (%)", "#123458"),
+    ("TP", "TP (%)", "#4E8D9C"),
+    ("WTO Muda", "WTO Muda (%)", "#2E7D57"),
+    # Baris 6
+    ("WTO Tua", "WTO Tua (%)", "#123458"),
+    ("Rumput", "Rumput (%)", "#4E8D9C"),
+    ("Mangkak", "Mangkak (%)", "#2E7D57"),
+    # Baris 7
+    ("Beda Jenis", "Beda Jenis (%)", "#123458"),
+]
+
 # --- PALET WARNA GRUP PO UNTUK ASAL PO TANNING (OPSI 1 + 3) ---
 T2_PO_PALETTE = [
     {"accent": "#123458", "bg": "#EEF3F8", "badge_bg": "#123458", "badge_fg": "#EDF7BD", "dot": "#85C79A"},
@@ -400,7 +430,7 @@ st.markdown(
     .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
     .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
 
-    /* Header & Badge Avg untuk 3 Line Chart (Ingrade, Gudang Re, Gudang O) */
+    /* Header & Badge Avg untuk 19 Line Chart */
     .hf-chart-hdr {{
         display: flex;
         align-items: center;
@@ -432,6 +462,19 @@ st.markdown(
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }}
+
+    /* Indikator Kotak Kecil Membulat untuk Kolom TLS (Tanpa Teks) */
+    .tls-sq {{
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        vertical-align: middle;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }}
+    .tls-sq-green {{ background: #2E8B57; }}
+    .tls-sq-orange {{ background: #D97724; }}
+    .tls-sq-red {{ background: #C93B3B; }}
 
     /* Mini Scorecard Strip di atas Tabel 1 (Traceability PO) */
     .trace-kpi-grid {{
@@ -671,13 +714,14 @@ st.markdown(
         padding: 4px 6px;
     }}
 
+    /* Proporsi Lebar Kolom Khusus Tabel TLS Hasil Finish */
     table.hist-tls-table th.hist-sticky-1,
     table.hist-tls-table td.hist-sticky-1 {{
         position: sticky;
         left: 0;
-        width: 130px;
-        min-width: 130px;
-        max-width: 130px;
+        width: 120px;
+        min-width: 120px;
+        max-width: 120px;
         z-index: 2;
         white-space: nowrap;
         text-align: center;
@@ -686,10 +730,10 @@ st.markdown(
     table.hist-tls-table th.hist-sticky-2,
     table.hist-tls-table td.hist-sticky-2 {{
         position: sticky;
-        left: 130px;
-        width: 165px;
-        min-width: 165px;
-        max-width: 165px;
+        left: 120px;
+        width: 245px;
+        min-width: 245px;
+        max-width: 245px;
         z-index: 2;
         text-align: left;
         box-shadow: 3px 0 6px -2px rgba(18, 52, 88, 0.22);
@@ -698,6 +742,19 @@ st.markdown(
     table.hist-tls-table thead th.hist-sticky-2 {{
         z-index: 5;
         background: #123458;
+    }}
+    .hf-col-tight {{
+        white-space: nowrap;
+        text-align: center;
+        width: 1%;
+        padding-left: 7px !important;
+        padding-right: 7px !important;
+    }}
+    .hf-num-center {{
+        white-space: nowrap;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
     }}
 
     .hist-nowrap {{ white-space: nowrap; text-align: center; }}
@@ -1452,17 +1509,18 @@ def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
 
 
 # ==============================================================================
-# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY & 22 DEFECT)
+# PARSER TAB TLS HASIL FINISH (+ SCORECARD TRACEABILITY & 19 LINE CHART DEFECT)
 # ==============================================================================
 @st.cache_data(ttl=60, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
+    defect_names = [lbl for lbl, _, _ in DEFECT_COLUMN_MAP]
     cols = [
         "No PO", "Warna", "Origin", "Jenis", "Grade Finish",
         "Thickness", "Size", "Grade Pickle", "Lembar", "Sqft",
         "TLS_Hijau", "TLS_Orange", "TLS_Merah", "TLS Label",
         "Wajar_1", "Wajar_2", "Tidak_Wajar", "Kewajaran Label",
         "Gudang A", "Gudang Re", "Gudang O", "Susut",
-    ]
+    ] + defect_names
     try:
         raw = pd.read_csv(EXPORT_TLS_HF_URL, header=None, dtype=str).fillna("")
     except Exception as e:
@@ -1496,6 +1554,8 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_ea = col_to_idx_0("EA")
     c_eb = col_to_idx_0("EB")
 
+    defect_pct_indices = [(lbl, col_to_idx_0(pct_col)) for lbl, _, pct_col in DEFECT_COLUMN_MAP]
+
     rows: list[dict] = []
     for r in range(9, raw.shape[0]):
         no_po = safe_cell(r, c_po)
@@ -1525,7 +1585,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         if tw_on:
             kewajaran_labels.append("Tidak Wajar")
 
-        rows.append({
+        rec = {
             "No PO": no_po,
             "Warna": safe_cell(r, c_wrn),
             "Origin": safe_cell(r, c_ori),
@@ -1548,7 +1608,11 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             "Gudang Re": safe_cell(r, c_aj),
             "Gudang O": safe_cell(r, c_cf),
             "Susut": safe_cell(r, c_o),
-        })
+        }
+        for d_lbl, d_idx in defect_pct_indices:
+            rec[d_lbl] = safe_cell(r, d_idx)
+
+        rows.append(rec)
 
     if not rows:
         return pd.DataFrame(columns=cols), None
@@ -1556,13 +1620,14 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
 
 
 def render_tls_hf_badge_html(p_on: bool, q_on: bool, r_on: bool) -> str:
+    """Kotak kecil berwarna bersudut membulat tanpa teks Merah/Orange/Hijau."""
     badges = []
     if p_on:
-        badges.append('<span class="badge-tls-green">Hijau</span>')
+        badges.append('<span class="tls-sq tls-sq-green" title="Hijau"></span>')
     if q_on:
-        badges.append('<span class="badge-tls-orange">Orange</span>')
+        badges.append('<span class="tls-sq tls-sq-orange" title="Orange"></span>')
     if r_on:
-        badges.append('<span class="badge-tls-red">Merah</span>')
+        badges.append('<span class="tls-sq tls-sq-red" title="Merah"></span>')
     if not badges:
         return "-"
     return " ".join(badges)
@@ -1588,15 +1653,15 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
     headers = [
         ("No PO", "hist-sticky-1"),
         ("Warna", "hist-sticky-2"),
-        ("Origin", ""),
+        ("Origin", "hf-col-tight"),
         ("Jenis", ""),
-        ("Grade Finish", ""),
+        ("Grade Finish", "hf-col-tight"),
         ("Thickness", ""),
         ("Size", ""),
-        ("Grade Pickle", ""),
+        ("Grade Pickle", "hf-col-tight"),
         ("Lembar", ""),
         ("Sqft", ""),
-        ("TLS", ""),
+        ("TLS", "hf-col-tight"),
         ("Kewajaran", ""),
     ]
     thead_html = "".join(
@@ -1620,15 +1685,15 @@ def render_tls_hasil_finish_table_html(df: pd.DataFrame) -> str:
             "<tr>"
             f"<td class='hist-sticky-1'>{row['No PO']}</td>"
             f"<td class='hist-sticky-2'>{row['Warna']}</td>"
-            f"<td class='hist-nowrap'>{row['Origin']}</td>"
+            f"<td class='hf-col-tight'>{row['Origin']}</td>"
             f"<td class='hist-nowrap'>{row['Jenis']}</td>"
-            f"<td class='hist-nowrap'>{row['Grade Finish']}</td>"
+            f"<td class='hf-col-tight'>{row['Grade Finish']}</td>"
             f"<td class='hist-nowrap'>{row['Thickness']}</td>"
             f"<td class='hist-nowrap'>{row['Size']}</td>"
-            f"<td class='hist-nowrap'>{row['Grade Pickle']}</td>"
-            f"<td class='hist-num'>{lbr_disp}</td>"
-            f"<td class='hist-num'>{sqft_disp}</td>"
-            f"<td class='hist-nowrap'>{tls_html}</td>"
+            f"<td class='hf-col-tight'>{row['Grade Pickle']}</td>"
+            f"<td class='hf-num-center'>{lbr_disp}</td>"
+            f"<td class='hf-num-center'>{sqft_disp}</td>"
+            f"<td class='hf-col-tight'>{tls_html}</td>"
             f"<td class='hist-nowrap'>{kw_html}</td>"
             "</tr>"
         )
@@ -1647,7 +1712,7 @@ def render_gudang_line_chart(
     title: str,
     line_color: str,
 ) -> None:
-    """Merender header dengan badge Avg % diikuti Line Chart Altair + garis putus-putus rata-rata."""
+    """Merender header dengan badge Avg % diikuti Line Chart Altair (Sumbu X No PO & label % selalu tampil)."""
     points = []
     if not df.empty:
         for idx, (_, row) in enumerate(df.iterrows()):
@@ -1676,7 +1741,7 @@ def render_gudang_line_chart(
     chart_df = pd.DataFrame(points)
     avg_val = float(chart_df["Nilai"].mean())
     avg_disp = format_pct_num(avg_val)
-    n_pts = len(chart_df)
+    po_order = chart_df.sort_values("_order")["No PO"].tolist()
 
     st.markdown(
         f'<div class="hf-chart-hdr" style="border-left-color:{line_color};">'
@@ -1686,67 +1751,61 @@ def render_gudang_line_chart(
         unsafe_allow_html=True,
     )
 
-    po_order = chart_df.sort_values("_order")["No PO"].tolist()
-
     base = alt.Chart(chart_df).encode(
         x=alt.X(
             "No PO:N",
             sort=po_order,
             title=None,
             axis=alt.Axis(
-                labels=(n_pts <= 20),
+                labels=True,
                 labelAngle=-45,
-                labelFontSize=9.5,
-                ticks=(n_pts <= 20),
+                labelFontSize=8.5,
+                ticks=True,
+                labelOverlap=False,
             ),
         ),
         y=alt.Y(
             "Nilai:Q",
             title=None,
             scale=alt.Scale(zero=False),
-            axis=alt.Axis(format=".1f", labelFontSize=10),
+            axis=alt.Axis(format=".1f", labelFontSize=9.5),
         ),
     )
 
     line_layer = base.mark_line(
         color=line_color,
-        strokeWidth=2.4,
-        point=alt.OverlayMarkDef(color=line_color, size=42 if n_pts <= 20 else 24),
+        strokeWidth=2.2,
+        point=alt.OverlayMarkDef(color=line_color, size=34),
     ).encode(
         tooltip=[
             alt.Tooltip("No PO:N", title="No PO"),
             alt.Tooltip("Warna:N", title="Warna"),
             alt.Tooltip("Origin:N", title="Origin"),
-            alt.Tooltip("Label:N", title=f"{title} (%)"),
+            alt.Tooltip("Label:N", title=f"{title}"),
         ]
     )
 
     avg_df = pd.DataFrame([{"avg": avg_val, "avg_label": avg_disp}])
     avg_rule = (
         alt.Chart(avg_df)
-        .mark_rule(color="#C93B3B", strokeDash=[5, 4], strokeWidth=1.8)
+        .mark_rule(color="#C93B3B", strokeDash=[5, 4], strokeWidth=1.6)
         .encode(
             y="avg:Q",
             tooltip=[alt.Tooltip("avg_label:N", title=f"Rata-rata {title}")],
         )
     )
 
-    layers = [line_layer, avg_rule]
-
-    # Tampilkan data label % di titik grafik hanya jika <= 20 data points
-    if n_pts <= 20:
-        text_layer = base.mark_text(
-            align="center",
-            baseline="bottom",
-            dy=-8,
-            fontSize=9.5,
-            fontWeight="bold",
-            color="#123458",
-        ).encode(text="Label:N")
-        layers.append(text_layer)
+    text_layer = base.mark_text(
+        align="center",
+        baseline="bottom",
+        dy=-7,
+        fontSize=8.5,
+        fontWeight="bold",
+        color="#123458",
+    ).encode(text="Label:N")
 
     chart = (
-        alt.layer(*layers)
+        alt.layer(line_layer, avg_rule, text_layer)
         .properties(height=230)
         .configure_view(stroke="#DCE2E6", strokeWidth=1)
         .configure_axis(gridColor="#EAEFF2")
@@ -2942,16 +3001,18 @@ def render_page_overview_wip():
         st.markdown(render_tls_hasil_finish_table_html(hf_view), unsafe_allow_html=True)
 
         # ======================================================================
-        # 3 LINE CHART DALAM 1 BARIS: INGRADE, GUDANG RE, GUDANG O
+        # EXPANDER: 19 GRAFIK LINE CHART (3 PER BARIS)
         # ======================================================================
-        st.markdown('<div class="trace-section-title" style="margin-top:14px;">Tren Persentase Hasil Finish (Ingrade, Gudang Re, Gudang O)</div>', unsafe_allow_html=True)
-        ch_col1, ch_col2, ch_col3 = st.columns(3)
-        with ch_col1:
-            render_gudang_line_chart(hf_view, "Gudang A", "Ingrade (%)", "#123458")
-        with ch_col2:
-            render_gudang_line_chart(hf_view, "Gudang Re", "Gudang Re (%)", "#4E8D9C")
-        with ch_col3:
-            render_gudang_line_chart(hf_view, "Gudang O", "Gudang O (%)", "#2E7D57")
+        st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+        with st.expander("Tren Persentase Hasil Finish & Defect (19 Grafik Line Chart)", expanded=False):
+            for i in range(0, len(HF_CHART_SPECS), 3):
+                row_specs = HF_CHART_SPECS[i : i + 3]
+                cols = st.columns(3)
+                for col, (col_key, chart_title, line_color) in zip(cols, row_specs):
+                    with col:
+                        render_gudang_line_chart(hf_view, col_key, chart_title, line_color)
+                if i + 3 < len(HF_CHART_SPECS):
+                    st.markdown('<div style="height:6px;"></div>', unsafe_allow_html=True)
 
         # ======================================================================
         # PANEL TRACEABILITY PO (MULTI-SELECT)
