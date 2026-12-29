@@ -372,7 +372,7 @@ st.markdown(
         color: #FFFFFF !important;
     }}
 
-    /* BADGE DEFECT >= 5% (SEPERTI TOMBOL, TIDAK BISA DIPENCET) */
+    /* BADGE DEFECT >= 5%, DOWNGRADE & UPGRADE (SEPERTI TOMBOL, TIDAK BISA DIPENCET) */
     .hf-defect-alert-wrap {{
         display: flex;
         flex-wrap: wrap;
@@ -395,6 +395,16 @@ st.markdown(
         user-select: none;
         letter-spacing: 0.2px;
         box-shadow: 0 1px 4px rgba(122, 28, 28, 0.28);
+    }}
+    .hf-downgrade-pill {{
+        background: #123458 !important;
+        color: #EDF7BD !important;
+        box-shadow: 0 1px 4px rgba(18, 52, 88, 0.28) !important;
+    }}
+    .hf-upgrade-pill {{
+        background: #2E7D57 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 1px 4px rgba(46, 125, 87, 0.28) !important;
     }}
 
     /* Header & Badge Avg untuk 19 Line Chart */
@@ -1027,6 +1037,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
         "TLS_Hijau", "TLS_Orange", "TLS_Merah", "TLS Label",
         "Wajar_1", "Wajar_2", "Tidak_Wajar", "Kewajaran Label",
         "Gudang A", "Gudang Re", "Gudang O", "Susut",
+        "Downgrade SF", "Downgrade Pct", "Upgrade SF", "Upgrade Pct",
     ] + defect_names
     try:
         raw = pd.read_csv(EXPORT_TLS_HF_URL, header=None, dtype=str).fillna("")
@@ -1042,6 +1053,7 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     c_po, c_gp, c_jns, c_ori, c_wrn, c_gf = map(col_to_idx_0, ("B", "D", "E", "F", "G", "H"))
     c_thk, c_siz, c_lbr, c_sf = map(col_to_idx_0, ("I", "J", "K", "L"))
     c_p, c_q, c_r, c_o, c_u, c_aj, c_cf = map(col_to_idx_0, ("P", "Q", "R", "O", "U", "AJ", "CF"))
+    c_dc, c_dd, c_dr, c_ds = map(col_to_idx_0, ("DC", "DD", "DR", "DS"))
     c_dz, c_ea, c_eb = map(col_to_idx_0, ("DZ", "EA", "EB"))
     defect_pct_indices = [(lbl, col_to_idx_0(pct_col)) for lbl, _, pct_col in DEFECT_COLUMN_MAP]
 
@@ -1066,6 +1078,8 @@ def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
             "Kewajaran Label": ", ".join(kewajaran_labels) if kewajaran_labels else "-",
             "Gudang A": safe_cell(r, c_u), "Gudang Re": safe_cell(r, c_aj),
             "Gudang O": safe_cell(r, c_cf), "Susut": safe_cell(r, c_o),
+            "Downgrade SF": safe_cell(r, c_dc), "Downgrade Pct": safe_cell(r, c_dd),
+            "Upgrade SF": safe_cell(r, c_dr), "Upgrade Pct": safe_cell(r, c_ds),
         }
         for d_lbl, d_idx in defect_pct_indices:
             rec[d_lbl] = safe_cell(r, d_idx)
@@ -1853,10 +1867,30 @@ def render_page_overview_wip():
             st.session_state["hf_tls_active_statuses"] = cur
             st.rerun()
 
-        # Hitung rata-rata defect (mulai dari Susut s/d Beda Jenis) yang >= 5%
-        alert_defects = []
+        # Susun badge: Susut (jika >= 5%), Downgrade (DC/DD), Upgrade (DR/DS), lalu defect lain (>= 5%)
+        pill_items = []
         if not hf_view.empty:
-            for col_key, _chart_title, _color in HF_CHART_SPECS[3:]:
+            susut_vals = [n for v in hf_view["Susut"] if (n := parse_pct_optional(v)) is not None]
+            if susut_vals:
+                susut_avg = sum(susut_vals) / len(susut_vals)
+                if susut_avg >= 5.0:
+                    pill_items.append(f'<span class="hf-defect-pill">Susut: {format_pct_num(susut_avg)}</span>')
+
+            dg_sf_total = sum(parse_num(v) for v in hf_view["Downgrade SF"])
+            dg_pct_vals = [n for v in hf_view["Downgrade Pct"] if (n := parse_pct_optional(v)) is not None]
+            dg_pct_disp = format_pct_num(sum(dg_pct_vals) / len(dg_pct_vals)) if dg_pct_vals else "0,00%"
+            pill_items.append(
+                f'<span class="hf-defect-pill hf-downgrade-pill">Downgrade: {dg_pct_disp} ({format_sqft(dg_sf_total)} SF)</span>'
+            )
+
+            ug_sf_total = sum(parse_num(v) for v in hf_view["Upgrade SF"])
+            ug_pct_vals = [n for v in hf_view["Upgrade Pct"] if (n := parse_pct_optional(v)) is not None]
+            ug_pct_disp = format_pct_num(sum(ug_pct_vals) / len(ug_pct_vals)) if ug_pct_vals else "0,00%"
+            pill_items.append(
+                f'<span class="hf-defect-pill hf-upgrade-pill">Upgrade: {ug_pct_disp} ({format_sqft(ug_sf_total)} SF)</span>'
+            )
+
+            for col_key, _chart_title, _color in HF_CHART_SPECS[4:]:
                 vals = [
                     n for v in hf_view[col_key]
                     if (n := parse_pct_optional(v)) is not None
@@ -1864,15 +1898,9 @@ def render_page_overview_wip():
                 if vals:
                     avg_v = sum(vals) / len(vals)
                     if avg_v >= 5.0:
-                        alert_defects.append((col_key, avg_v))
+                        pill_items.append(f'<span class="hf-defect-pill">{col_key}: {format_pct_num(avg_v)}</span>')
 
-        defect_pills_html = ""
-        if alert_defects:
-            pills = "".join(
-                f'<span class="hf-defect-pill">{name}: {format_pct_num(val)}</span>'
-                for name, val in alert_defects
-            )
-            defect_pills_html = f'<div class="hf-defect-alert-wrap">{pills}</div>'
+        defect_pills_html = f'<div class="hf-defect-alert-wrap">{"".join(pill_items)}</div>' if pill_items else ""
 
         with st.container(key="hf_status_bar"):
             c_g, c_o, c_r, c_def = st.columns([0.7, 0.7, 0.7, 7.9], vertical_alignment="center")
