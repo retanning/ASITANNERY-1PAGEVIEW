@@ -106,9 +106,10 @@ EXPORT_TRACE_TC_SELEKSI_URL = (
     f"/export?format=csv&gid={TRACE_TC_SELEKSI_GID}"
 )
 
-# Rincian PO TC/WB (LBR di Kolom Q, SF di Kolom R)
+# Rincian PO TC/WB (Kolom C = No. PO, Kolom J = No. TC, Kolom Q = LBR, Kolom R = SF)
 RINCIAN_TCWB_SHEET_ID = MASTER_TCWB_SHEET_ID
-RINCIAN_TCWB_PO_COL = "C"  # Primary key No. TC di sheet TC/WB
+RINCIAN_TCWB_PO_COL = "C"
+RINCIAN_TCWB_TC_COL = "J"
 GVIZ_RINCIAN_TC_URL = (
     f"https://docs.google.com/spreadsheets/d/{RINCIAN_TCWB_SHEET_ID}"
     f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote('TC')}"
@@ -486,6 +487,61 @@ st.markdown(
         white-space: nowrap;
     }}
 
+    /* Tabel Ringkas 1 Baris per TC agar tinggi sejajar dengan Retanning & Hanging */
+    .route-tc-wrap {{
+        max-height: 155px;
+        overflow-y: auto;
+        border: 1px solid #D7E8B6;
+        border-radius: 6px;
+        background: #FFFFFF;
+    }}
+    table.route-tc-table {{
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+    }}
+    table.route-tc-table thead th {{
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #EDF7BD;
+        color: #123458;
+        font-weight: 800;
+        font-size: 8.8px;
+        text-transform: uppercase;
+        padding: 4px 5px;
+        border-bottom: 1.5px solid #85C79A;
+        text-align: center;
+        white-space: nowrap;
+    }}
+    table.route-tc-table tbody td {{
+        padding: 4px 5px;
+        border-bottom: 1px solid #EDF3E4;
+        color: #123458;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+    }}
+    table.route-tc-table tbody td:first-child {{
+        text-align: left;
+        font-weight: 800;
+    }}
+    table.route-tc-table tbody tr:nth-child(even) td {{
+        background: #F9FCF4;
+    }}
+    .route-susut-pill {{
+        display: inline-block;
+        background: #EDF7BD;
+        border: 1px solid #85C79A;
+        color: #123458;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 800;
+    }}
+
     /* Garis Routing / Panah Penghubung Antar Kartu */
     .route-connector {{
         flex: 0 0 32px;
@@ -546,11 +602,6 @@ st.markdown(
         flex-direction: column;
         gap: 5px;
     }}
-    .route-batch-tc {{
-        background: #F8FCEF;
-        border-color: #D7E8B6;
-        border-left-color: #85C79A;
-    }}
     .route-batch-hang {{
         background: #F4FAF8;
         border-color: #CEE4DF;
@@ -573,13 +624,7 @@ st.markdown(
         text-align: center;
     }}
     .route-mbox-wide {{ grid-column: 1 / -1; background: #EDF3F9; border-color: #C3D3E3; }}
-    .route-mbox-tc {{ border-color: #DCE9C5; }}
     .route-mbox-hang {{ border-color: #CDE3DE; }}
-    .route-mbox-susut {{
-        grid-column: 1 / -1;
-        background: linear-gradient(90deg, #EDF7BD 0%, #E2F4EA 100%);
-        border: 1.5px solid #85C79A;
-    }}
     .route-mbox-lead {{
         grid-column: 1 / -1;
         background: linear-gradient(90deg, #EDF7BD 0%, #DFF2E6 100%);
@@ -594,7 +639,6 @@ st.markdown(
         margin-bottom: 1px;
         line-height: 1.15;
     }}
-    .route-mlbl-tc {{ color: #2E6B47; }}
     .route-mlbl-hang {{ color: #2D6E6E; }}
     .route-mval {{
         font-size: 11px;
@@ -604,7 +648,6 @@ st.markdown(
         word-break: break-word;
         line-height: 1.2;
     }}
-    .route-mval-tc {{ color: #123458; }}
     .route-mval-hang {{ color: #16484A; }}
     .route-mval-lead {{ color: #123458; font-size: 12px; }}
     .route-empty-pane {{
@@ -1636,24 +1679,30 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
     """
     Mengambil data per No. TC untuk masing-masing PO Retanning:
     - %Susut dari HASIL SELEKSI TC/WB (sheet NEW: Kolom D = No. TC, Kolom AI = %Susut)
-    - LBR (Kolom Q) & SF (Kolom R) dari Rincian PO TC/WB (sheet TC / WB)
-    Jika suatu PO tidak memiliki No. TC, PO tersebut tidak dimasukkan ke hasil.
+    - LBR (Kolom Q) & SF (Kolom R) dari RINCIAN PO TC/WB:
+      * Partai / PO awalan 'C' -> sheet 'TC'
+      * Partai / PO awalan 'B' -> sheet 'WB'
+      * Primary key: Kolom C (No. PO) + Kolom J (No. TC) dengan fallback ke Kolom J
     """
     all_tcs: list[str] = []
     seen_tc = set()
-    for tc_list in po_to_tcs.values():
+    tc_po_list: list[tuple[str, str]] = []
+    for po_norm, tc_list in po_to_tcs.items():
+        po_key = norm_po_key(po_norm)
         for tc in tc_list:
             tc_clean = str(tc).strip()
             nk = norm_po_key(tc_clean)
-            if tc_clean and tc_clean != "-" and nk and nk not in seen_tc:
-                seen_tc.add(nk)
-                all_tcs.append(tc_clean)
+            if tc_clean and tc_clean != "-" and nk:
+                tc_po_list.append((po_key, nk))
+                if nk not in seen_tc:
+                    seen_tc.add(nk)
+                    all_tcs.append(tc_clean)
 
     if not all_tcs:
         return {}, []
 
     errors: list[str] = []
-    target_keys = {norm_po_key(tc) for tc in all_tcs}
+    target_tc_keys = {norm_po_key(tc) for tc in all_tcs}
 
     # 1) Ambil %Susut dari HASIL SELEKSI TC/WB -> sheet NEW (D = No. TC, AI = %Susut)
     susut_map: dict[str, str] = {}
@@ -1682,7 +1731,7 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
             if not cell_tc:
                 continue
             nk = norm_po_key(cell_tc)
-            if nk in target_keys:
+            if nk in target_tc_keys:
                 raw_s = safe_sel(r, c_susut_ai)
                 pct_val = parse_pct_optional(raw_s)
                 if pct_val is not None:
@@ -1691,13 +1740,15 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
                     susut_map[nk] = raw_s
 
     # 2) Ambil LBR (Kolom Q) & SF (Kolom R) dari Rincian PO TC/WB
-    rincian_map: dict[str, tuple[str, str]] = {}
-    c_po_key = col_to_idx_0(RINCIAN_TCWB_PO_COL)
+    rincian_map: dict[tuple[str, str], tuple[str, str]] = {}
+    rincian_fallback_tc: dict[str, tuple[str, str]] = {}
+    c_po_c = col_to_idx_0(RINCIAN_TCWB_PO_COL)
+    c_tc_j = col_to_idx_0(RINCIAN_TCWB_TC_COL)
     c_lbr_q = col_to_idx_0("Q")
     c_sf_r = col_to_idx_0("R")
 
-    def scan_rincian(url: str, sheet_label: str, keys_subset: set[str]):
-        if not keys_subset:
+    def scan_rincian(url: str, sheet_label: str, po_keys_subset: set[str]):
+        if not po_keys_subset:
             return
         try:
             raw_r = fetch_csv_raw_safe(url)
@@ -1709,27 +1760,33 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
             else str(raw_r.iat[r, c]).strip()
         )
         for r in range(1, raw_r.shape[0]):
-            cell_tc = safe_r(r, c_po_key)
-            if not cell_tc:
+            po_cell = safe_r(r, c_po_c)
+            tc_cell = safe_r(r, c_tc_j)
+            po_norm_r = norm_po_key(po_cell)
+            if po_norm_r not in po_keys_subset and norm_po_key(tc_cell) not in target_tc_keys:
                 continue
-            nk = norm_po_key(cell_tc)
-            if nk in keys_subset:
-                lbr_raw = safe_r(r, c_lbr_q)
-                sf_raw = safe_r(r, c_sf_r)
-                lbr_disp = format_int(parse_int_id(lbr_raw)) if lbr_raw else "-"
-                sf_disp = format_sqft(parse_num(sf_raw)) if sf_raw else "-"
-                rincian_map[nk] = (lbr_disp, sf_disp)
+            lbr_raw = safe_r(r, c_lbr_q)
+            sf_raw = safe_r(r, c_sf_r)
+            lbr_disp = format_int(parse_int_id(lbr_raw)) if lbr_raw else "-"
+            sf_disp = format_sqft(parse_num(sf_raw)) if sf_raw else "-"
+            for tok in split_po_tokens(tc_cell) or ([tc_cell] if tc_cell else []):
+                tc_nk = norm_po_key(tok)
+                if tc_nk in target_tc_keys:
+                    rincian_map[(po_norm_r, tc_nk)] = (lbr_disp, sf_disp)
+                    rincian_fallback_tc.setdefault(tc_nk, (lbr_disp, sf_disp))
 
-    tc_keys = {norm_po_key(tc) for tc in all_tcs if tc.strip().upper().startswith("C")}
-    wb_keys = {norm_po_key(tc) for tc in all_tcs if tc.strip().upper().startswith("B")}
-    other_keys = target_keys - tc_keys - wb_keys
+    # Tentukan sheet dari huruf awal No. PO / Partai (C -> TC, B -> WB)
+    c_pos = {po_n for po_n, _ in tc_po_list if po_n.upper().startswith("C")}
+    b_pos = {po_n for po_n, _ in tc_po_list if po_n.upper().startswith("B")}
+    other_pos = {po_n for po_n, _ in tc_po_list} - c_pos - b_pos
 
-    scan_rincian(GVIZ_RINCIAN_TC_URL, "TC", tc_keys | other_keys)
-    scan_rincian(GVIZ_RINCIAN_WB_URL, "WB", wb_keys)
+    scan_rincian(GVIZ_RINCIAN_TC_URL, "TC", c_pos | other_pos)
+    scan_rincian(GVIZ_RINCIAN_WB_URL, "WB", b_pos)
 
     # 3) Gabungkan per PO Retanning (hanya jika memiliki No. TC)
     result: dict[str, list[dict]] = {}
     for po_norm, tc_list in po_to_tcs.items():
+        po_key = norm_po_key(po_norm)
         items: list[dict] = []
         seen_local = set()
         for tc in tc_list:
@@ -1738,7 +1795,7 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
             if not tc_clean or tc_clean == "-" or not nk or nk in seen_local:
                 continue
             seen_local.add(nk)
-            lbr_val, sf_val = rincian_map.get(nk, ("-", "-"))
+            lbr_val, sf_val = rincian_map.get((po_key, nk)) or rincian_fallback_tc.get(nk, ("-", "-"))
             items.append({
                 "no_tc": tc_clean,
                 "susut": susut_map.get(nk, "-"),
@@ -1746,7 +1803,7 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
                 "sf": sf_val,
             })
         if items:
-            result[po_norm] = items
+            result[po_key] = items
 
     return result, errors
 
@@ -1965,17 +2022,15 @@ def render_traceability_routing_cards_html(
 
         tc_section_html = ""
         if has_tc:
-            tc_body = ""
+            tc_rows_html = ""
             for it in t_list:
-                tc_body += (
-                    '<div class="route-batch-box route-batch-tc">'
-                    f'<div class="route-batch-idx">{it["no_tc"]}</div>'
-                    '<div class="route-mgrid-2">'
-                    f'<div class="route-mbox route-mbox-tc"><div class="route-mlbl route-mlbl-tc">LBR (Q)</div><div class="route-mval route-mval-tc">{it["lbr"]}</div></div>'
-                    f'<div class="route-mbox route-mbox-tc"><div class="route-mlbl route-mlbl-tc">SF (R)</div><div class="route-mval route-mval-tc">{it["sf"]}</div></div>'
-                    f'<div class="route-mbox route-mbox-susut"><div class="route-mlbl route-mlbl-tc">%Susut (AI)</div><div class="route-mval route-mval-lead">{it["susut"]}</div></div>'
-                    '</div>'
-                    '</div>'
+                tc_rows_html += (
+                    "<tr>"
+                    f"<td>{it['no_tc']}</td>"
+                    f"<td>{it['lbr']}</td>"
+                    f"<td>{it['sf']}</td>"
+                    f"<td><span class='route-susut-pill'>{it['susut']}</span></td>"
+                    "</tr>"
                 )
             conn_tc_ret = "route-conn-line" if r_list else "route-conn-line is-empty"
             tc_section_html = (
@@ -1984,7 +2039,12 @@ def render_traceability_routing_cards_html(
                 '<span class="route-stage-badge route-badge-tc">01 &middot; TC</span>'
                 f'<span class="route-cnt-chip">{len(t_list)} TC</span>'
                 '</div>'
-                f'{tc_body}'
+                '<div class="route-tc-wrap">'
+                '<table class="route-tc-table">'
+                '<thead><tr><th>No. TC</th><th>LBR (Q)</th><th>SF (R)</th><th>%Susut (AI)</th></tr></thead>'
+                f'<tbody>{tc_rows_html}</tbody>'
+                '</table>'
+                '</div>'
                 '</div>'
                 '<div class="route-connector">'
                 f'<div class="{conn_tc_ret}" title="Routing TC ke Retanning"></div>'
