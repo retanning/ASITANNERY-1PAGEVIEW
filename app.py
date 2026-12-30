@@ -1680,9 +1680,9 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
     Mengambil data per No. TC untuk masing-masing PO Retanning:
     - %Susut dari HASIL SELEKSI TC/WB (sheet NEW: Kolom D = No. TC, Kolom AI = %Susut)
     - LBR (Kolom Q) & SF (Kolom R) dari RINCIAN PO TC/WB:
-      * Partai / PO awalan 'C' -> sheet 'TC'
-      * Partai / PO awalan 'B' -> sheet 'WB'
-      * Primary key: Kolom C (No. PO) + Kolom J (No. TC) dengan fallback ke Kolom J
+      - Partai / PO awalan 'C' -> sheet 'TC'
+      - Partai / PO awalan 'B' -> sheet 'WB'
+      - Primary key: Kolom C (No. PO) + Kolom J (No. TC) dengan fallback ke Kolom J
     """
     all_tcs: list[str] = []
     seen_tc = set()
@@ -2041,7 +2041,7 @@ def render_traceability_routing_cards_html(
                 '</div>'
                 '<div class="route-tc-wrap">'
                 '<table class="route-tc-table">'
-                '<thead><tr><th>No. TC</th><th>LBR (Q)</th><th>SF (R)</th><th>%Susut (AI)</th></tr></thead>'
+                '<thead><tr><th>No. TC</th><th>LBR</th><th>SF</th><th>%Susut TC</th></tr></thead>'
                 f'<tbody>{tc_rows_html}</tbody>'
                 '</table>'
                 '</div>'
