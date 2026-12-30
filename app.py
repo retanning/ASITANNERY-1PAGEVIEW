@@ -283,7 +283,7 @@ st.markdown(
     .ov-sum-major {{ border: 1.5px solid #D97724; border-top: 3.5px solid #D97724; color: #7C350B; background: linear-gradient(180deg, #FFF7F0 0%, #FDE0C4 100%); box-shadow: 0 4px 12px rgba(217, 119, 36, 0.38); }}
     .ov-sum-critical {{ border: 1.5px solid #C93B3B; border-top: 3.5px solid #C93B3B; color: #7A1C1C; background: linear-gradient(180deg, #FFF5F5 0%, #FAD4D4 100%); box-shadow: 0 4px 12px rgba(201, 59, 59, 0.38); }}
 
-    /* OPSI B: LIGHT MINIMALIST PILL UNTUK EXPANDER GRAFIK */
+    /* EXPANDER GRAFIK */
     div[data-testid="stExpander"] {{
         border: 1.5px solid #4E8D9C !important; border-radius: 12px !important;
         background: #FFFFFF !important; box-shadow: 0 2px 8px rgba(18, 52, 88, 0.06) !important; overflow: hidden !important;
@@ -299,7 +299,7 @@ st.markdown(
     div[data-testid="stExpander"] details > summary:hover svg {{ color: #123458 !important; fill: #123458 !important; }}
     div[data-testid="stExpanderDetails"] {{ padding: 12px 14px 10px 14px !important; background: #FFFFFF !important; }}
 
-    /* TOMBOL PILL RAPAT (SOFT SAAT NONAKTIF, BOLD SAAT AKTIF) */
+    /* TOMBOL PILL RAPAT */
     div.st-key-hf_status_bar [data-testid="stHorizontalBlock"] {{ display: flex !important; align-items: center !important; gap: 0.28rem !important; flex-wrap: nowrap !important; }}
     div.st-key-hf_status_bar [data-testid="stColumn"] {{ width: auto !important; flex: 0 0 auto !important; min-width: fit-content !important; }}
     div.st-key-hf_status_bar [data-testid="stColumn"]:last-child {{ margin-left: auto !important; flex: 1 1 auto !important; display: flex !important; justify-content: flex-end !important; }}
@@ -361,170 +361,222 @@ st.markdown(
     .defect-kpi-alert .defect-kpi-sf {{ color: #9B5252; }}
 
     /* =====================================================================
-       SCORECARD GABUNGAN MODERN: PROSES RETANNING & HANGING (1 DEPARTEMEN)
+       ROUTING SCORECARD TERPISAH (2–3 KARTU PER BARIS + GARIS PENGHUBUNG)
        ===================================================================== */
-    .proc-dept-list {{ display: flex; flex-direction: column; gap: 12px; margin: 6px 0 16px 0; font-family: 'Segoe UI', Arial, sans-serif; }}
-    .proc-dept-card {{
-        background: #FFFFFF;
-        border: 1.5px solid #CFE0E6;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 4px 14px rgba(18, 52, 88, 0.08);
-    }}
-    .proc-dept-topbar {{
-        height: 4px;
-        background: linear-gradient(90deg, #123458 0%, #123458 48%, #4E8D9C 52%, #85C79A 100%);
-    }}
-    .proc-dept-hdr {{
+    .route-po-list {{
         display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
-        background: linear-gradient(90deg, #F4F7FA 0%, #F2F9F7 100%);
-        border-bottom: 1.5px solid #DCE8EC;
+        flex-direction: column;
+        gap: 14px;
+        margin: 6px 0 18px 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }}
-    .proc-dept-hdr-left {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-    .proc-dept-po {{
+    .route-po-group {{
+        background: #F9FCFD;
+        border: 1px solid #D5E4EA;
+        border-radius: 12px;
+        padding: 10px 12px 12px 12px;
+        box-shadow: 0 2px 8px rgba(18, 52, 88, 0.05);
+    }}
+    .route-po-hdr {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #DCE8EC;
+    }}
+    .route-po-hdr-left {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+    .route-po-pill {{
         background: #123458;
         color: #EDF7BD;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 900;
-        padding: 3px 11px;
+        padding: 2.5px 10px;
         border-radius: 999px;
         letter-spacing: 0.3px;
         white-space: nowrap;
     }}
-    .proc-dept-title {{ font-size: 12.5px; font-weight: 800; color: #123458; letter-spacing: 0.2px; }}
-    .proc-dept-counts {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
-    .proc-cnt-pill {{
-        font-size: 10px;
-        font-weight: 800;
-        padding: 2.5px 9px;
-        border-radius: 999px;
-        white-space: nowrap;
-    }}
-    .proc-cnt-ret {{ background: #E3ECF5; color: #123458; border: 1px solid #B7CBE0; }}
-    .proc-cnt-hang {{ background: #E1F3EC; color: #1F5E5B; border: 1px solid #85C79A; }}
+    .route-po-sub {{ font-size: 11px; font-weight: 700; color: #4E6882; }}
+    .route-legend {{ display: flex; align-items: center; gap: 10px; font-size: 9.5px; font-weight: 700; color: #5C6F7E; }}
+    .route-leg-item {{ display: inline-flex; align-items: center; gap: 4px; }}
+    .route-leg-line-on {{ width: 16px; height: 3px; background: #4E8D9C; border-radius: 2px; display: inline-block; }}
+    .route-leg-line-off {{ width: 16px; height: 0; border-top: 2px dashed #A0B2BE; display: inline-block; }}
 
-    .proc-split-grid {{
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    .route-row {{
+        display: flex;
+        flex-wrap: wrap;
         align-items: stretch;
+        gap: 0;
     }}
-    @media (max-width: 960px) {{
-        .proc-split-grid {{ grid-template-columns: 1fr; }}
-        .proc-pane-hang {{ border-left: none !important; border-top: 2px dashed #B9D1D9 !important; }}
+    /* Ramping: muat 2–3 kartu per baris (max ~32%–47% tergantung jumlah tahap) */
+    .route-stage-card {{
+        flex: 1 1 280px;
+        max-width: 390px;
+        min-width: 245px;
+        background: #FFFFFF;
+        border: 1.5px solid #D1DFE7;
+        border-top: 4px solid #123458;
+        border-radius: 10px;
+        padding: 9px 10px;
+        box-shadow: 0 3px 10px rgba(18, 52, 88, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
     }}
+    .route-card-ret {{ border-top-color: #123458; }}
+    .route-card-hang {{ border-top-color: #4E8D9C; border-color: #C4DFDA; }}
 
-    .proc-pane {{ padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }}
-    .proc-pane-ret {{ background: #FAFBFD; }}
-    .proc-pane-hang {{ background: #F6FBF9; border-left: 2px dashed #B9D1D9; }}
-
-    .proc-pane-hdr {{
+    .route-card-top {{
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 6px;
-        padding-bottom: 6px;
-        border-bottom: 2px solid transparent;
+        padding-bottom: 5px;
+        border-bottom: 1.5px solid #E5EEF2;
     }}
-    .proc-pane-hdr-ret {{ border-bottom-color: #123458; }}
-    .proc-pane-hdr-hang {{ border-bottom-color: #4E8D9C; }}
-    .proc-stage-badge {{
+    .route-stage-badge {{
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: 10.5px;
+        gap: 5px;
+        font-size: 10px;
         font-weight: 900;
-        letter-spacing: 0.45px;
         text-transform: uppercase;
-        padding: 3px 10px;
-        border-radius: 6px;
+        letter-spacing: 0.4px;
+        padding: 2.5px 8px;
+        border-radius: 5px;
     }}
-    .proc-stage-badge-ret {{ background: #123458; color: #EDF7BD; }}
-    .proc-stage-badge-hang {{ background: #4E8D9C; color: #FFFFFF; }}
-    .proc-stage-step {{ opacity: 0.85; font-size: 9.5px; }}
-    .proc-pane-sub {{ font-size: 9.8px; font-weight: 700; color: #5C6F7E; }}
+    .route-badge-ret {{ background: #123458; color: #EDF7BD; }}
+    .route-badge-hang {{ background: #4E8D9C; color: #FFFFFF; }}
+    .route-cnt-chip {{
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #4E6882;
+        background: #EEF4F7;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }}
 
-    .proc-rec-item {{
-        background: #FFFFFF;
-        border: 1px solid #D9E3EC;
-        border-left: 4px solid #123458;
-        border-radius: 8px;
-        padding: 8px 9px;
+    /* Garis Routing / Panah Penghubung Antar Kartu */
+    .route-connector {{
+        flex: 0 0 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 2px;
+    }}
+    .route-conn-line {{
+        position: relative;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, #123458 0%, #4E8D9C 100%);
+        border-radius: 2px;
+    }}
+    .route-conn-line::before {{
+        content: "";
+        position: absolute;
+        left: -3px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #123458;
+    }}
+    .route-conn-line::after {{
+        content: "";
+        position: absolute;
+        right: -2px;
+        top: 50%;
+        transform: translateY(-50%);
+        border-top: 5.5px solid transparent;
+        border-bottom: 5.5px solid transparent;
+        border-left: 8px solid #4E8D9C;
+    }}
+    .route-conn-line.is-empty {{
+        background: none;
+        height: 0;
+        border-top: 2.5px dashed #A0B2BE;
+    }}
+    .route-conn-line.is-empty::before {{ background: #A0B2BE; }}
+    .route-conn-line.is-empty::after {{ border-left-color: #A0B2BE; }}
+
+    @media (max-width: 720px) {{
+        .route-row {{ flex-direction: column; }}
+        .route-stage-card {{ max-width: 100%; flex: 1 1 auto; }}
+        .route-connector {{ flex: 0 0 26px; transform: rotate(90deg); }}
+    }}
+
+    .route-batch-box {{
+        background: #F6F9FC;
+        border: 1px solid #DDE7F0;
+        border-left: 3px solid #123458;
+        border-radius: 6px;
+        padding: 6px 7px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
     }}
-    .proc-rec-item-hang {{
-        border-color: #CEE4DE;
+    .route-batch-hang {{
+        background: #F4FAF8;
+        border-color: #CEE4DF;
         border-left-color: #85C79A;
     }}
-    .proc-rec-idx {{
-        font-size: 9.2px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.35px;
-        color: #4E8D9C;
-    }}
-    .proc-mgrid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }}
-    .proc-mgrid-3 {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }}
-    @media (max-width: 600px) {{
-        .proc-mgrid-3 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-    }}
-
-    .proc-mbox {{
-        background: #F2F6FA;
-        border: 1px solid #D6E1EC;
-        border-radius: 6px;
-        padding: 5.5px 7px;
-        text-align: center;
-    }}
-    .proc-mbox-wide {{
-        grid-column: 1 / -1;
-        background: linear-gradient(90deg, #EDF3F9 0%, #F5F8FB 100%);
-        border-color: #BDCEE0;
-    }}
-    .proc-mbox-hang {{
-        background: #EEF7F5;
-        border: 1px solid #C8E1DC;
-    }}
-    .proc-mbox-lead {{
-        grid-column: 1 / -1;
-        background: linear-gradient(90deg, #EDF7BD 0%, #E1F3E6 100%);
-        border: 1.5px solid #85C79A;
-    }}
-    .proc-mlbl {{
+    .route-batch-idx {{
         font-size: 8.8px;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.35px;
-        color: #4E6882;
-        margin-bottom: 2px;
+        color: #4E8D9C;
+        letter-spacing: 0.3px;
     }}
-    .proc-mlbl-hang {{ color: #2D6E6E; }}
-    .proc-mval {{
-        font-size: 12.2px;
+    .route-mgrid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4.5px; }}
+    .route-mgrid-3 {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4.5px; }}
+    .route-mbox {{
+        background: #FFFFFF;
+        border: 1px solid #DCE5EE;
+        border-radius: 5px;
+        padding: 4px 5px;
+        text-align: center;
+    }}
+    .route-mbox-wide {{ grid-column: 1 / -1; background: #EDF3F9; border-color: #C3D3E3; }}
+    .route-mbox-hang {{ border-color: #CDE3DE; }}
+    .route-mbox-lead {{
+        grid-column: 1 / -1;
+        background: linear-gradient(90deg, #EDF7BD 0%, #DFF2E6 100%);
+        border: 1.5px solid #85C79A;
+    }}
+    .route-mlbl {{
+        font-size: 8px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #4E6882;
+        letter-spacing: 0.2px;
+        margin-bottom: 1px;
+        line-height: 1.15;
+    }}
+    .route-mlbl-hang {{ color: #2D6E6E; }}
+    .route-mval {{
+        font-size: 11px;
         font-weight: 900;
         color: #123458;
         font-variant-numeric: tabular-nums;
         word-break: break-word;
-        line-height: 1.25;
+        line-height: 1.2;
     }}
-    .proc-mval-hang {{ color: #16484A; }}
-    .proc-mval-lead {{ color: #123458; font-size: 13px; }}
-    .proc-pane-empty {{
-        background: rgba(255, 255, 255, 0.7);
+    .route-mval-hang {{ color: #16484A; }}
+    .route-mval-lead {{ color: #123458; font-size: 12px; }}
+    .route-empty-pane {{
         border: 1px dashed #B8C9D4;
-        border-radius: 8px;
-        padding: 16px 10px;
+        border-radius: 6px;
+        padding: 16px 8px;
         text-align: center;
         color: #607687;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
         margin: auto 0;
+        background: rgba(255, 255, 255, 0.7);
     }}
 
     /* Scorecard TLS */
@@ -843,6 +895,54 @@ def parse_pct_optional(val: str) -> float | None:
     if not is_pct_sign and 0 < abs(num) <= 1:
         num *= 100.0
     return num
+
+
+def parse_datetime_pair(date_str: str, time_str: str) -> tuple[datetime.datetime | None, bool]:
+    d_s = str(date_str).strip()
+    t_s = str(time_str).strip()
+    if not d_s or d_s == "-" or d_s.lower() == "nan":
+        return None, False
+
+    parsed_date = None
+    for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%Y/%m/%d", "%d/%m/%y", "%d-%m-%y"):
+        try:
+            parsed_date = datetime.datetime.strptime(d_s, fmt).date()
+            break
+        except ValueError:
+            continue
+    if parsed_date is None:
+        ts = pd.to_datetime(d_s, dayfirst=True, errors="coerce")
+        if pd.isna(ts):
+            return None, False
+        parsed_date = ts.date()
+
+    has_time = False
+    parsed_time = datetime.time(0, 0)
+    if t_s and t_s != "-" and t_s.lower() != "nan":
+        t_clean = t_s.replace(".", ":")
+        for tfmt in ("%H:%M:%S", "%H:%M", "%I:%M %p", "%I:%M:%S %p"):
+            try:
+                parsed_time = datetime.datetime.strptime(t_clean, tfmt).time()
+                has_time = True
+                break
+            except ValueError:
+                continue
+
+    return datetime.datetime.combine(parsed_date, parsed_time), has_time
+
+
+def calc_lead_time_decimal(tgl_mulai: str, jam_mulai: str, tgl_selesai: str, jam_selesai: str) -> str:
+    dt_start, has_t1 = parse_datetime_pair(tgl_mulai, jam_mulai)
+    dt_end, has_t2 = parse_datetime_pair(tgl_selesai, jam_selesai)
+    if dt_start is None or dt_end is None:
+        return "-"
+    if has_t1 and has_t2:
+        diff_days = (dt_end - dt_start).total_seconds() / 86400.0
+    else:
+        diff_days = float((dt_end.date() - dt_start.date()).days)
+    if diff_days < 0:
+        return "-"
+    return f"{diff_days:,.2f} hari".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def format_sqft(val: float) -> str:
@@ -1490,7 +1590,7 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 
 
 # ==============================================================================
-# TRACEABILITY PROSES: RETANNING & HANGING (DI BAWAH TABEL 4)
+# TRACEABILITY PROSES: RETANNING & HANGING (TERPISAH + ROUTING + LEAD TIME AUTO)
 # ==============================================================================
 def lookup_traceability_retanning(selected_pos: list[str]) -> tuple[list[dict], str | None]:
     target_map: dict[str, str] = {}
@@ -1611,7 +1711,6 @@ def lookup_traceability_hanging(selected_pos: list[str]) -> tuple[list[dict], st
     c_rh_bongkar = col_to_idx_0("T")
     c_tgl_bongkar = col_to_idx_0("U")
     c_jam_bongkar = col_to_idx_0("V")
-    c_lead_time = col_to_idx_0("AH")
 
     target_keys = set(target_map.keys())
     items: list[dict] = []
@@ -1635,12 +1734,14 @@ def lookup_traceability_hanging(selected_pos: list[str]) -> tuple[list[dict], st
         rh_bongkar = safe(r, c_rh_bongkar)
         tgl_bongkar = safe(r, c_tgl_bongkar)
         jam_bongkar = safe(r, c_jam_bongkar)
-        lead_time = safe(r, c_lead_time)
 
-        if not any((tgl_hang, jam_hang, tempat, rh_bongkar, tgl_bongkar, jam_bongkar, lead_time)):
+        if not any((tgl_hang, jam_hang, tempat, rh_bongkar, tgl_bongkar, jam_bongkar)):
             continue
 
-        sig = (norm_po_key(matched_po), tgl_hang, jam_hang, tempat, rh_bongkar, tgl_bongkar, jam_bongkar, lead_time)
+        # Hitung Lead Time otomatis (desimal hari) dari G+R ke U+V
+        lead_time_auto = calc_lead_time_decimal(tgl_hang, jam_hang, tgl_bongkar, jam_bongkar)
+
+        sig = (norm_po_key(matched_po), tgl_hang, jam_hang, tempat, rh_bongkar, tgl_bongkar, jam_bongkar)
         if sig in seen:
             continue
         seen.add(sig)
@@ -1653,13 +1754,13 @@ def lookup_traceability_hanging(selected_pos: list[str]) -> tuple[list[dict], st
             "rh_bongkar": rh_bongkar or "-",
             "tgl_bongkar": tgl_bongkar or "-",
             "jam_bongkar": jam_bongkar or "-",
-            "lead_time": lead_time or "-",
+            "lead_time": lead_time_auto,
         })
 
     return items, None
 
 
-def render_traceability_ret_hang_cards_html(
+def render_traceability_routing_cards_html(
     selected_pos: list[str],
     ret_items: list[dict],
     hang_items: list[dict],
@@ -1685,78 +1786,87 @@ def render_traceability_ret_hang_cards_html(
         grouped.setdefault(k, {"no_po": it["no_po"], "ret": [], "hang": []})
         grouped[k]["hang"].append(it)
 
-    cards_html = ""
+    groups_html = ""
     for entry in grouped.values():
         r_list = entry["ret"]
         h_list = entry["hang"]
         if not r_list and not h_list:
             continue
 
+        # Kartu 01: Retanning
         if r_list:
             ret_body = ""
             for i, it in enumerate(r_list, start=1):
-                idx_lbl = f'<div class="proc-rec-idx">Batch #{i}</div>' if len(r_list) > 1 else ""
+                idx_lbl = f'<div class="route-batch-idx">Batch #{i}</div>' if len(r_list) > 1 else ""
                 ret_body += (
-                    '<div class="proc-rec-item">'
+                    '<div class="route-batch-box">'
                     f'{idx_lbl}'
-                    '<div class="proc-mgrid-2">'
-                    f'<div class="proc-mbox"><div class="proc-mlbl">Tanggal Proses</div><div class="proc-mval">{it["tgl_proses"]}</div></div>'
-                    f'<div class="proc-mbox"><div class="proc-mlbl">Tanggal Bongkar</div><div class="proc-mval">{it["tgl_bongkar"]}</div></div>'
-                    f'<div class="proc-mbox"><div class="proc-mlbl">Drum</div><div class="proc-mval">{it["drum"]}</div></div>'
-                    f'<div class="proc-mbox"><div class="proc-mlbl">Gr/SF</div><div class="proc-mval">{it["gr_sf"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-wide"><div class="proc-mlbl">Formula</div><div class="proc-mval">{it["formula"]}</div></div>'
+                    '<div class="route-mgrid-2">'
+                    f'<div class="route-mbox"><div class="route-mlbl">Tgl Proses</div><div class="route-mval">{it["tgl_proses"]}</div></div>'
+                    f'<div class="route-mbox"><div class="route-mlbl">Tgl Bongkar</div><div class="route-mval">{it["tgl_bongkar"]}</div></div>'
+                    f'<div class="route-mbox"><div class="route-mlbl">Drum</div><div class="route-mval">{it["drum"]}</div></div>'
+                    f'<div class="route-mbox"><div class="route-mlbl">Gr/SF</div><div class="route-mval">{it["gr_sf"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-wide"><div class="route-mlbl">Formula</div><div class="route-mval">{it["formula"]}</div></div>'
                     '</div>'
                     '</div>'
                 )
         else:
-            ret_body = '<div class="proc-pane-empty">Belum ada data proses Retanning</div>'
+            ret_body = '<div class="route-empty-pane">Belum ada data Retanning</div>'
 
+        # Kartu 02: Hanging
         if h_list:
             hang_body = ""
             for i, it in enumerate(h_list, start=1):
-                idx_lbl = f'<div class="proc-rec-idx">Batch #{i}</div>' if len(h_list) > 1 else ""
+                idx_lbl = f'<div class="route-batch-idx">Batch #{i}</div>' if len(h_list) > 1 else ""
                 hang_body += (
-                    '<div class="proc-rec-item proc-rec-item-hang">'
+                    '<div class="route-batch-box route-batch-hang">'
                     f'{idx_lbl}'
-                    '<div class="proc-mgrid-3">'
-                    f'<div class="proc-mbox proc-mbox-hang"><div class="proc-mlbl proc-mlbl-hang">Tanggal Hanging</div><div class="proc-mval proc-mval-hang">{it["tgl_hang"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-hang"><div class="proc-mlbl proc-mlbl-hang">Jam Hanging</div><div class="proc-mval proc-mval-hang">{it["jam_hang"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-hang"><div class="proc-mlbl proc-mlbl-hang">Tempat</div><div class="proc-mval proc-mval-hang">{it["tempat"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-hang"><div class="proc-mlbl proc-mlbl-hang">rH Bongkar</div><div class="proc-mval proc-mval-hang">{it["rh_bongkar"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-hang"><div class="proc-mlbl proc-mlbl-hang">Tanggal Bongkar</div><div class="proc-mval proc-mval-hang">{it["tgl_bongkar"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-hang"><div class="proc-mlbl proc-mlbl-hang">Jam Bongkar</div><div class="proc-mval proc-mval-hang">{it["jam_bongkar"]}</div></div>'
-                    f'<div class="proc-mbox proc-mbox-lead"><div class="proc-mlbl proc-mlbl-hang">Lead Time</div><div class="proc-mval proc-mval-lead">{it["lead_time"]}</div></div>'
+                    '<div class="route-mgrid-3">'
+                    f'<div class="route-mbox route-mbox-hang"><div class="route-mlbl route-mlbl-hang">Tgl Hanging</div><div class="route-mval route-mval-hang">{it["tgl_hang"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-hang"><div class="route-mlbl route-mlbl-hang">Jam Hanging</div><div class="route-mval route-mval-hang">{it["jam_hang"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-hang"><div class="route-mlbl route-mlbl-hang">Tempat</div><div class="route-mval route-mval-hang">{it["tempat"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-hang"><div class="route-mlbl route-mlbl-hang">rH Bongkar</div><div class="route-mval route-mval-hang">{it["rh_bongkar"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-hang"><div class="route-mlbl route-mlbl-hang">Tgl Bongkar</div><div class="route-mval route-mval-hang">{it["tgl_bongkar"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-hang"><div class="route-mlbl route-mlbl-hang">Jam Bongkar</div><div class="route-mval route-mval-hang">{it["jam_bongkar"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-lead"><div class="route-mlbl route-mlbl-hang">Lead Time (Otomatis)</div><div class="route-mval route-mval-lead">{it["lead_time"]}</div></div>'
                     '</div>'
                     '</div>'
                 )
         else:
-            hang_body = '<div class="proc-pane-empty">Belum ada data proses Hanging</div>'
+            hang_body = '<div class="route-empty-pane">Belum ada data Hanging</div>'
 
-        cards_html += (
-            '<div class="proc-dept-card">'
-            '<div class="proc-dept-topbar"></div>'
-            '<div class="proc-dept-hdr">'
-            '<div class="proc-dept-hdr-left">'
-            f'<span class="proc-dept-po">{entry["no_po"]}</span>'
-            '<span class="proc-dept-title">Departemen Retanning &amp; Hanging</span>'
+        conn_cls = "route-conn-line" if h_list else "route-conn-line is-empty"
+
+        groups_html += (
+            '<div class="route-po-group">'
+            '<div class="route-po-hdr">'
+            '<div class="route-po-hdr-left">'
+            f'<span class="route-po-pill">{entry["no_po"]}</span>'
+            '<span class="route-po-sub">Alur Proses: Retanning &rarr; Hanging</span>'
             '</div>'
-            '<div class="proc-dept-counts">'
-            f'<span class="proc-cnt-pill proc-cnt-ret">Retanning: {len(r_list)}</span>'
-            f'<span class="proc-cnt-pill proc-cnt-hang">Hanging: {len(h_list)}</span>'
+            '<div class="route-legend">'
+            '<span class="route-leg-item"><span class="route-leg-line-on"></span>Terisi</span>'
+            '<span class="route-leg-item"><span class="route-leg-line-off"></span>Belum ada data</span>'
             '</div>'
             '</div>'
-            '<div class="proc-split-grid">'
-            '<div class="proc-pane proc-pane-ret">'
-            '<div class="proc-pane-hdr proc-pane-hdr-ret">'
-            '<span class="proc-stage-badge proc-stage-badge-ret"><span class="proc-stage-step">01</span> Retanning</span>'
-            '<span class="proc-pane-sub">Sheet Retanning</span>'
+            '<div class="route-row">'
+            # Kartu 01: Retanning
+            '<div class="route-stage-card route-card-ret">'
+            '<div class="route-card-top">'
+            '<span class="route-stage-badge route-badge-ret">01 &middot; Retanning</span>'
+            f'<span class="route-cnt-chip">{len(r_list)} batch</span>'
             '</div>'
             f'{ret_body}'
             '</div>'
-            '<div class="proc-pane proc-pane-hang">'
-            '<div class="proc-pane-hdr proc-pane-hdr-hang">'
-            '<span class="proc-stage-badge proc-stage-badge-hang"><span class="proc-stage-step">02</span> Hanging</span>'
-            '<span class="proc-pane-sub">Sheet Hanging</span>'
+            # Garis Penghubung / Routing
+            '<div class="route-connector">'
+            f'<div class="{conn_cls}" title="Routing Retanning ke Hanging"></div>'
+            '</div>'
+            # Kartu 02: Hanging
+            '<div class="route-stage-card route-card-hang">'
+            '<div class="route-card-top">'
+            '<span class="route-stage-badge route-badge-hang">02 &middot; Hanging</span>'
+            f'<span class="route-cnt-chip">{len(h_list)} batch</span>'
             '</div>'
             f'{hang_body}'
             '</div>'
@@ -1764,7 +1874,7 @@ def render_traceability_ret_hang_cards_html(
             '</div>'
         )
 
-    return f'<div class="proc-dept-list">{cards_html}</div>'
+    return f'<div class="route-po-list">{groups_html}</div>'
 
 
 # ==============================================================================
@@ -2333,12 +2443,12 @@ def render_page_overview_wip():
             st.markdown(f'<div class="trace-section-title" style="margin-top:14px;">Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan</div>', unsafe_allow_html=True)
             st.markdown(render_tabel_4_tls_cards_html(t4_items), unsafe_allow_html=True)
 
-            # --- TRACEABILITY PROSES GABUNGAN: RETANNING & HANGING (DI BAWAH TABEL 4) ---
+            # --- ROUTING PROSES: KARTU TERPISAH RETANNING -> HANGING (LEAD TIME AUTO) ---
             ret_proc_items, ret_proc_err = lookup_traceability_retanning(t1_pks)
             hang_proc_items, hang_proc_err = lookup_traceability_hanging(t1_pks)
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:14px;">'
-                f'Traceability Proses — Retanning &amp; Hanging ({po_title_str}) • '
+                f'Routing Proses — Retanning &rarr; Hanging ({po_title_str}) • '
                 f'{len(ret_proc_items)} Retanning · {len(hang_proc_items)} Hanging'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -2348,7 +2458,7 @@ def render_page_overview_wip():
             if hang_proc_err:
                 st.warning(hang_proc_err)
             st.markdown(
-                render_traceability_ret_hang_cards_html(t1_pks, ret_proc_items, hang_proc_items),
+                render_traceability_routing_cards_html(t1_pks, ret_proc_items, hang_proc_items),
                 unsafe_allow_html=True,
             )
 
