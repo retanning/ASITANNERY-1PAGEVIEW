@@ -93,6 +93,31 @@ GVIZ_TRACE_HANG_URL = (
     f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(TRACE_HANG_SHEET_NAME)}"
 )
 
+# --- SUMBER DATA TRACEABILITY PROSES: TC (HASIL SELEKSI TC/WB & RINCIAN PO TC/WB) ---
+TRACE_TC_SELEKSI_SHEET_ID = "1QYmM5Z8TmGb0EWeubvTlp2as5CjAKt6XcXqJl3KeM4M"
+TRACE_TC_SELEKSI_GID = "734488089"
+TRACE_TC_SELEKSI_SHEET = "NEW"
+GVIZ_TRACE_TC_SELEKSI_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TRACE_TC_SELEKSI_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(TRACE_TC_SELEKSI_SHEET)}"
+)
+EXPORT_TRACE_TC_SELEKSI_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TRACE_TC_SELEKSI_SHEET_ID}"
+    f"/export?format=csv&gid={TRACE_TC_SELEKSI_GID}"
+)
+
+# Rincian PO TC/WB (LBR di Kolom Q, SF di Kolom R)
+RINCIAN_TCWB_SHEET_ID = MASTER_TCWB_SHEET_ID
+RINCIAN_TCWB_PO_COL = "C"  # Primary key No. TC di sheet TC/WB
+GVIZ_RINCIAN_TC_URL = (
+    f"https://docs.google.com/spreadsheets/d/{RINCIAN_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote('TC')}"
+)
+GVIZ_RINCIAN_WB_URL = (
+    f"https://docs.google.com/spreadsheets/d/{RINCIAN_TCWB_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote('WB')}"
+)
+
 # --- MAPPING EKSPLISIT 22 DEFECT HASIL FINISH (Nama, Kolom SF, Kolom %) ---
 DEFECT_COLUMN_MAP = [
     ("Akar Bulu", "AL", "AM"),
@@ -410,11 +435,11 @@ st.markdown(
         align-items: stretch;
         gap: 0;
     }}
-    /* Ramping: muat 2–3 kartu per baris (max ~32%–47% tergantung jumlah tahap) */
+    /* Ramping: muat 3 kartu per baris (TC -> Retanning -> Hanging) */
     .route-stage-card {{
-        flex: 1 1 280px;
-        max-width: 390px;
-        min-width: 245px;
+        flex: 1 1 240px;
+        max-width: 380px;
+        min-width: 220px;
         background: #FFFFFF;
         border: 1.5px solid #D1DFE7;
         border-top: 4px solid #123458;
@@ -425,6 +450,7 @@ st.markdown(
         flex-direction: column;
         gap: 7px;
     }}
+    .route-card-tc {{ border-top-color: #85C79A; border-color: #CDE6D5; }}
     .route-card-ret {{ border-top-color: #123458; }}
     .route-card-hang {{ border-top-color: #4E8D9C; border-color: #C4DFDA; }}
 
@@ -447,6 +473,7 @@ st.markdown(
         padding: 2.5px 8px;
         border-radius: 5px;
     }}
+    .route-badge-tc {{ background: #EDF7BD; color: #123458; border: 1px solid #85C79A; }}
     .route-badge-ret {{ background: #123458; color: #EDF7BD; }}
     .route-badge-hang {{ background: #4E8D9C; color: #FFFFFF; }}
     .route-cnt-chip {{
@@ -461,7 +488,7 @@ st.markdown(
 
     /* Garis Routing / Panah Penghubung Antar Kartu */
     .route-connector {{
-        flex: 0 0 42px;
+        flex: 0 0 32px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -519,6 +546,11 @@ st.markdown(
         flex-direction: column;
         gap: 5px;
     }}
+    .route-batch-tc {{
+        background: #F8FCEF;
+        border-color: #D7E8B6;
+        border-left-color: #85C79A;
+    }}
     .route-batch-hang {{
         background: #F4FAF8;
         border-color: #CEE4DF;
@@ -541,7 +573,13 @@ st.markdown(
         text-align: center;
     }}
     .route-mbox-wide {{ grid-column: 1 / -1; background: #EDF3F9; border-color: #C3D3E3; }}
+    .route-mbox-tc {{ border-color: #DCE9C5; }}
     .route-mbox-hang {{ border-color: #CDE3DE; }}
+    .route-mbox-susut {{
+        grid-column: 1 / -1;
+        background: linear-gradient(90deg, #EDF7BD 0%, #E2F4EA 100%);
+        border: 1.5px solid #85C79A;
+    }}
     .route-mbox-lead {{
         grid-column: 1 / -1;
         background: linear-gradient(90deg, #EDF7BD 0%, #DFF2E6 100%);
@@ -556,6 +594,7 @@ st.markdown(
         margin-bottom: 1px;
         line-height: 1.15;
     }}
+    .route-mlbl-tc {{ color: #2E6B47; }}
     .route-mlbl-hang {{ color: #2D6E6E; }}
     .route-mval {{
         font-size: 11px;
@@ -565,6 +604,7 @@ st.markdown(
         word-break: break-word;
         line-height: 1.2;
     }}
+    .route-mval-tc {{ color: #123458; }}
     .route-mval-hang {{ color: #16484A; }}
     .route-mval-lead {{ color: #123458; font-size: 12px; }}
     .route-empty-pane {{
@@ -1590,8 +1630,127 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 
 
 # ==============================================================================
-# TRACEABILITY PROSES: RETANNING & HANGING (TERPISAH + ROUTING + LEAD TIME AUTO)
+# TRACEABILITY PROSES: TC (OPSIONAL) -> RETANNING -> HANGING
 # ==============================================================================
+def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, list[dict]], list[str]]:
+    """
+    Mengambil data per No. TC untuk masing-masing PO Retanning:
+    - %Susut dari HASIL SELEKSI TC/WB (sheet NEW: Kolom D = No. TC, Kolom AI = %Susut)
+    - LBR (Kolom Q) & SF (Kolom R) dari Rincian PO TC/WB (sheet TC / WB)
+    Jika suatu PO tidak memiliki No. TC, PO tersebut tidak dimasukkan ke hasil.
+    """
+    all_tcs: list[str] = []
+    seen_tc = set()
+    for tc_list in po_to_tcs.values():
+        for tc in tc_list:
+            tc_clean = str(tc).strip()
+            nk = norm_po_key(tc_clean)
+            if tc_clean and tc_clean != "-" and nk and nk not in seen_tc:
+                seen_tc.add(nk)
+                all_tcs.append(tc_clean)
+
+    if not all_tcs:
+        return {}, []
+
+    errors: list[str] = []
+    target_keys = {norm_po_key(tc) for tc in all_tcs}
+
+    # 1) Ambil %Susut dari HASIL SELEKSI TC/WB -> sheet NEW (D = No. TC, AI = %Susut)
+    susut_map: dict[str, str] = {}
+    raw_sel = pd.DataFrame()
+    last_err = None
+    for url in (GVIZ_TRACE_TC_SELEKSI_URL, EXPORT_TRACE_TC_SELEKSI_URL):
+        try:
+            df_try = fetch_csv_raw_safe(url)
+            if not df_try.empty:
+                raw_sel = df_try
+                break
+        except Exception as e:
+            last_err = e
+
+    if raw_sel.empty:
+        errors.append(f"Gagal membaca sheet `{TRACE_TC_SELEKSI_SHEET}` (HASIL SELEKSI TC/WB): {last_err}")
+    else:
+        c_tc_d = col_to_idx_0("D")
+        c_susut_ai = col_to_idx_0("AI")
+        safe_sel = lambda r, c: (
+            "" if (r >= raw_sel.shape[0] or c >= raw_sel.shape[1] or str(raw_sel.iat[r, c]).strip().lower() == "nan")
+            else str(raw_sel.iat[r, c]).strip()
+        )
+        for r in range(1, raw_sel.shape[0]):
+            cell_tc = safe_sel(r, c_tc_d)
+            if not cell_tc:
+                continue
+            nk = norm_po_key(cell_tc)
+            if nk in target_keys:
+                raw_s = safe_sel(r, c_susut_ai)
+                pct_val = parse_pct_optional(raw_s)
+                if pct_val is not None:
+                    susut_map[nk] = format_pct_num(pct_val)
+                elif raw_s:
+                    susut_map[nk] = raw_s
+
+    # 2) Ambil LBR (Kolom Q) & SF (Kolom R) dari Rincian PO TC/WB
+    rincian_map: dict[str, tuple[str, str]] = {}
+    c_po_key = col_to_idx_0(RINCIAN_TCWB_PO_COL)
+    c_lbr_q = col_to_idx_0("Q")
+    c_sf_r = col_to_idx_0("R")
+
+    def scan_rincian(url: str, sheet_label: str, keys_subset: set[str]):
+        if not keys_subset:
+            return
+        try:
+            raw_r = fetch_csv_raw_safe(url)
+        except Exception as e:
+            errors.append(f"Gagal membaca Rincian PO `{sheet_label}`: {e}")
+            return
+        safe_r = lambda r, c: (
+            "" if (r >= raw_r.shape[0] or c >= raw_r.shape[1] or str(raw_r.iat[r, c]).strip().lower() == "nan")
+            else str(raw_r.iat[r, c]).strip()
+        )
+        for r in range(1, raw_r.shape[0]):
+            cell_tc = safe_r(r, c_po_key)
+            if not cell_tc:
+                continue
+            nk = norm_po_key(cell_tc)
+            if nk in keys_subset:
+                lbr_raw = safe_r(r, c_lbr_q)
+                sf_raw = safe_r(r, c_sf_r)
+                lbr_disp = format_int(parse_int_id(lbr_raw)) if lbr_raw else "-"
+                sf_disp = format_sqft(parse_num(sf_raw)) if sf_raw else "-"
+                rincian_map[nk] = (lbr_disp, sf_disp)
+
+    tc_keys = {norm_po_key(tc) for tc in all_tcs if tc.strip().upper().startswith("C")}
+    wb_keys = {norm_po_key(tc) for tc in all_tcs if tc.strip().upper().startswith("B")}
+    other_keys = target_keys - tc_keys - wb_keys
+
+    scan_rincian(GVIZ_RINCIAN_TC_URL, "TC", tc_keys | other_keys)
+    scan_rincian(GVIZ_RINCIAN_WB_URL, "WB", wb_keys)
+
+    # 3) Gabungkan per PO Retanning (hanya jika memiliki No. TC)
+    result: dict[str, list[dict]] = {}
+    for po_norm, tc_list in po_to_tcs.items():
+        items: list[dict] = []
+        seen_local = set()
+        for tc in tc_list:
+            tc_clean = str(tc).strip()
+            nk = norm_po_key(tc_clean)
+            if not tc_clean or tc_clean == "-" or not nk or nk in seen_local:
+                continue
+            seen_local.add(nk)
+            lbr_val, sf_val = rincian_map.get(nk, ("-", "-"))
+            items.append({
+                "no_tc": tc_clean,
+                "susut": susut_map.get(nk, "-"),
+                "lbr": lbr_val,
+                "sf": sf_val,
+            })
+        if items:
+            result[po_norm] = items
+
+    return result, errors
+
+
 def lookup_traceability_retanning(selected_pos: list[str]) -> tuple[list[dict], str | None]:
     target_map: dict[str, str] = {}
     for p in selected_pos:
@@ -1762,13 +1921,14 @@ def lookup_traceability_hanging(selected_pos: list[str]) -> tuple[list[dict], st
 
 def render_traceability_routing_cards_html(
     selected_pos: list[str],
+    tc_by_po: dict[str, list[dict]],
     ret_items: list[dict],
     hang_items: list[dict],
 ) -> str:
-    if not ret_items and not hang_items:
+    if not tc_by_po and not ret_items and not hang_items:
         return (
             '<div class="trace-empty-banner">'
-            'Data Proses Retanning maupun Hanging tidak ditemukan untuk No PO yang dipilih.'
+            'Data Proses TC, Retanning, maupun Hanging tidak ditemukan untuk No PO yang dipilih.'
             '</div>'
         )
 
@@ -1776,24 +1936,62 @@ def render_traceability_routing_cards_html(
     for p in selected_pos:
         p_clean = str(p).strip()
         if p_clean and p_clean != "-":
-            grouped.setdefault(norm_po_key(p_clean), {"no_po": p_clean, "ret": [], "hang": []})
+            k = norm_po_key(p_clean)
+            grouped.setdefault(k, {"no_po": p_clean, "tc": tc_by_po.get(k, []), "ret": [], "hang": []})
     for it in ret_items:
         k = norm_po_key(it["no_po"])
-        grouped.setdefault(k, {"no_po": it["no_po"], "ret": [], "hang": []})
+        grouped.setdefault(k, {"no_po": it["no_po"], "tc": tc_by_po.get(k, []), "ret": [], "hang": []})
         grouped[k]["ret"].append(it)
     for it in hang_items:
         k = norm_po_key(it["no_po"])
-        grouped.setdefault(k, {"no_po": it["no_po"], "ret": [], "hang": []})
+        grouped.setdefault(k, {"no_po": it["no_po"], "tc": tc_by_po.get(k, []), "ret": [], "hang": []})
         grouped[k]["hang"].append(it)
 
     groups_html = ""
     for entry in grouped.values():
+        t_list = entry["tc"]
         r_list = entry["ret"]
         h_list = entry["hang"]
-        if not r_list and not h_list:
+        if not t_list and not r_list and not h_list:
             continue
 
-        # Kartu 01: Retanning
+        has_tc = len(t_list) > 0
+
+        # Jika No. TC ada: 01 · TC -> 02 · Retanning -> 03 · Hanging
+        # Jika No. TC tidak ada: kartu TC disembunyikan, tampil 01 · Retanning -> 02 · Hanging
+        ret_step_num = "02" if has_tc else "01"
+        hang_step_num = "03" if has_tc else "02"
+        flow_label = "TC &rarr; Retanning &rarr; Hanging" if has_tc else "Retanning &rarr; Hanging"
+
+        tc_section_html = ""
+        if has_tc:
+            tc_body = ""
+            for it in t_list:
+                tc_body += (
+                    '<div class="route-batch-box route-batch-tc">'
+                    f'<div class="route-batch-idx">{it["no_tc"]}</div>'
+                    '<div class="route-mgrid-2">'
+                    f'<div class="route-mbox route-mbox-tc"><div class="route-mlbl route-mlbl-tc">LBR (Q)</div><div class="route-mval route-mval-tc">{it["lbr"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-tc"><div class="route-mlbl route-mlbl-tc">SF (R)</div><div class="route-mval route-mval-tc">{it["sf"]}</div></div>'
+                    f'<div class="route-mbox route-mbox-susut"><div class="route-mlbl route-mlbl-tc">%Susut (AI)</div><div class="route-mval route-mval-lead">{it["susut"]}</div></div>'
+                    '</div>'
+                    '</div>'
+                )
+            conn_tc_ret = "route-conn-line" if r_list else "route-conn-line is-empty"
+            tc_section_html = (
+                '<div class="route-stage-card route-card-tc">'
+                '<div class="route-card-top">'
+                '<span class="route-stage-badge route-badge-tc">01 &middot; TC</span>'
+                f'<span class="route-cnt-chip">{len(t_list)} TC</span>'
+                '</div>'
+                f'{tc_body}'
+                '</div>'
+                '<div class="route-connector">'
+                f'<div class="{conn_tc_ret}" title="Routing TC ke Retanning"></div>'
+                '</div>'
+            )
+
+        # Kartu Retanning
         if r_list:
             ret_body = ""
             for i, it in enumerate(r_list, start=1):
@@ -1813,7 +2011,7 @@ def render_traceability_routing_cards_html(
         else:
             ret_body = '<div class="route-empty-pane">Belum ada data Retanning</div>'
 
-        # Kartu 02: Hanging
+        # Kartu Hanging
         if h_list:
             hang_body = ""
             for i, it in enumerate(h_list, start=1):
@@ -1835,14 +2033,14 @@ def render_traceability_routing_cards_html(
         else:
             hang_body = '<div class="route-empty-pane">Belum ada data Hanging</div>'
 
-        conn_cls = "route-conn-line" if h_list else "route-conn-line is-empty"
+        conn_ret_hang = "route-conn-line" if h_list else "route-conn-line is-empty"
 
         groups_html += (
             '<div class="route-po-group">'
             '<div class="route-po-hdr">'
             '<div class="route-po-hdr-left">'
             f'<span class="route-po-pill">{entry["no_po"]}</span>'
-            '<span class="route-po-sub">Alur Proses: Retanning &rarr; Hanging</span>'
+            f'<span class="route-po-sub">Alur Proses: {flow_label}</span>'
             '</div>'
             '<div class="route-legend">'
             '<span class="route-leg-item"><span class="route-leg-line-on"></span>Terisi</span>'
@@ -1850,22 +2048,23 @@ def render_traceability_routing_cards_html(
             '</div>'
             '</div>'
             '<div class="route-row">'
-            # Kartu 01: Retanning
+            f'{tc_section_html}'
+            # Kartu Retanning
             '<div class="route-stage-card route-card-ret">'
             '<div class="route-card-top">'
-            '<span class="route-stage-badge route-badge-ret">01 &middot; Retanning</span>'
+            f'<span class="route-stage-badge route-badge-ret">{ret_step_num} &middot; Retanning</span>'
             f'<span class="route-cnt-chip">{len(r_list)} batch</span>'
             '</div>'
             f'{ret_body}'
             '</div>'
-            # Garis Penghubung / Routing
+            # Panah Retanning -> Hanging
             '<div class="route-connector">'
-            f'<div class="{conn_cls}" title="Routing Retanning ke Hanging"></div>'
+            f'<div class="{conn_ret_hang}" title="Routing Retanning ke Hanging"></div>'
             '</div>'
-            # Kartu 02: Hanging
+            # Kartu Hanging
             '<div class="route-stage-card route-card-hang">'
             '<div class="route-card-top">'
-            '<span class="route-stage-badge route-badge-hang">02 &middot; Hanging</span>'
+            f'<span class="route-stage-badge route-badge-hang">{hang_step_num} &middot; Hanging</span>'
             f'<span class="route-cnt-chip">{len(h_list)} batch</span>'
             '</div>'
             f'{hang_body}'
@@ -2443,22 +2642,39 @@ def render_page_overview_wip():
             st.markdown(f'<div class="trace-section-title" style="margin-top:14px;">Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan</div>', unsafe_allow_html=True)
             st.markdown(render_tabel_4_tls_cards_html(t4_items), unsafe_allow_html=True)
 
-            # --- ROUTING PROSES: KARTU TERPISAH RETANNING -> HANGING (LEAD TIME AUTO) ---
+            # --- ROUTING PROSES: TC (HANYA MUNCUL JIKA ADA NO. TC) -> RETANNING -> HANGING ---
+            po_to_tcs: dict[str, list[str]] = {}
+            for row in t2_rows:
+                if len(row) >= 2:
+                    pk_ret, no_tc = str(row[0]).strip(), str(row[1]).strip()
+                    if pk_ret and no_tc and no_tc != "-":
+                        po_to_tcs.setdefault(norm_po_key(pk_ret), []).append(no_tc)
+
+            tc_by_po, tc_proc_errs = lookup_traceability_tc(po_to_tcs)
             ret_proc_items, ret_proc_err = lookup_traceability_retanning(t1_pks)
             hang_proc_items, hang_proc_err = lookup_traceability_hanging(t1_pks)
+            total_tc_cnt = sum(len(v) for v in tc_by_po.values())
+
+            title_flow = "TC &rarr; Retanning &rarr; Hanging" if total_tc_cnt > 0 else "Retanning &rarr; Hanging"
+            count_parts = ([f"{total_tc_cnt} TC"] if total_tc_cnt > 0 else []) + [
+                f"{len(ret_proc_items)} Retanning",
+                f"{len(hang_proc_items)} Hanging",
+            ]
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:14px;">'
-                f'Routing Proses — Retanning &rarr; Hanging ({po_title_str}) • '
-                f'{len(ret_proc_items)} Retanning · {len(hang_proc_items)} Hanging'
+                f'Routing Proses — {title_flow} ({po_title_str}) • '
+                f'{" · ".join(count_parts)}'
                 f'</div>',
                 unsafe_allow_html=True,
             )
+            for err_tc in tc_proc_errs:
+                st.warning(err_tc)
             if ret_proc_err:
                 st.warning(ret_proc_err)
             if hang_proc_err:
                 st.warning(hang_proc_err)
             st.markdown(
-                render_traceability_routing_cards_html(t1_pks, ret_proc_items, hang_proc_items),
+                render_traceability_routing_cards_html(t1_pks, tc_by_po, ret_proc_items, hang_proc_items),
                 unsafe_allow_html=True,
             )
 
