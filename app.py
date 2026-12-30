@@ -1149,7 +1149,7 @@ def detect_tls_level(text: str) -> str | None:
     return None
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=10800, show_spinner=False)
 def load_historis_tls_data() -> tuple[pd.DataFrame, list[str]]:
     errors: list[str] = []
     raw_tan = pd.DataFrame()
@@ -1295,7 +1295,7 @@ def render_tabel_4_tls_cards_html(items: list[dict]) -> str:
 # ==============================================================================
 # PARSER TAB TLS HASIL FINISH
 # ==============================================================================
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(ttl=3600, show_spinner=False)
 def load_tls_hasil_finish_data() -> tuple[pd.DataFrame, str | None]:
     defect_names = [lbl for lbl, _, _ in DEFECT_COLUMN_MAP]
     cols = [
@@ -1537,7 +1537,7 @@ def render_defect_scorecards_html(items: list[dict]) -> str:
 # ==============================================================================
 # ON-DEMAND MASTER DATA LOOKUP
 # ==============================================================================
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=10800, show_spinner=False)
 def load_csv_raw_cached(url: str) -> pd.DataFrame:
     return pd.read_csv(url, header=None, dtype=str).fillna("")
 
@@ -2197,7 +2197,7 @@ def is_sheet_subtotal_row(raw: pd.DataFrame, sub_r: int, headers: list, col_indi
     return has_numeric_sub and all(v == "" for v in text_col_vals)
 
 
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=3600)
 def load_and_parse_1pv():
     raw = fetch_raw_1pv_sheet()
     n_rows, n_cols = raw.shape
@@ -2961,7 +2961,7 @@ def archive_to_gsheet(data: dict) -> tuple[bool, str]:
         return False, f"Gagal arsip: {e}"
 
 
-@st.cache_data(ttl=8, show_spinner=False)
+@st.cache_data(ttl=5, show_spinner=False)
 def load_two_way_messages() -> tuple[list[dict], str]:
     try:
         sh, err = get_gsheet_workbook()
