@@ -661,6 +661,69 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }}
 
+/* SUB-BOX DEFECT / CATATAN SHAVING (AO:AQ & AT:AU) */
+    .route-shav-def-box {{
+        background: #FFFDF9;
+        border: 1px solid #EED8BC;
+        border-left: 3px solid #C04A36;
+        border-radius: 7px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        margin-top: 2px;
+    }}
+    .route-shav-def-sub {{
+        background: linear-gradient(90deg, #FBEAE6 0%, #FFF5F3 100%);
+        border-bottom: 1px solid #EBC6BE;
+        padding: 4px 8px;
+        font-size: 9px;
+        font-weight: 800;
+        color: #8A2C1D;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+    }}
+    .route-shav-def-grid {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        padding: 7px;
+    }}
+    .route-shav-def-item {{
+        background: #FFFFFF;
+        border: 1px solid #EED8BC;
+        border-radius: 6px;
+        padding: 4px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        line-height: 1.2;
+    }}
+    .route-shav-def-lbl {{
+        font-size: 8.6px;
+        font-weight: 800;
+        color: #4A2807;
+        margin-bottom: 2px;
+    }}
+    .route-shav-def-mid {{
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-variant-numeric: tabular-nums;
+    }}
+    .route-shav-def-val {{
+        font-size: 9.8px;
+        font-weight: 900;
+        color: #123458;
+    }}
+    .route-shav-def-pct {{
+        font-size: 8.8px;
+        font-weight: 800;
+        color: #FFFFFF;
+        background: #C04A36;
+        padding: 1px 5px;
+        border-radius: 999px;
+    }}
     /* Garis Routing / Panah Penghubung Antar Kartu */
     .route-connector {{
         flex: 0 0 28px;
@@ -1796,11 +1859,10 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 # ==============================================================================
 def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict[str, dict], str | None]:
     """
-    Mengambil data 'Sebelum Shaving' dari sheet QUERY ANALYSIS:
+    Mengambil data dari sheet QUERY ANALYSIS:
     - Primary Key: Nomor PO di Kolom E
-    - Range kolom: Z sampai AN
-    - Header: Row 37 (index 36)
-    - Data: Row 40 ke bawah (index 39+)
+    - Size Sebelum Shaving: Kolom Z:AN (Header Row 37 / index 36, Data Row 40+)
+    - Catatan/Defect Shaving: Kolom AO, AP, AQ, AT, AU (Header Row 6 / index 5, Data Row 40+)
     - Perhitungan %: Nilai kolom / Total(Z:AN) * 100%
     """
     target_map: dict[str, str] = {}
@@ -1834,16 +1896,31 @@ def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict
     c_po = col_to_idx_0("E")
     c_start = col_to_idx_0("Z")
     c_end = col_to_idx_0("AN")
-    hdr_row = 36   # Row 37 (1-based)
-    data_start = 39  # Row 40 (1-based)
+    hdr_row = 36      # Row 37 (1-based)
+    extra_hdr_row = 5 # Row 6 (1-based)
+    data_start = 39   # Row 40 (1-based)
 
     headers = []
     for c in range(c_start, c_end + 1):
         h = safe(hdr_row, c)
         headers.append(h if h else f"Col {c - c_start + 1}")
 
+    extra_specs = [
+        ("AO", "Ampang/Gembos"),
+        ("AP", "Tipis Bahan Baku"),
+        ("AQ", "Rontok setelah Seset"),
+        ("AT", "Buffing Shaving"),
+        ("AU", "Tipis Shaving"),
+    ]
+    extra_cols = []
+    for col_letter, fallback_lbl in extra_specs:
+        c_idx = col_to_idx_0(col_letter)
+        h_lbl = safe(extra_hdr_row, c_idx) or fallback_lbl
+        extra_cols.append((c_idx, h_lbl))
+
     target_keys = set(target_map.keys())
     sums_by_po: dict[str, list[float]] = {}
+    extra_sums_by_po: dict[str, list[float]] = {}
     po_labels: dict[str, str] = {}
     row_counts: dict[str, int] = {}
 
@@ -1864,12 +1941,15 @@ def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict
 
         if matched_key not in sums_by_po:
             sums_by_po[matched_key] = [0.0] * len(headers)
+            extra_sums_by_po[matched_key] = [0.0] * len(extra_cols)
             po_labels[matched_key] = matched_po or cell_po
             row_counts[matched_key] = 0
 
         row_counts[matched_key] += 1
         for i, c in enumerate(range(c_start, c_end + 1)):
             sums_by_po[matched_key][i] += parse_num(safe(r, c))
+        for j, (c_idx, _) in enumerate(extra_cols):
+            extra_sums_by_po[matched_key][j] += parse_num(safe(r, c_idx))
 
     result: dict[str, dict] = {}
     for nk, vals in sums_by_po.items():
@@ -1884,12 +1964,25 @@ def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict
                 "pct": pct,
                 "pct_disp": format_pct_num(pct),
             })
+
+        extra_items = []
+        for (_, h_lbl), v in zip(extra_cols, extra_sums_by_po[nk]):
+            pct = (v / total_val * 100.0) if total_val > 0 else 0.0
+            extra_items.append({
+                "label": h_lbl,
+                "val": v,
+                "val_disp": format_sqft(v) if (v % 1 != 0) else format_int(v),
+                "pct": pct,
+                "pct_disp": format_pct_num(pct),
+            })
+
         result[nk] = {
             "no_po": po_labels[nk],
             "total": total_val,
             "total_disp": format_sqft(total_val) if (total_val % 1 != 0) else format_int(total_val),
             "row_count": row_counts[nk],
             "items": items,
+            "extra_items": extra_items,
         }
 
     return result, None
@@ -2308,10 +2401,27 @@ def render_traceability_routing_cards_html(
                     f'<div class="route-shav-bubbles">{shav_bubbles_html}</div>'
                     '</div>'
                 )
+
+            extra_items = shav_info.get("extra_items", [])
+            extra_cards_html = ""
+            for ex in extra_items:
+                extra_cards_html += (
+                    '<div class="route-shav-def-item">'
+                    f'<span class="route-shav-def-lbl">{ex["label"]}</span>'
+                    '<div class="route-shav-def-mid">'
+                    f'<span class="route-shav-def-val">{ex["val_disp"]} Lbr</span>'
+                    f'<span class="route-shav-def-pct">{ex["pct_disp"]}</span>'
+                    '</div>'
+                    '</div>'
+                )
+            if extra_cards_html:
+                shav_body += (
+                    '<div class="route-shav-def-box">'
+                    '<div class="route-shav-def-sub">Catatan / Defect Shaving</div>'
+                    f'<div class="route-shav-def-grid">{extra_cards_html}</div>'
+                    '</div>'
+                )
             shav_cnt_lbl = f"{shav_info['row_count']} baris"
-        else:
-            shav_body = '<div class="route-empty-pane">Belum ada data Shaving Retanning</div>'
-            shav_cnt_lbl = "0 baris"
 
         conn_after_shav = "route-conn-line" if r_list else "route-conn-line is-empty"
         shav_section_html = (
