@@ -451,8 +451,8 @@ st.markdown(
     }}
     .route-stage-card {{
         flex: 1 1 220px;
-        max-width: 350px;
-        min-width: 210px;
+        max-width: 340px;
+        min-width: 205px;
         background: #FFFFFF;
         border: 1.5px solid #D1DFE7;
         border-top: 4px solid #123458;
@@ -508,6 +508,13 @@ st.markdown(
         border-radius: 6px;
         background: #FFFFFF;
     }}
+    .route-shav-wrap {{
+        max-height: 175px;
+        overflow-y: auto;
+        border: 1px solid #EED4B1;
+        border-radius: 6px;
+        background: #FFFFFF;
+    }}
     table.route-tc-table {{
         width: 100%;
         border-collapse: collapse;
@@ -529,6 +536,11 @@ st.markdown(
         text-align: center;
         white-space: nowrap;
     }}
+    table.route-shav-table thead th {{
+        background: #FFF2E0;
+        color: #7C350B;
+        border-bottom: 1.5px solid #E5B87B;
+    }}
     table.route-tc-table tbody td {{
         padding: 4px 5px;
         border-bottom: 1px solid #EDF3E4;
@@ -537,12 +549,19 @@ st.markdown(
         text-align: center;
         white-space: nowrap;
     }}
+    table.route-shav-table tbody td {{
+        border-bottom: 1px solid #F7EBDA;
+        color: #4A2807;
+    }}
     table.route-tc-table tbody td:first-child {{
         text-align: left;
         font-weight: 800;
     }}
     table.route-tc-table tbody tr:nth-child(even) td {{
         background: #F9FCF4;
+    }}
+    table.route-shav-table tbody tr:nth-child(even) td {{
+        background: #FFFAF3;
     }}
     .route-susut-pill {{
         display: inline-block;
@@ -554,12 +573,15 @@ st.markdown(
         font-size: 9.5px;
         font-weight: 800;
     }}
-
-    /* BUBBLE SHAVING RETANNING (SEBELUM & SETELAH) */
-    .route-shav-section {{
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+    .route-shav-pill {{
+        display: inline-block;
+        background: #FFF2E0;
+        border: 1px solid #E5B87B;
+        color: #7C350B;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 800;
     }}
     .route-shav-sub {{
         font-size: 9px;
@@ -570,44 +592,6 @@ st.markdown(
         display: flex;
         justify-content: space-between;
         align-items: center;
-    }}
-    .route-shav-sub-after {{
-        color: #123458;
-        margin-top: 3px;
-        padding-top: 5px;
-        border-top: 1px dashed #E5C8A3;
-    }}
-    .route-shav-bubbles {{
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        align-items: center;
-    }}
-    .route-shav-bubble {{
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: #FFF7EC;
-        border: 1px solid #E8C597;
-        border-radius: 999px;
-        padding: 2.5px 7px;
-        font-size: 9.2px;
-        font-weight: 700;
-        color: #5C3108;
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }}
-    .route-shav-bubble b {{
-        color: #9A4E04;
-        font-weight: 900;
-    }}
-    .route-shav-bubble-after {{
-        background: #EEF5F9;
-        border-color: #B4CDDD;
-        color: #123458;
-    }}
-    .route-shav-bubble-after b {{
-        color: #123458;
     }}
 
     /* Garis Routing / Panah Penghubung Antar Kartu */
@@ -1743,16 +1727,15 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 # ==============================================================================
 # TRACEABILITY PROSES: TC (OPSIONAL) -> SHAVING RETANNING -> RETANNING -> HANGING
 # ==============================================================================
-SHAV_AFTER_COLS = [
-    ("AO", "Ampang/Gembos"),
-    ("AP", "Tipis Bahan Baku"),
-    ("AQ", "Rontok Setelah Seset"),
-    ("AT", "Buffing Shaving"),
-    ("AU", "Tipis Shaving"),
-]
-
-
 def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict[str, dict], str | None]:
+    """
+    Mengambil data 'Sebelum Shaving' dari sheet QUERY ANALYSIS:
+    - Primary Key: Nomor PO di Kolom E
+    - Range kolom: Z sampai AN
+    - Header: Row 37 (index 36)
+    - Data: Row 40 ke bawah (index 39+)
+    - Perhitungan %: Nilai kolom / Total(Z:AN) * 100%
+    """
     target_map: dict[str, str] = {}
     for p in selected_pos:
         p_clean = str(p).strip()
@@ -1782,120 +1765,64 @@ def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict
         return ""
 
     c_po = col_to_idx_0("E")
-    target_keys = set(target_map.keys())
-
-    # --- BAGIAN 1: SEBELUM SHAVING (Z:AN, Header Row 37, Data Row 40+) ---
     c_start = col_to_idx_0("Z")
     c_end = col_to_idx_0("AN")
-    hdr_before_row = 36   # Row 37 (1-based)
-    data_before_start = 39  # Row 40 (1-based)
+    hdr_row = 36   # Row 37 (1-based)
+    data_start = 39  # Row 40 (1-based)
 
-    headers_before = [
-        safe(hdr_before_row, c) or f"Col {c - c_start + 1}"
-        for c in range(c_start, c_end + 1)
-    ]
+    headers = []
+    for c in range(c_start, c_end + 1):
+        h = safe(hdr_row, c)
+        headers.append(h if h else f"Col {c - c_start + 1}")
 
-    # --- BAGIAN 2: SETELAH SHAVING (AO, AP, AQ, AT, AU, Header Row 36, Data Row 39+) ---
-    hdr_after_row = 35    # Row 36 (1-based)
-    data_after_start = 38   # Row 39 (1-based)
-
-    after_specs = []
-    for col_letter, default_lbl in SHAV_AFTER_COLS:
-        c_idx = col_to_idx_0(col_letter)
-        h_lbl = safe(hdr_after_row, c_idx) or default_lbl
-        after_specs.append((c_idx, h_lbl))
-
-    before_sums: dict[str, list[float]] = {}
-    before_counts: dict[str, int] = {}
-    after_vals_map: dict[str, dict[str, list[float]]] = {}
-    after_counts: dict[str, int] = {}
+    target_keys = set(target_map.keys())
+    sums_by_po: dict[str, list[float]] = {}
     po_labels: dict[str, str] = {}
+    row_counts: dict[str, int] = {}
 
-    def match_po_key(cell_po: str) -> tuple[str | None, str | None]:
+    for r in range(data_start, raw.shape[0]):
+        cell_po = safe(r, c_po)
+        if not cell_po:
+            continue
+        matched_po = None
+        matched_key = None
         for tok in split_po_tokens(cell_po) or [cell_po]:
             nk = norm_po_key(tok)
             if nk in target_keys:
-                return nk, target_map[nk]
-        return None, None
+                matched_po = target_map[nk]
+                matched_key = nk
+                break
+        if not matched_key:
+            continue
 
-    # Scan Sebelum Shaving (Row 40+)
-    for r in range(data_before_start, raw.shape[0]):
-        cell_po = safe(r, c_po)
-        if not cell_po:
-            continue
-        nk, po_lbl = match_po_key(cell_po)
-        if not nk:
-            continue
-        po_labels.setdefault(nk, po_lbl or cell_po)
-        if nk not in before_sums:
-            before_sums[nk] = [0.0] * len(headers_before)
-            before_counts[nk] = 0
-        before_counts[nk] += 1
+        if matched_key not in sums_by_po:
+            sums_by_po[matched_key] = [0.0] * len(headers)
+            po_labels[matched_key] = matched_po or cell_po
+            row_counts[matched_key] = 0
+
+        row_counts[matched_key] += 1
         for i, c in enumerate(range(c_start, c_end + 1)):
-            before_sums[nk][i] += parse_num(safe(r, c))
+            sums_by_po[matched_key][i] += parse_num(safe(r, c))
 
-    # Scan Setelah Shaving (Row 39+)
-    for r in range(data_after_start, raw.shape[0]):
-        cell_po = safe(r, c_po)
-        if not cell_po:
-            continue
-        nk, po_lbl = match_po_key(cell_po)
-        if not nk:
-            continue
-        po_labels.setdefault(nk, po_lbl or cell_po)
-        if nk not in after_vals_map:
-            after_vals_map[nk] = {lbl: [] for _, lbl in after_specs}
-            after_counts[nk] = 0
-        has_any_after = False
-        for c_idx, lbl in after_specs:
-            p_val = parse_pct_optional(safe(r, c_idx))
-            if p_val is not None:
-                after_vals_map[nk][lbl].append(p_val)
-                has_any_after = True
-        if has_any_after:
-            after_counts[nk] += 1
-
-    all_keys = set(before_sums.keys()) | set(after_vals_map.keys())
     result: dict[str, dict] = {}
-    for nk in all_keys:
-        before_items = []
-        if nk in before_sums:
-            vals = before_sums[nk]
-            total_val = sum(vals)
-            for h_lbl, v in zip(headers_before, vals):
-                if v == 0 and total_val > 0:
-                    continue
-                pct = (v / total_val * 100.0) if total_val > 0 else 0.0
-                before_items.append({
-                    "label": h_lbl,
-                    "pct": pct,
-                    "pct_disp": format_pct_num(pct),
-                })
-
-        after_items = []
-        if nk in after_vals_map:
-            for _, lbl in after_specs:
-                p_list = after_vals_map[nk].get(lbl, [])
-                if p_list:
-                    avg_p = sum(p_list) / len(p_list)
-                    after_items.append({
-                        "label": lbl,
-                        "pct": avg_p,
-                        "pct_disp": format_pct_num(avg_p),
-                    })
-                else:
-                    after_items.append({
-                        "label": lbl,
-                        "pct": 0.0,
-                        "pct_disp": "-",
-                    })
-
-        row_cnt = max(before_counts.get(nk, 0), after_counts.get(nk, 0))
+    for nk, vals in sums_by_po.items():
+        total_val = sum(vals)
+        items = []
+        for h_lbl, v in zip(headers, vals):
+            pct = (v / total_val * 100.0) if total_val > 0 else 0.0
+            items.append({
+                "label": h_lbl,
+                "val": v,
+                "val_disp": format_sqft(v) if (v % 1 != 0) else format_int(v),
+                "pct": pct,
+                "pct_disp": format_pct_num(pct),
+            })
         result[nk] = {
-            "no_po": po_labels.get(nk, nk),
-            "row_count": row_cnt,
-            "before_items": before_items,
-            "after_items": after_items,
+            "no_po": po_labels[nk],
+            "total": total_val,
+            "total_disp": format_sqft(total_val) if (total_val % 1 != 0) else format_int(total_val),
+            "row_count": row_counts[nk],
+            "items": items,
         }
 
     return result, None
@@ -2284,32 +2211,36 @@ def render_traceability_routing_cards_html(
                 '</div>'
             )
 
-        # Kartu Shaving Retanning (Bubble % Sebelum & Setelah Shaving)
+        # Kartu Shaving Retanning (Setelah TC, Sebelum Proses Retanning)
         shav_step_str = f"{step_num:02d}"
         step_num += 1
         flow_parts.append("Shaving Retanning")
         if has_shav:
-            before_bubbles = "".join(
-                f'<span class="route-shav-bubble">{it["label"]} <b>{it["pct_disp"]}</b></span>'
-                for it in shav_info["before_items"]
-            )
-            after_bubbles = "".join(
-                f'<span class="route-shav-bubble route-shav-bubble-after">{it["label"]} <b>{it["pct_disp"]}</b></span>'
-                for it in shav_info["after_items"]
-            )
-            before_html = (
-                '<div class="route-shav-section">'
-                '<div class="route-shav-sub"><span>Sebelum Shaving (Z:AN)</span></div>'
-                f'<div class="route-shav-bubbles">{before_bubbles or "<span class=\"route-shav-bubble\">-</span>"}</div>'
+            shav_rows_html = ""
+            for it in shav_info["items"]:
+                if it["val"] == 0 and shav_info["total"] > 0:
+                    continue
+                shav_rows_html += (
+                    "<tr>"
+                    f"<td>{it['label']}</td>"
+                    f"<td>{it['val_disp']}</td>"
+                    f"<td><span class='route-shav-pill'>{it['pct_disp']}</span></td>"
+                    "</tr>"
+                )
+            if not shav_rows_html:
+                shav_rows_html = "<tr><td colspan='3' style='text-align:center;'>Nilai 0</td></tr>"
+            shav_body = (
+                f'<div class="route-shav-sub">'
+                f'<span>Sebelum Shaving (Z:AN)</span>'
+                f'<span>Total: {shav_info["total_disp"]}</span>'
+                f'</div>'
+                '<div class="route-shav-wrap">'
+                '<table class="route-tc-table route-shav-table">'
+                '<thead><tr><th>Kategori</th><th>Nilai</th><th>%</th></tr></thead>'
+                f'<tbody>{shav_rows_html}</tbody>'
+                '</table>'
                 '</div>'
             )
-            after_html = (
-                '<div class="route-shav-section">'
-                '<div class="route-shav-sub route-shav-sub-after"><span>Setelah Shaving</span></div>'
-                f'<div class="route-shav-bubbles">{after_bubbles or "<span class=\"route-shav-bubble route-shav-bubble-after\">-</span>"}</div>'
-                '</div>'
-            )
-            shav_body = f"{before_html}{after_html}"
             shav_cnt_lbl = f"{shav_info['row_count']} baris"
         else:
             shav_body = '<div class="route-empty-pane">Belum ada data Shaving Retanning</div>'
@@ -3367,56 +3298,54 @@ def open_two_way_chat_dialog():
                 st.session_state["room_user"] = {"nama": n.strip(), "bagian": b.strip()}
                 st.rerun(scope="fragment")
         return
-    hc1, hc2, hc3 = st.columns([3.4, 0.8, 1.3])
-    hc1.caption(f"Masuk sebagai **{user['nama']}** ({user['bagian']})")
-    if hc2.button("↻", key="tw_refresh", use_container_width=True):
+    c1, c2, c3 = st.columns([2.6, 0.9, 1.3], vertical_alignment="center")
+    c1.caption(f"**{user['nama']}** ({user['bagian']})")
+    if c2.button("↻", key="tw_ref", use_container_width=True):
         load_two_way_messages.clear()
         st.rerun(scope="fragment")
-    if hc3.button("Ganti User", key="tw_logout", use_container_width=True):
+    if c3.button("Ganti", key="tw_chg", use_container_width=True):
         st.session_state["room_user"] = None
         st.rerun(scope="fragment")
     msgs, err = load_two_way_messages()
     if err:
-        st.error(err)
-    with st.container(height=300, border=True):
-        if not msgs:
-            st.caption("Belum ada pesan. Mulai percakapan sekarang!")
-        for m in msgs:
-            n, b, p, ts = str(m.get("Nama", "-")), str(m.get("Bagian", "-")), str(m.get("Pesan", "")), str(m.get("Timestamp", ""))
-            with st.chat_message("user" if n.lower() == user["nama"].lower() else "assistant"):
-                st.markdown(f"**{n}** ({b}) · *{ts[11:16] if len(ts)>=16 else ts}*\n\n{p}")
+        st.warning(err)
+    else:
+        with st.container(height=290, border=True):
+            for r in msgs:
+                with st.chat_message("user" if str(r.get("Nama", "")).strip().lower() == user["nama"].lower() else "assistant"):
+                    st.markdown(f"**{r.get('Nama','-')}** · *{r.get('Bagian','-')}*  \n{r.get('Pesan','')}")
     with st.form("tw_send_form", clear_on_submit=True):
-        txt = st.text_input("Pesan", label_visibility="collapsed", placeholder="Tulis pesan...")
-        if st.form_submit_button("Kirim Pesan ➜", use_container_width=True) and txt.strip():
-            ok, e = append_two_way_message(user["nama"], user["bagian"], txt.strip())
-            if ok:
-                st.rerun(scope="fragment")
-            else:
-                st.error(e)
+        cm, cb = st.columns([4, 1.2])
+        p, s = cm.text_input("Pesan", label_visibility="collapsed", placeholder="Ketik pesan..."), cb.form_submit_button("Kirim", use_container_width=True)
+    if s and p.strip():
+        ok, em = append_two_way_message(user["nama"], user["bagian"], p.strip())
+        if ok:
+            st.rerun(scope="fragment")
+        else:
+            st.error(em)
 
 
 def render_floating_chatbot():
     init_chatbot_state()
-    with st.popover(" "):
-        st.markdown('<div style="font-size:12px;font-weight:800;color:#4A1414;text-align:center;margin-bottom:8px;">Pilih Layanan Chat</div>', unsafe_allow_html=True)
+    with st.popover(" ", use_container_width=False):
+        st.markdown('<div class="cb-header"><div style="font-size:20px;">🐑</div><div>Pilih Menu Chat<small>Dombing Bot atau Chat User</small></div></div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
-        if c1.button("Dombing", key="btn_menu_dombing", use_container_width=True):
+        if c1.button("🤖 Chat Dombing", key="menu_open_dombing", use_container_width=True):
             st.session_state["open_dialog_now"] = "dombing"
             st.rerun()
-        if c2.button("Chat User", key="btn_menu_two_way", use_container_width=True):
+        if c2.button("💬 Chat User", key="menu_open_two_way", use_container_width=True):
             st.session_state["open_dialog_now"] = "two_way"
             st.rerun()
-
-    _target = st.session_state.pop("open_dialog_now", None)
-    if _target == "dombing":
-        open_dombing_dialog()
-    elif _target == "two_way":
-        open_two_way_chat_dialog()
 
 
 if selected_page == "Overview WIP":
     render_page_overview_wip()
-elif selected_page == "1 Page View":
+else:
     render_page_1_page_view()
 
 render_floating_chatbot()
+_target = st.session_state.pop("open_dialog_now", None)
+if _target == "dombing":
+    open_dombing_dialog()
+elif _target == "two_way":
+    open_two_way_chat_dialog()
