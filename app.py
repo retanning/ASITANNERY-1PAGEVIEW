@@ -620,14 +620,20 @@ st.markdown(
         display: flex;
         align-items: center;
     }}
-    .route-shav-bubbles {{
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        max-height: 175px;
-        overflow-y: auto;
-        padding: 8px;
-        align-content: flex-start;
+    .route-shav-bubble {{
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1.5px solid #4E8D9C;
+        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08);
+        line-height: 1.2;
+        transition: transform 0.15s ease;
+    }}
+    .route-shav-bubble:hover {{
+        transform: translateY(-1px);
     }}
     .route-shav-b-top {{
         display: flex;
