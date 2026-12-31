@@ -461,7 +461,7 @@ st.markdown(
     .route-row {{
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-start;
+        align-items: stretch;
         gap: 8px 0;
     }}
     .route-stage-card {{
