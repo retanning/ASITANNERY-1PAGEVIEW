@@ -517,7 +517,7 @@ st.markdown(
     }}
 
     .route-tc-wrap {{
-        max-height: 175px;
+        max-height: 122px;
         overflow-y: auto;
         border: 1px solid #D7E8B6;
         border-radius: 6px;
