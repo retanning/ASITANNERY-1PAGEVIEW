@@ -599,29 +599,35 @@ st.markdown(
         font-weight: 800;
     }}
     /* BUBBLE WARNA-WARNI SHAVING RETANNING */
+    .route-shav-box {{
+        background: #FFFDF9;
+        border: 1px solid #EED8BC;
+        border-left: 3px solid #C97A1A;
+        border-radius: 7px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }}
+    .route-shav-sub {{
+        background: linear-gradient(90deg, #FDF1DF 0%, #FFF8EE 100%);
+        border-bottom: 1px solid #EED8BC;
+        padding: 4px 8px;
+        font-size: 9px;
+        font-weight: 800;
+        color: #8A4B08;
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        display: flex;
+        align-items: center;
+    }}
     .route-shav-bubbles {{
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
         max-height: 175px;
         overflow-y: auto;
-        padding: 4px 2px;
+        padding: 8px;
         align-content: flex-start;
-    }}
-    .route-shav-bubble {{
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 5px 11px;
-        border-radius: 999px;
-        border: 1.5px solid #4E8D9C;
-        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08);
-        line-height: 1.2;
-        transition: transform 0.15s ease;
-    }}
-    .route-shav-bubble:hover {{
-        transform: translateY(-1px);
     }}
     .route-shav-b-top {{
         display: flex;
@@ -2287,14 +2293,14 @@ def render_traceability_routing_cards_html(
                     f'<span class="route-shav-b-val">{it["val_disp"]} Lbr</span>'
                     f'</div>'
                 )
-            if not shav_bubbles_html:
+           if not shav_bubbles_html:
                 shav_body = '<div class="route-empty-pane">Belum ada data Size Sebelum Shaving</div>'
             else:
                 shav_body = (
-                    '<div class="route-shav-sub">'
-                    '<span>Size Sebelum Shaving</span>'
-                    '</div>'
+                    '<div class="route-shav-box">'
+                    '<div class="route-shav-sub">Size Sebelum Shaving</div>'
                     f'<div class="route-shav-bubbles">{shav_bubbles_html}</div>'
+                    '</div>'
                 )
             shav_cnt_lbl = f"{shav_info['row_count']} baris"
         else:
