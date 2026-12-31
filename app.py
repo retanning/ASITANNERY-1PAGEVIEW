@@ -2423,11 +2423,11 @@ def render_traceability_routing_cards_html(
                     f'</div>'
                 )
             if not shav_bubbles_html:
-                shav_body = '<div class="route-empty-pane">Belum ada data Size Sebelum Shaving</div>'
+                shav_body = '<div class="route-empty-pane">Belum ada data Thickness Sebelum Shaving</div>'
             else:
                 shav_body = (
                     '<div class="route-shav-box">'
-                    '<div class="route-shav-sub">Size Sebelum Shaving</div>'
+                    '<div class="route-shav-sub">Thickness Sebelum Shaving</div>'
                     f'<div class="route-shav-bubbles">{shav_bubbles_html}</div>'
                     '</div>'
                 )
