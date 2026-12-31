@@ -2284,7 +2284,7 @@ def render_traceability_routing_cards_html(
                     f'<span class="route-shav-b-lbl">{it["label"]}</span>'
                     f'<span class="route-shav-b-pct" style="background:{pal["pill"]};">{it["pct_disp"]}</span>'
                     f'</div>'
-                    f'<span class="route-shav-b-val">{it["val_disp"]}</span>'
+                    f'<span class="route-shav-b-val">{it["val_disp"]} Lbr</span>'
                     f'</div>'
                 )
             if not shav_bubbles_html:
