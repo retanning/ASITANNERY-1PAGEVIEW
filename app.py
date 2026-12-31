@@ -672,21 +672,51 @@ st.markdown(
         flex-direction: column;
         margin-top: 2px;
     }}
-    .route-shav-def-sub {{
+    /* SUB-BOX DEFECT / CATATAN SHAVING (AO:AQ & AT:AU) */
+    details.route-shav-def-box {{
+        background: #FFFDF9;
+        border: 1px solid #EED8BC;
+        border-left: 3px solid #C04A36;
+        border-radius: 7px;
+        overflow: hidden;
+        margin-top: 2px;
+    }}
+    details.route-shav-def-box > summary.route-shav-def-sub {{
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
         background: linear-gradient(90deg, #FBEAE6 0%, #FFF5F3 100%);
-        border-bottom: 1px solid #EBC6BE;
-        padding: 4px 8px;
+        padding: 5px 8px;
         font-size: 9px;
         font-weight: 800;
         color: #8A2C1D;
         text-transform: uppercase;
         letter-spacing: 0.35px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }}
+    details.route-shav-def-box > summary.route-shav-def-sub::-webkit-details-marker {{
+        display: none;
+    }}
+    details.route-shav-def-box[open] > summary.route-shav-def-sub {{
+        border-bottom: 1px solid #EBC6BE;
+    }}
+    .route-shav-def-arrow {{
+        display: inline-block;
+        transition: transform 0.18s ease;
+        font-size: 11px;
+        line-height: 1;
+    }}
+    details.route-shav-def-box[open] .route-shav-def-arrow {{
+        transform: rotate(180deg);
     }}
     .route-shav-def-grid {{
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 5px;
         padding: 7px;
+    }}
     }}
     .route-shav-def-item {{
         background: #FFFFFF;
@@ -2416,10 +2446,13 @@ def render_traceability_routing_cards_html(
                 )
             if extra_cards_html:
                 shav_body += (
-                    '<div class="route-shav-def-box">'
-                    '<div class="route-shav-def-sub">Catatan / Defect Shaving</div>'
+                    '<details class="route-shav-def-box">'
+                    '<summary class="route-shav-def-sub">'
+                    '<span>Catatan / Defect Shaving</span>'
+                    '<span class="route-shav-def-arrow">&#9662;</span>'
+                    '</summary>'
                     f'<div class="route-shav-def-grid">{extra_cards_html}</div>'
-                    '</div>'
+                    '</details>'
                 )
             shav_cnt_lbl = f"{shav_info['row_count']} baris"
 
