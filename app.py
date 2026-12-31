@@ -188,6 +188,20 @@ T2_PO_PALETTE = [
     {"accent": "#C97A1A", "bg": "#FDF5EA", "badge_bg": "#C97A1A", "badge_fg": "#FFFFFF", "dot": "#FFF2D6"},
     {"accent": "#8B3A62", "bg": "#F9EFF4", "badge_bg": "#8B3A62", "badge_fg": "#FFFFFF", "dot": "#F8D6E6"},
     {"accent": "#4F6D7A", "bg": "#F1F5F7", "badge_bg": "#4F6D7A", "badge_fg": "#FFFFFF", "dot": "#DCE6EC"},
+# --- PALET WARNA BUBBLE SHAVING RETANNING ---
+SHAV_BUBBLE_PALETTE = [
+    {"bg": "#E8F4F8", "bd": "#4E8D9C", "fg": "#123458", "pill": "#4E8D9C"},
+    {"bg": "#EEF7F1", "bd": "#5FA87D", "fg": "#1B4D2E", "pill": "#2E7D57"},
+    {"bg": "#FDF3E7", "bd": "#E09A48", "fg": "#7C350B", "pill": "#C97A1A"},
+    {"bg": "#F7ECF2", "bd": "#BA6B94", "fg": "#6D2148", "pill": "#8B3A62"},
+    {"bg": "#EEF2FA", "bd": "#5C7BB8", "fg": "#1F3561", "pill": "#3B5998"},
+    {"bg": "#F6F8E8", "bd": "#9DB052", "fg": "#3E4A10", "pill": "#7A8B2E"},
+    {"bg": "#FCEEEB", "bd": "#DC7A68", "fg": "#7A2316", "pill": "#C04A36"},
+    {"bg": "#EEF6F6", "bd": "#49A09D", "fg": "#154B4A", "pill": "#2B7A78"},
+    {"bg": "#F3EFFA", "bd": "#8C72B8", "fg": "#3D2663", "pill": "#6A4C93"},
+    {"bg": "#FEF6E6", "bd": "#D8AD48", "fg": "#6E4F05", "pill": "#B8860B"},
+    {"bg": "#EAF2F6", "bd": "#6A8FA6", "fg": "#1D3B4C", "pill": "#4F6D7A"},
+    {"bg": "#FBEFF4", "bd": "#D4759A", "fg": "#6E1D3F", "pill": "#B03A6B"},
 ]
 
 
@@ -583,15 +597,55 @@ st.markdown(
         font-size: 9.5px;
         font-weight: 800;
     }}
-    .route-shav-sub {{
-        font-size: 9px;
-        font-weight: 800;
-        color: #8A4B08;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
+    /* BUBBLE WARNA-WARNI SHAVING RETANNING */
+    .route-shav-bubbles {{
         display: flex;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 175px;
+        overflow-y: auto;
+        padding: 4px 2px;
+        align-content: flex-start;
+    }}
+    .route-shav-bubble {{
+        display: inline-flex;
+        flex-direction: column;
         align-items: center;
+        justify-content: center;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1.5px solid #4E8D9C;
+        box-shadow: 0 2px 5px rgba(18, 52, 88, 0.08);
+        line-height: 1.2;
+        transition: transform 0.15s ease;
+    }}
+    .route-shav-bubble:hover {{
+        transform: translateY(-1px);
+    }}
+    .route-shav-b-top {{
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+    }}
+    .route-shav-b-lbl {{
+        font-size: 9.8px;
+        font-weight: 800;
+    }}
+    .route-shav-b-pct {{
+        font-size: 9.2px;
+        font-weight: 900;
+        color: #FFFFFF;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+    }}
+    .route-shav-b-val {{
+        font-size: 8.8px;
+        font-weight: 700;
+        opacity: 0.85;
+        margin-top: 1px;
+        font-variant-numeric: tabular-nums;
     }}
 
     /* Garis Routing / Panah Penghubung Antar Kartu */
@@ -2211,35 +2265,35 @@ def render_traceability_routing_cards_html(
                 '</div>'
             )
 
-        # Kartu Shaving Retanning (Setelah TC, Sebelum Proses Retanning)
+        # Kartu Shaving Retanning (Bubble Warna-Warni)
         shav_step_str = f"{step_num:02d}"
         step_num += 1
         flow_parts.append("Shaving Retanning")
         if has_shav:
-            shav_rows_html = ""
+            shav_bubbles_html = ""
+            color_idx = 0
             for it in shav_info["items"]:
                 if it["val"] == 0 and shav_info["total"] > 0:
                     continue
-                shav_rows_html += (
-                    "<tr>"
-                    f"<td>{it['label']}</td>"
-                    f"<td>{it['val_disp']}</td>"
-                    f"<td><span class='route-shav-pill'>{it['pct_disp']}</span></td>"
-                    "</tr>"
+                pal = SHAV_BUBBLE_PALETTE[color_idx % len(SHAV_BUBBLE_PALETTE)]
+                color_idx += 1
+                shav_bubbles_html += (
+                    f'<div class="route-shav-bubble" style="background:{pal["bg"]}; border-color:{pal["bd"]}; color:{pal["fg"]};">'
+                    f'<div class="route-shav-b-top">'
+                    f'<span class="route-shav-b-lbl">{it["label"]}</span>'
+                    f'<span class="route-shav-b-pct" style="background:{pal["pill"]};">{it["pct_disp"]}</span>'
+                    f'</div>'
+                    f'<span class="route-shav-b-val">{it["val_disp"]}</span>'
+                    f'</div>'
                 )
-            if not shav_rows_html:
-                shav_rows_html = "<tr><td colspan='3' style='text-align:center;'>Nilai 0</td></tr>"
+            if not shav_bubbles_html:
+                shav_bubbles_html = '<div class="route-empty-pane" style="width:100%;">Nilai 0</div>'
             shav_body = (
                 f'<div class="route-shav-sub">'
                 f'<span>Sebelum Shaving (Z:AN)</span>'
                 f'<span>Total: {shav_info["total_disp"]}</span>'
                 f'</div>'
-                '<div class="route-shav-wrap">'
-                '<table class="route-tc-table route-shav-table">'
-                '<thead><tr><th>Kategori</th><th>Nilai</th><th>%</th></tr></thead>'
-                f'<tbody>{shav_rows_html}</tbody>'
-                '</table>'
-                '</div>'
+                f'<div class="route-shav-bubbles">{shav_bubbles_html}</div>'
             )
             shav_cnt_lbl = f"{shav_info['row_count']} baris"
         else:
