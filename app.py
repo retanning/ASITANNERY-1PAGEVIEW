@@ -72,7 +72,20 @@ EXPORT_MASTER_REKAP_TAN_URL = (
     f"/export?format=csv&gid={MASTER_REKAP_TAN_GID}"
 )
 
-# --- SUMBER DATA TRACEABILITY PROSES: RETANNING & HANGING (DI BAWAH TABEL 4) ---
+# --- SUMBER DATA TRACEABILITY PROSES: SHAVING RETANNING ---
+TRACE_SHAV_SHEET_ID = "1_AEVF0o_ANn28FVY3s9TcNNf31llUARObkn7hmmEP24"
+TRACE_SHAV_GID = "192897170"
+TRACE_SHAV_SHEET_NAME = "QUERY ANALYSIS"
+EXPORT_TRACE_SHAV_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TRACE_SHAV_SHEET_ID}"
+    f"/export?format=csv&gid={TRACE_SHAV_GID}"
+)
+GVIZ_TRACE_SHAV_URL = (
+    f"https://docs.google.com/spreadsheets/d/{TRACE_SHAV_SHEET_ID}"
+    f"/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(TRACE_SHAV_SHEET_NAME)}"
+)
+
+# --- SUMBER DATA TRACEABILITY PROSES: RETANNING & HANGING ---
 TRACE_RET_SHEET_ID = "12GAm9i3e0cKmBkQAWo4BtFIdQMbCFrftQNU-nllRMec"
 TRACE_RET_SHEET_NAME = "Retanning"
 TRACE_RET_GID = "0"
@@ -387,7 +400,7 @@ st.markdown(
     .defect-kpi-alert .defect-kpi-sf {{ color: #9B5252; }}
 
     /* =====================================================================
-       ROUTING SCORECARD TERPISAH (2–3 KARTU PER BARIS + GARIS PENGHUBUNG)
+       ROUTING SCORECARD TERPISAH (TC -> SHAVING RETANNING -> RETANNING -> HANGING)
        ===================================================================== */
     .route-po-list {{
         display: flex;
@@ -434,13 +447,12 @@ st.markdown(
         display: flex;
         flex-wrap: wrap;
         align-items: stretch;
-        gap: 0;
+        gap: 8px 0;
     }}
-    /* Ramping: muat 3 kartu per baris (TC -> Retanning -> Hanging) */
     .route-stage-card {{
-        flex: 1 1 240px;
-        max-width: 380px;
-        min-width: 220px;
+        flex: 1 1 220px;
+        max-width: 340px;
+        min-width: 205px;
         background: #FFFFFF;
         border: 1.5px solid #D1DFE7;
         border-top: 4px solid #123458;
@@ -452,6 +464,7 @@ st.markdown(
         gap: 7px;
     }}
     .route-card-tc {{ border-top-color: #85C79A; border-color: #CDE6D5; }}
+    .route-card-shav {{ border-top-color: #C97A1A; border-color: #EED4B1; }}
     .route-card-ret {{ border-top-color: #123458; }}
     .route-card-hang {{ border-top-color: #4E8D9C; border-color: #C4DFDA; }}
 
@@ -467,14 +480,15 @@ st.markdown(
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 10px;
+        font-size: 9.8px;
         font-weight: 900;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.35px;
         padding: 2.5px 8px;
         border-radius: 5px;
     }}
     .route-badge-tc {{ background: #EDF7BD; color: #123458; border: 1px solid #85C79A; }}
+    .route-badge-shav {{ background: #FFF2E0; color: #8A4B08; border: 1px solid #E5B87B; }}
     .route-badge-ret {{ background: #123458; color: #EDF7BD; }}
     .route-badge-hang {{ background: #4E8D9C; color: #FFFFFF; }}
     .route-cnt-chip {{
@@ -487,11 +501,17 @@ st.markdown(
         white-space: nowrap;
     }}
 
-    /* Tabel Ringkas 1 Baris per TC agar tinggi sejajar dengan Retanning & Hanging */
     .route-tc-wrap {{
-        max-height: 155px;
+        max-height: 175px;
         overflow-y: auto;
         border: 1px solid #D7E8B6;
+        border-radius: 6px;
+        background: #FFFFFF;
+    }}
+    .route-shav-wrap {{
+        max-height: 175px;
+        overflow-y: auto;
+        border: 1px solid #EED4B1;
         border-radius: 6px;
         background: #FFFFFF;
     }}
@@ -516,6 +536,11 @@ st.markdown(
         text-align: center;
         white-space: nowrap;
     }}
+    table.route-shav-table thead th {{
+        background: #FFF2E0;
+        color: #7C350B;
+        border-bottom: 1.5px solid #E5B87B;
+    }}
     table.route-tc-table tbody td {{
         padding: 4px 5px;
         border-bottom: 1px solid #EDF3E4;
@@ -524,12 +549,19 @@ st.markdown(
         text-align: center;
         white-space: nowrap;
     }}
+    table.route-shav-table tbody td {{
+        border-bottom: 1px solid #F7EBDA;
+        color: #4A2807;
+    }}
     table.route-tc-table tbody td:first-child {{
         text-align: left;
         font-weight: 800;
     }}
     table.route-tc-table tbody tr:nth-child(even) td {{
         background: #F9FCF4;
+    }}
+    table.route-shav-table tbody tr:nth-child(even) td {{
+        background: #FFFAF3;
     }}
     .route-susut-pill {{
         display: inline-block;
@@ -541,10 +573,30 @@ st.markdown(
         font-size: 9.5px;
         font-weight: 800;
     }}
+    .route-shav-pill {{
+        display: inline-block;
+        background: #FFF2E0;
+        border: 1px solid #E5B87B;
+        color: #7C350B;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 800;
+    }}
+    .route-shav-sub {{
+        font-size: 9px;
+        font-weight: 800;
+        color: #8A4B08;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }}
 
     /* Garis Routing / Panah Penghubung Antar Kartu */
     .route-connector {{
-        flex: 0 0 32px;
+        flex: 0 0 28px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1673,17 +1725,110 @@ def lookup_tabel_3_rekap_po_tanning(primary_keys: list[str]) -> tuple[list[list[
 
 
 # ==============================================================================
-# TRACEABILITY PROSES: TC (OPSIONAL) -> RETANNING -> HANGING
+# TRACEABILITY PROSES: TC (OPSIONAL) -> SHAVING RETANNING -> RETANNING -> HANGING
 # ==============================================================================
+def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict[str, dict], str | None]:
+    """
+    Mengambil data 'Sebelum Shaving' dari sheet QUERY ANALYSIS:
+    - Primary Key: Nomor PO di Kolom E
+    - Range kolom: Z sampai AN
+    - Header: Row 37 (index 36)
+    - Data: Row 40 ke bawah (index 39+)
+    - Perhitungan %: Nilai kolom / Total(Z:AN) * 100%
+    """
+    target_map: dict[str, str] = {}
+    for p in selected_pos:
+        p_clean = str(p).strip()
+        if p_clean and p_clean != "-":
+            target_map.setdefault(norm_po_key(p_clean), p_clean)
+    if not target_map:
+        return {}, None
+
+    raw = pd.DataFrame()
+    last_err = None
+    for url in (EXPORT_TRACE_SHAV_URL, GVIZ_TRACE_SHAV_URL):
+        try:
+            df_try = fetch_csv_raw_safe(url)
+            if not df_try.empty:
+                raw = df_try
+                break
+        except Exception as e:
+            last_err = e
+
+    if raw.empty:
+        return {}, f"Gagal membaca sheet `{TRACE_SHAV_SHEET_NAME}` ({TRACE_SHAV_SHEET_ID}): {last_err}"
+
+    def safe(r: int, c: int) -> str:
+        if r < raw.shape[0] and c < raw.shape[1]:
+            val = str(raw.iat[r, c]).strip()
+            return "" if val.lower() == "nan" else val
+        return ""
+
+    c_po = col_to_idx_0("E")
+    c_start = col_to_idx_0("Z")
+    c_end = col_to_idx_0("AN")
+    hdr_row = 36   # Row 37 (1-based)
+    data_start = 39  # Row 40 (1-based)
+
+    headers = []
+    for c in range(c_start, c_end + 1):
+        h = safe(hdr_row, c)
+        headers.append(h if h else f"Col {c - c_start + 1}")
+
+    target_keys = set(target_map.keys())
+    sums_by_po: dict[str, list[float]] = {}
+    po_labels: dict[str, str] = {}
+    row_counts: dict[str, int] = {}
+
+    for r in range(data_start, raw.shape[0]):
+        cell_po = safe(r, c_po)
+        if not cell_po:
+            continue
+        matched_po = None
+        matched_key = None
+        for tok in split_po_tokens(cell_po) or [cell_po]:
+            nk = norm_po_key(tok)
+            if nk in target_keys:
+                matched_po = target_map[nk]
+                matched_key = nk
+                break
+        if not matched_key:
+            continue
+
+        if matched_key not in sums_by_po:
+            sums_by_po[matched_key] = [0.0] * len(headers)
+            po_labels[matched_key] = matched_po or cell_po
+            row_counts[matched_key] = 0
+
+        row_counts[matched_key] += 1
+        for i, c in enumerate(range(c_start, c_end + 1)):
+            sums_by_po[matched_key][i] += parse_num(safe(r, c))
+
+    result: dict[str, dict] = {}
+    for nk, vals in sums_by_po.items():
+        total_val = sum(vals)
+        items = []
+        for h_lbl, v in zip(headers, vals):
+            pct = (v / total_val * 100.0) if total_val > 0 else 0.0
+            items.append({
+                "label": h_lbl,
+                "val": v,
+                "val_disp": format_sqft(v) if (v % 1 != 0) else format_int(v),
+                "pct": pct,
+                "pct_disp": format_pct_num(pct),
+            })
+        result[nk] = {
+            "no_po": po_labels[nk],
+            "total": total_val,
+            "total_disp": format_sqft(total_val) if (total_val % 1 != 0) else format_int(total_val),
+            "row_count": row_counts[nk],
+            "items": items,
+        }
+
+    return result, None
+
+
 def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, list[dict]], list[str]]:
-    """
-    Mengambil data per No. TC untuk masing-masing PO Retanning:
-    - %Susut dari HASIL SELEKSI TC/WB (sheet NEW: Kolom D = No. TC, Kolom AI = %Susut)
-    - LBR (Kolom Q) & SF (Kolom R) dari RINCIAN PO TC/WB:
-      - Partai / PO awalan 'C' -> sheet 'TC'
-      - Partai / PO awalan 'B' -> sheet 'WB'
-      - Primary key: Kolom C (No. PO) + Kolom J (No. TC) dengan fallback ke Kolom J
-    """
     all_tcs: list[str] = []
     seen_tc = set()
     tc_po_list: list[tuple[str, str]] = []
@@ -1704,7 +1849,6 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
     errors: list[str] = []
     target_tc_keys = {norm_po_key(tc) for tc in all_tcs}
 
-    # 1) Ambil %Susut dari HASIL SELEKSI TC/WB -> sheet NEW (D = No. TC, AI = %Susut)
     susut_map: dict[str, str] = {}
     raw_sel = pd.DataFrame()
     last_err = None
@@ -1739,7 +1883,6 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
                 elif raw_s:
                     susut_map[nk] = raw_s
 
-    # 2) Ambil LBR (Kolom Q) & SF (Kolom R) dari Rincian PO TC/WB
     rincian_map: dict[tuple[str, str], tuple[str, str]] = {}
     rincian_fallback_tc: dict[str, tuple[str, str]] = {}
     c_po_c = col_to_idx_0(RINCIAN_TCWB_PO_COL)
@@ -1775,7 +1918,6 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
                     rincian_map[(po_norm_r, tc_nk)] = (lbr_disp, sf_disp)
                     rincian_fallback_tc.setdefault(tc_nk, (lbr_disp, sf_disp))
 
-    # Tentukan sheet dari huruf awal No. PO / Partai (C -> TC, B -> WB)
     c_pos = {po_n for po_n, _ in tc_po_list if po_n.upper().startswith("C")}
     b_pos = {po_n for po_n, _ in tc_po_list if po_n.upper().startswith("B")}
     other_pos = {po_n for po_n, _ in tc_po_list} - c_pos - b_pos
@@ -1783,7 +1925,6 @@ def lookup_traceability_tc(po_to_tcs: dict[str, list[str]]) -> tuple[dict[str, l
     scan_rincian(GVIZ_RINCIAN_TC_URL, "TC", c_pos | other_pos)
     scan_rincian(GVIZ_RINCIAN_WB_URL, "WB", b_pos)
 
-    # 3) Gabungkan per PO Retanning (hanya jika memiliki No. TC)
     result: dict[str, list[dict]] = {}
     for po_norm, tc_list in po_to_tcs.items():
         po_key = norm_po_key(po_norm)
@@ -1954,7 +2095,6 @@ def lookup_traceability_hanging(selected_pos: list[str]) -> tuple[list[dict], st
         if not any((tgl_hang, jam_hang, tempat, rh_bongkar, tgl_bongkar, jam_bongkar)):
             continue
 
-        # Hitung Lead Time otomatis (desimal hari) dari G+R ke U+V
         lead_time_auto = calc_lead_time_decimal(tgl_hang, jam_hang, tgl_bongkar, jam_bongkar)
 
         sig = (norm_po_key(matched_po), tgl_hang, jam_hang, tempat, rh_bongkar, tgl_bongkar, jam_bongkar)
@@ -1979,13 +2119,14 @@ def lookup_traceability_hanging(selected_pos: list[str]) -> tuple[list[dict], st
 def render_traceability_routing_cards_html(
     selected_pos: list[str],
     tc_by_po: dict[str, list[dict]],
+    shav_by_po: dict[str, dict],
     ret_items: list[dict],
     hang_items: list[dict],
 ) -> str:
-    if not tc_by_po and not ret_items and not hang_items:
+    if not tc_by_po and not shav_by_po and not ret_items and not hang_items:
         return (
             '<div class="trace-empty-banner">'
-            'Data Proses TC, Retanning, maupun Hanging tidak ditemukan untuk No PO yang dipilih.'
+            'Data Proses TC, Shaving Retanning, Retanning, maupun Hanging tidak ditemukan untuk No PO yang dipilih.'
             '</div>'
         )
 
@@ -1994,34 +2135,53 @@ def render_traceability_routing_cards_html(
         p_clean = str(p).strip()
         if p_clean and p_clean != "-":
             k = norm_po_key(p_clean)
-            grouped.setdefault(k, {"no_po": p_clean, "tc": tc_by_po.get(k, []), "ret": [], "hang": []})
+            grouped.setdefault(k, {
+                "no_po": p_clean,
+                "tc": tc_by_po.get(k, []),
+                "shav": shav_by_po.get(k),
+                "ret": [],
+                "hang": [],
+            })
     for it in ret_items:
         k = norm_po_key(it["no_po"])
-        grouped.setdefault(k, {"no_po": it["no_po"], "tc": tc_by_po.get(k, []), "ret": [], "hang": []})
+        grouped.setdefault(k, {
+            "no_po": it["no_po"],
+            "tc": tc_by_po.get(k, []),
+            "shav": shav_by_po.get(k),
+            "ret": [],
+            "hang": [],
+        })
         grouped[k]["ret"].append(it)
     for it in hang_items:
         k = norm_po_key(it["no_po"])
-        grouped.setdefault(k, {"no_po": it["no_po"], "tc": tc_by_po.get(k, []), "ret": [], "hang": []})
+        grouped.setdefault(k, {
+            "no_po": it["no_po"],
+            "tc": tc_by_po.get(k, []),
+            "shav": shav_by_po.get(k),
+            "ret": [],
+            "hang": [],
+        })
         grouped[k]["hang"].append(it)
 
     groups_html = ""
     for entry in grouped.values():
         t_list = entry["tc"]
+        shav_info = entry["shav"]
         r_list = entry["ret"]
         h_list = entry["hang"]
-        if not t_list and not r_list and not h_list:
+        if not t_list and not shav_info and not r_list and not h_list:
             continue
 
         has_tc = len(t_list) > 0
+        has_shav = shav_info is not None
 
-        # Jika No. TC ada: 01 · TC -> 02 · Retanning -> 03 · Hanging
-        # Jika No. TC tidak ada: kartu TC disembunyikan, tampil 01 · Retanning -> 02 · Hanging
-        ret_step_num = "02" if has_tc else "01"
-        hang_step_num = "03" if has_tc else "02"
-        flow_label = "TC &rarr; Retanning &rarr; Hanging" if has_tc else "Retanning &rarr; Hanging"
-
+        step_num = 1
+        flow_parts = []
         tc_section_html = ""
         if has_tc:
+            tc_step_str = f"{step_num:02d}"
+            step_num += 1
+            flow_parts.append("TC")
             tc_rows_html = ""
             for it in t_list:
                 tc_rows_html += (
@@ -2032,11 +2192,11 @@ def render_traceability_routing_cards_html(
                     f"<td><span class='route-susut-pill'>{it['susut']}</span></td>"
                     "</tr>"
                 )
-            conn_tc_ret = "route-conn-line" if r_list else "route-conn-line is-empty"
+            conn_after_tc = "route-conn-line" if (has_shav or r_list) else "route-conn-line is-empty"
             tc_section_html = (
                 '<div class="route-stage-card route-card-tc">'
                 '<div class="route-card-top">'
-                '<span class="route-stage-badge route-badge-tc">01 &middot; TC</span>'
+                f'<span class="route-stage-badge route-badge-tc">{tc_step_str} &middot; TC</span>'
                 f'<span class="route-cnt-chip">{len(t_list)} TC</span>'
                 '</div>'
                 '<div class="route-tc-wrap">'
@@ -2047,11 +2207,63 @@ def render_traceability_routing_cards_html(
                 '</div>'
                 '</div>'
                 '<div class="route-connector">'
-                f'<div class="{conn_tc_ret}" title="Routing TC ke Retanning"></div>'
+                f'<div class="{conn_after_tc}" title="Routing dari TC"></div>'
                 '</div>'
             )
 
+        # Kartu Shaving Retanning (Setelah TC, Sebelum Proses Retanning)
+        shav_step_str = f"{step_num:02d}"
+        step_num += 1
+        flow_parts.append("Shaving Retanning")
+        if has_shav:
+            shav_rows_html = ""
+            for it in shav_info["items"]:
+                if it["val"] == 0 and shav_info["total"] > 0:
+                    continue
+                shav_rows_html += (
+                    "<tr>"
+                    f"<td>{it['label']}</td>"
+                    f"<td>{it['val_disp']}</td>"
+                    f"<td><span class='route-shav-pill'>{it['pct_disp']}</span></td>"
+                    "</tr>"
+                )
+            if not shav_rows_html:
+                shav_rows_html = "<tr><td colspan='3' style='text-align:center;'>Nilai 0</td></tr>"
+            shav_body = (
+                f'<div class="route-shav-sub">'
+                f'<span>Sebelum Shaving (Z:AN)</span>'
+                f'<span>Total: {shav_info["total_disp"]}</span>'
+                f'</div>'
+                '<div class="route-shav-wrap">'
+                '<table class="route-tc-table route-shav-table">'
+                '<thead><tr><th>Kategori</th><th>Nilai</th><th>%</th></tr></thead>'
+                f'<tbody>{shav_rows_html}</tbody>'
+                '</table>'
+                '</div>'
+            )
+            shav_cnt_lbl = f"{shav_info['row_count']} baris"
+        else:
+            shav_body = '<div class="route-empty-pane">Belum ada data Shaving Retanning</div>'
+            shav_cnt_lbl = "0 baris"
+
+        conn_after_shav = "route-conn-line" if r_list else "route-conn-line is-empty"
+        shav_section_html = (
+            '<div class="route-stage-card route-card-shav">'
+            '<div class="route-card-top">'
+            f'<span class="route-stage-badge route-badge-shav">{shav_step_str} &middot; Shaving Retanning</span>'
+            f'<span class="route-cnt-chip">{shav_cnt_lbl}</span>'
+            '</div>'
+            f'{shav_body}'
+            '</div>'
+            '<div class="route-connector">'
+            f'<div class="{conn_after_shav}" title="Routing Shaving Retanning ke Retanning"></div>'
+            '</div>'
+        )
+
         # Kartu Retanning
+        ret_step_str = f"{step_num:02d}"
+        step_num += 1
+        flow_parts.append("Retanning")
         if r_list:
             ret_body = ""
             for i, it in enumerate(r_list, start=1):
@@ -2072,6 +2284,8 @@ def render_traceability_routing_cards_html(
             ret_body = '<div class="route-empty-pane">Belum ada data Retanning</div>'
 
         # Kartu Hanging
+        hang_step_str = f"{step_num:02d}"
+        flow_parts.append("Hanging")
         if h_list:
             hang_body = ""
             for i, it in enumerate(h_list, start=1):
@@ -2094,6 +2308,7 @@ def render_traceability_routing_cards_html(
             hang_body = '<div class="route-empty-pane">Belum ada data Hanging</div>'
 
         conn_ret_hang = "route-conn-line" if h_list else "route-conn-line is-empty"
+        flow_label = " &rarr; ".join(flow_parts)
 
         groups_html += (
             '<div class="route-po-group">'
@@ -2109,22 +2324,20 @@ def render_traceability_routing_cards_html(
             '</div>'
             '<div class="route-row">'
             f'{tc_section_html}'
-            # Kartu Retanning
+            f'{shav_section_html}'
             '<div class="route-stage-card route-card-ret">'
             '<div class="route-card-top">'
-            f'<span class="route-stage-badge route-badge-ret">{ret_step_num} &middot; Retanning</span>'
+            f'<span class="route-stage-badge route-badge-ret">{ret_step_str} &middot; Retanning</span>'
             f'<span class="route-cnt-chip">{len(r_list)} batch</span>'
             '</div>'
             f'{ret_body}'
             '</div>'
-            # Panah Retanning -> Hanging
             '<div class="route-connector">'
             f'<div class="{conn_ret_hang}" title="Routing Retanning ke Hanging"></div>'
             '</div>'
-            # Kartu Hanging
             '<div class="route-stage-card route-card-hang">'
             '<div class="route-card-top">'
-            f'<span class="route-stage-badge route-badge-hang">{hang_step_num} &middot; Hanging</span>'
+            f'<span class="route-stage-badge route-badge-hang">{hang_step_str} &middot; Hanging</span>'
             f'<span class="route-cnt-chip">{len(h_list)} batch</span>'
             '</div>'
             f'{hang_body}'
@@ -2702,7 +2915,7 @@ def render_page_overview_wip():
             st.markdown(f'<div class="trace-section-title" style="margin-top:14px;">Tabel 4 — Rekap TLS &amp; Remark (PO Retanning &amp; PO Tanning) • {len(t4_items)} temuan</div>', unsafe_allow_html=True)
             st.markdown(render_tabel_4_tls_cards_html(t4_items), unsafe_allow_html=True)
 
-            # --- ROUTING PROSES: TC (HANYA MUNCUL JIKA ADA NO. TC) -> RETANNING -> HANGING ---
+            # --- ROUTING PROSES: TC (OPSIONAL) -> SHAVING RETANNING -> RETANNING -> HANGING ---
             po_to_tcs: dict[str, list[str]] = {}
             for row in t2_rows:
                 if len(row) >= 2:
@@ -2711,15 +2924,25 @@ def render_page_overview_wip():
                         po_to_tcs.setdefault(norm_po_key(pk_ret), []).append(no_tc)
 
             tc_by_po, tc_proc_errs = lookup_traceability_tc(po_to_tcs)
+            shav_by_po, shav_proc_err = lookup_traceability_shaving_retanning(t1_pks)
             ret_proc_items, ret_proc_err = lookup_traceability_retanning(t1_pks)
             hang_proc_items, hang_proc_err = lookup_traceability_hanging(t1_pks)
             total_tc_cnt = sum(len(v) for v in tc_by_po.values())
+            total_shav_cnt = sum(v["row_count"] for v in shav_by_po.values())
 
-            title_flow = "TC &rarr; Retanning &rarr; Hanging" if total_tc_cnt > 0 else "Retanning &rarr; Hanging"
-            count_parts = ([f"{total_tc_cnt} TC"] if total_tc_cnt > 0 else []) + [
-                f"{len(ret_proc_items)} Retanning",
-                f"{len(hang_proc_items)} Hanging",
-            ]
+            title_flow = (
+                "TC &rarr; Shaving Retanning &rarr; Retanning &rarr; Hanging"
+                if total_tc_cnt > 0
+                else "Shaving Retanning &rarr; Retanning &rarr; Hanging"
+            )
+            count_parts = (
+                ([f"{total_tc_cnt} TC"] if total_tc_cnt > 0 else [])
+                + [
+                    f"{total_shav_cnt} Shaving",
+                    f"{len(ret_proc_items)} Retanning",
+                    f"{len(hang_proc_items)} Hanging",
+                ]
+            )
             st.markdown(
                 f'<div class="trace-section-title" style="margin-top:14px;">'
                 f'Routing Proses — {title_flow} ({po_title_str}) • '
@@ -2729,12 +2952,14 @@ def render_page_overview_wip():
             )
             for err_tc in tc_proc_errs:
                 st.warning(err_tc)
+            if shav_proc_err:
+                st.warning(shav_proc_err)
             if ret_proc_err:
                 st.warning(ret_proc_err)
             if hang_proc_err:
                 st.warning(hang_proc_err)
             st.markdown(
-                render_traceability_routing_cards_html(t1_pks, tc_by_po, ret_proc_items, hang_proc_items),
+                render_traceability_routing_cards_html(t1_pks, tc_by_po, shav_by_po, ret_proc_items, hang_proc_items),
                 unsafe_allow_html=True,
             )
 
