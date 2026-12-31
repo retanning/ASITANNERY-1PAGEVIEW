@@ -2274,7 +2274,7 @@ def render_traceability_routing_cards_html(
             shav_bubbles_html = ""
             color_idx = 0
             for it in shav_info["items"]:
-                if it["val"] == 0 and shav_info["total"] > 0:
+                if it["val"] == 0:
                     continue
                 pal = SHAV_BUBBLE_PALETTE[color_idx % len(SHAV_BUBBLE_PALETTE)]
                 color_idx += 1
@@ -2288,14 +2288,14 @@ def render_traceability_routing_cards_html(
                     f'</div>'
                 )
             if not shav_bubbles_html:
-                shav_bubbles_html = '<div class="route-empty-pane" style="width:100%;">Nilai 0</div>'
-            shav_body = (
-                f'<div class="route-shav-sub">'
-                f'<span>Sebelum Shaving (Z:AN)</span>'
-                f'<span>Total: {shav_info["total_disp"]}</span>'
-                f'</div>'
-                f'<div class="route-shav-bubbles">{shav_bubbles_html}</div>'
-            )
+                shav_body = '<div class="route-empty-pane">Belum ada data Size Sebelum Shaving</div>'
+            else:
+                shav_body = (
+                    '<div class="route-shav-sub">'
+                    '<span>Size Sebelum Shaving</span>'
+                    '</div>'
+                    f'<div class="route-shav-bubbles">{shav_bubbles_html}</div>'
+                )
             shav_cnt_lbl = f"{shav_info['row_count']} baris"
         else:
             shav_body = '<div class="route-empty-pane">Belum ada data Shaving Retanning</div>'
