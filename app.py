@@ -2293,7 +2293,7 @@ def render_traceability_routing_cards_html(
                     f'<span class="route-shav-b-val">{it["val_disp"]} Lbr</span>'
                     f'</div>'
                 )
-           if not shav_bubbles_html:
+            if not shav_bubbles_html:
                 shav_body = '<div class="route-empty-pane">Belum ada data Size Sebelum Shaving</div>'
             else:
                 shav_body = (
