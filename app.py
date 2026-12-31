@@ -1753,13 +1753,6 @@ SHAV_AFTER_COLS = [
 
 
 def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict[str, dict], str | None]:
-    """
-    Mengambil data Shaving Retanning dari sheet QUERY ANALYSIS:
-    - Primary Key: Nomor PO di Kolom E
-    - Sebelum Shaving: Kolom Z - AN, Header Row 37 (idx 36), Data Row 40+ (idx 39+)
-      Persentase: Nilai kolom / Total(Z:AN) * 100%
-    - Setelah Shaving: Kolom AO, AP, AQ, AT, AU, Header Row 36 (idx 35), Data Row 39+ (idx 38+)
-    """
     target_map: dict[str, str] = {}
     for p in selected_pos:
         p_clean = str(p).strip()
@@ -1865,7 +1858,6 @@ def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict
     all_keys = set(before_sums.keys()) | set(after_vals_map.keys())
     result: dict[str, dict] = {}
     for nk in all_keys:
-        # Format Sebelum Shaving (% dari Total Z:AN)
         before_items = []
         if nk in before_sums:
             vals = before_sums[nk]
@@ -1880,7 +1872,6 @@ def lookup_traceability_shaving_retanning(selected_pos: list[str]) -> tuple[dict
                     "pct_disp": format_pct_num(pct),
                 })
 
-        # Format Setelah Shaving (AO, AP, AQ, AT, AU)
         after_items = []
         if nk in after_vals_map:
             for _, lbl in after_specs:
@@ -3391,39 +3382,41 @@ def open_two_way_chat_dialog():
         if not msgs:
             st.caption("Belum ada pesan. Mulai percakapan sekarang!")
         for m in msgs:
-            n, b, p, ts = str(m.get("Nama", "-")), str(m.get("Bagian", "")), str(m.get("Pesan", "")), str(m.get("Timestamp", ""))[11:16]
-            is_me = n.lower() == user["nama"].lower() and b.lower() == user["bagian"].lower()
-            with st.chat_message("user" if is_me else "assistant"):
-                st.markdown(f"**{'Anda' if is_me else n}** *({b})* · `{ts}`\n\n{p}")
+            n, b, p, ts = str(m.get("Nama", "-")), str(m.get("Bagian", "-")), str(m.get("Pesan", "")), str(m.get("Timestamp", ""))
+            with st.chat_message("user" if n.lower() == user["nama"].lower() else "assistant"):
+                st.markdown(f"**{n}** ({b}) · *{ts[11:16] if len(ts)>=16 else ts}*\n\n{p}")
     with st.form("tw_send_form", clear_on_submit=True):
         txt = st.text_input("Pesan", label_visibility="collapsed", placeholder="Tulis pesan...")
-        if st.form_submit_button("Kirim ➜", use_container_width=True) and txt.strip():
+        if st.form_submit_button("Kirim Pesan ➜", use_container_width=True) and txt.strip():
             ok, e = append_two_way_message(user["nama"], user["bagian"], txt.strip())
-            if not ok:
-                st.error(e)
-            else:
+            if ok:
                 st.rerun(scope="fragment")
+            else:
+                st.error(e)
 
 
 def render_floating_chatbot():
     init_chatbot_state()
     with st.popover(" "):
-        img_html = f'<img class="cb-header-img" src="{MASCOT_IMG_URL}">' if MASCOT_IMG_URL else ""
-        st.markdown(f'<div class="cb-header">{img_html}<div>Pilih Mode Chat<small>ASI Tannery Assistant</small></div></div>', unsafe_allow_html=True)
-        if st.button("💬 Chat User", key="pop_btn_user_chat", use_container_width=True):
-            open_two_way_chat_dialog()
-        if st.button("🤖 Dombing", key="pop_btn_dombing", use_container_width=True):
-            open_dombing_dialog()
+        st.markdown('<div style="font-size:12px;font-weight:800;color:#4A1414;text-align:center;margin-bottom:8px;">Pilih Layanan Chat</div>', unsafe_allow_html=True)
+        c1, c2 = st.columns(2)
+        if c1.button("Dombing", key="btn_menu_dombing", use_container_width=True):
+            st.session_state["open_dialog_now"] = "dombing"
+            st.rerun()
+        if c2.button("Chat User", key="btn_menu_two_way", use_container_width=True):
+            st.session_state["open_dialog_now"] = "two_way"
+            st.rerun()
+
+    _target = st.session_state.pop("open_dialog_now", None)
+    if _target == "dombing":
+        open_dombing_dialog()
+    elif _target == "two_way":
+        open_two_way_chat_dialog()
 
 
 if selected_page == "Overview WIP":
     render_page_overview_wip()
-else:
+elif selected_page == "1 Page View":
     render_page_1_page_view()
 
 render_floating_chatbot()
-_target = st.session_state.pop("open_dialog_now", None)
-if _target == "dombing":
-    open_dombing_dialog()
-elif _target == "two_way":
-    open_two_way_chat_dialog()
