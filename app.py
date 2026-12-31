@@ -188,6 +188,7 @@ T2_PO_PALETTE = [
     {"accent": "#C97A1A", "bg": "#FDF5EA", "badge_bg": "#C97A1A", "badge_fg": "#FFFFFF", "dot": "#FFF2D6"},
     {"accent": "#8B3A62", "bg": "#F9EFF4", "badge_bg": "#8B3A62", "badge_fg": "#FFFFFF", "dot": "#F8D6E6"},
     {"accent": "#4F6D7A", "bg": "#F1F5F7", "badge_bg": "#4F6D7A", "badge_fg": "#FFFFFF", "dot": "#DCE6EC"},
+]
 # --- PALET WARNA BUBBLE SHAVING RETANNING ---
 SHAV_BUBBLE_PALETTE = [
     {"bg": "#E8F4F8", "bd": "#4E8D9C", "fg": "#123458", "pill": "#4E8D9C"},
