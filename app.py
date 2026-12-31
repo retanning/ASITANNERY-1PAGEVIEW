@@ -717,6 +717,43 @@ st.markdown(
         gap: 5px;
         padding: 7px;
     }}
+    .route-shav-def-item {{
+        background: #FFFFFF;
+        border: 1px solid rgba(0, 0, 0, 0.28);
+        border-radius: 6px;
+        padding: 5px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        line-height: 1.25;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }}
+    .route-shav-def-lbl {{
+        font-size: 8.6px;
+        font-weight: 800;
+        color: #4A2807;
+        margin-bottom: 2px;
+    }}
+    .route-shav-def-mid {{
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-variant-numeric: tabular-nums;
+    }}
+    .route-shav-def-val {{
+        font-size: 9.8px;
+        font-weight: 900;
+        color: #123458;
+    }}
+    .route-shav-def-pct {{
+        font-size: 8.8px;
+        font-weight: 800;
+        color: #FFFFFF;
+        background: #C04A36;
+        padding: 1px 5px;
+        border-radius: 999px;
+    }}
     }}
     .route-shav-def-item {{
         background: #FFFFFF;
